@@ -8977,7 +8977,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 412;
+  const APP_RELEASE_NUMBER = 413;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -8986,7 +8986,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '28.11.2026, 13:39 Uhr';
+  const APP_RELEASE_TIMESTAMP = '28.11.2026, 14:40 Uhr';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -13568,6 +13568,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 413, date: '28.11.2026', items: [
+      { de: 'Maschinentisch & Sauger → Sauger: die Draufsicht zeigt die Sockelmaße an den gestrichelten Linien („Sockel X …“ oben, „Sockel Y …“ rechts) und „Balken X …“.',
+        en: 'Machine table & vacuum cups → Vacuum cups: the top view shows the base dimensions at the dashed lines ("Base X …" at the top, "Base Y …" on the right) and "Console X …".' },
+    ] },
     { release: 412, date: '28.11.2026', items: [
       { de: 'Maschinentisch & Sauger → Sauger: oben den Balken wählen – die Draufsicht zeigt Balken (grau), Sockel und Sauger dieses Balkens, auch Balkenkanten sind messbar. Nur für das Hilfebild, nichts wird gespeichert.',
         en: 'Machine table & vacuum cups → Vacuum cups: choose the console at the top – the top view shows console (grey), base and vacuum cup of this console, console edges can be measured too. Only for the sketch, nothing is saved.' },
@@ -21393,15 +21397,17 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       const ft = cupFoot(c, 0, 0, t.sockX, t.sockY);
       const bx0 = t.sockX / 2 - t.beamX / 2, bx1 = t.sockX / 2 + t.beamX / 2;
       const minX = Math.min(0, ft.x0, bx0), maxX = Math.max(t.sockX, ft.x1, bx1), minY = Math.min(0, ft.y0), maxY = Math.max(t.sockY, ft.y1);
-      const k = Math.min(200 / (maxX - minX || 1), 170 / (maxY - minY || 1)), ox = 130 - ((minX + maxX) / 2) * k, oy = 118 + ((minY + maxY) / 2) * k;
+      const k = Math.min(200 / (maxX - minX || 1), 150 / (maxY - minY || 1)), ox = 125 - ((minX + maxX) / 2) * k, oy = 126 + ((minY + maxY) / 2) * k;
       const R = (x, y, w, h) => 'x="' + (ox + x * k).toFixed(1) + '" y="' + (oy - (y + h) * k).toFixed(1) + '" width="' + (w * k).toFixed(1) + '" height="' + (h * k).toFixed(1) + '"';
       const cx = ox + (t.sockX / 2) * k, cy = oy - (t.sockY / 2) * k;
       if (topEl.id === 'mtSetTop') mtSketchGeo = { ox, oy, k, t: Object.assign({}, t), c: Object.assign({}, c), ft };
       const fm = v => String(Math.round(v * 100) / 100).replace('.', currentLang === 'en' ? '.' : ',');
       topEl.innerHTML = '<rect data-beam="1" x="' + (ox + bx0 * k).toFixed(1) + '" y="24" width="' + (t.beamX * k).toFixed(1) + '" height="198" fill="#464e5c" fill-opacity="0.45"/>'
-        + '<text x="' + (ox + ((bx0 + bx1) / 2) * k).toFixed(1) + '" y="216" font-size="11" text-anchor="middle" fill="#fff">' + T('Balken ', 'Console ') + fm(t.beamX) + '</text>'
+        + '<text x="' + (ox + ((bx0 + bx1) / 2) * k).toFixed(1) + '" y="216" font-size="11" text-anchor="middle" fill="#fff">' + T('Balken X ', 'Console X ') + fm(t.beamX) + '</text>'
         + '<text x="10" y="16" font-size="12" fill="currentColor" opacity="0.7">' + T('Draufsicht (Balken, Sockel, Sauger rot)', 'Top view (console, base, vacuum cup red)') + '</text>'
         + '<rect ' + R(0, 0, t.sockX, t.sockY) + ' fill="#3a3d44" fill-opacity="0.15" stroke="#1d4e6b" stroke-width="3" stroke-dasharray="7 5"/>'
+        + '<text data-sock-dim="x" x="' + (ox + (t.sockX / 2) * k).toFixed(1) + '" y="' + (oy - t.sockY * k - 6).toFixed(1) + '" font-size="11" font-weight="600" text-anchor="middle" fill="#1d4e6b" stroke="#fff" stroke-width="3" paint-order="stroke">' + T('Sockel X ', 'Base X ') + fm(t.sockX) + '</text>'
+        + '<text data-sock-dim="y" transform="translate(' + (ox + t.sockX * k + 13).toFixed(1) + ',' + (oy - (t.sockY / 2) * k).toFixed(1) + ') rotate(-90)" font-size="11" font-weight="600" text-anchor="middle" fill="#1d4e6b" stroke="#fff" stroke-width="3" paint-order="stroke">' + T('Sockel Y ', 'Base Y ') + fm(t.sockY) + '</text>'
         + (ft.round ? '<circle cx="' + (ox + ft.cx * k).toFixed(1) + '" cy="' + (oy - ft.cy * k).toFixed(1) + '" r="' + (ft.r * k).toFixed(1) + '" fill="#c8ccc8" fill-opacity="' + MT_SKETCH_CUP_OPACITY + '" stroke="#c62828" stroke-width="3"/>'
           : '<rect ' + R(c.ox, c.oy, c.x, c.y) + ' fill="#c8ccc8" fill-opacity="' + MT_SKETCH_CUP_OPACITY + '" stroke="#c62828" stroke-width="3"/>')
         + '<g transform="translate(' + cx.toFixed(1) + ',' + cy.toFixed(1) + ')" stroke="#555"><circle r="9" fill="none" stroke-width="1.5"/><line x1="-14" x2="14"/><line y1="-14" y2="14"/></g>'
