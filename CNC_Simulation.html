@@ -2795,6 +2795,7 @@
           <div class="cup-assign-measure" id="mtMeasureOut" hidden></div></div>
         <div class="mt-cup-form">
           
+          <div class="color-field-row" id="mtCupBeamRow"><span><span data-i18n-en="Console">Balken</span><span class="uf-tag" data-i18n-en="sketch only">nur Hilfebild</span></span><select id="mtCupBeam" class="filename-input"></select></div>
           <div class="color-field-row" id="mtCupShapeRow"><span data-i18n-en="Shape">Form</span><select id="mtCupShape" class="filename-input"><option value="rect" data-i18n-en="Rectangular">Rechteckig</option><option value="round" data-i18n-en="Round">Rund</option></select></div>
           <div class="color-field-row"><span data-i18n-en="Name">Name</span><input type="text" id="mtCupName" class="filename-input" spellcheck="false"></div>
           <div class="color-field-row"><span><span class="cup-shp-rect" data-i18n-en="Vacuum cup X">Sauger X</span><span class="cup-shp-round" data-i18n-en="Diameter Ø">Durchmesser Ø</span></span><span class="color-field-inputs"><input type="text" id="mtCupX" class="filename-input" inputmode="decimal" spellcheck="false"><span class="uf-unit">mm</span></span></div>
@@ -8976,7 +8977,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 411;
+  const APP_RELEASE_NUMBER = 412;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -8985,7 +8986,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '28.11.2026, 12:33 Uhr';
+  const APP_RELEASE_TIMESTAMP = '28.11.2026, 13:39 Uhr';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -13567,6 +13568,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 412, date: '28.11.2026', items: [
+      { de: 'Maschinentisch & Sauger → Sauger: oben den Balken wählen – die Draufsicht zeigt Balken (grau), Sockel und Sauger dieses Balkens, auch Balkenkanten sind messbar. Nur für das Hilfebild, nichts wird gespeichert.',
+        en: 'Machine table & vacuum cups → Vacuum cups: choose the console at the top – the top view shows console (grey), base and vacuum cup of this console, console edges can be measured too. Only for the sketch, nothing is saved.' },
+    ] },
     { release: 411, date: '28.11.2026', items: [
       { de: 'HOMAG, 4-Achs-Sägen: Nach dem Werkzeugwechsel steht die Säge auf der Sicherheitshöhe (500 mm über dem Material, im Maschinentyp „Z_SAFETYSAW4AXIS=500“) und fährt senkrecht auf den ersten Punkt – die Kontur wird beim Schwenken nicht mehr verletzt. Am Ende fährt sie wieder hoch.',
         en: 'HOMAG, 4-axis sawing: after the tool change the saw is at the safety height (500 mm above the material, machine type "Z_SAFETYSAW4AXIS=500") and moves vertically to the first point – the contour is no longer damaged when swivelling. At the end it moves up again.' },
@@ -21386,12 +21391,16 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function mtSketch(t, c, topEl, sideEl) {
     if (topEl) {
       const ft = cupFoot(c, 0, 0, t.sockX, t.sockY);
-      const minX = Math.min(0, ft.x0), maxX = Math.max(t.sockX, ft.x1), minY = Math.min(0, ft.y0), maxY = Math.max(t.sockY, ft.y1);
+      const bx0 = t.sockX / 2 - t.beamX / 2, bx1 = t.sockX / 2 + t.beamX / 2;
+      const minX = Math.min(0, ft.x0, bx0), maxX = Math.max(t.sockX, ft.x1, bx1), minY = Math.min(0, ft.y0), maxY = Math.max(t.sockY, ft.y1);
       const k = Math.min(200 / (maxX - minX || 1), 170 / (maxY - minY || 1)), ox = 130 - ((minX + maxX) / 2) * k, oy = 118 + ((minY + maxY) / 2) * k;
       const R = (x, y, w, h) => 'x="' + (ox + x * k).toFixed(1) + '" y="' + (oy - (y + h) * k).toFixed(1) + '" width="' + (w * k).toFixed(1) + '" height="' + (h * k).toFixed(1) + '"';
       const cx = ox + (t.sockX / 2) * k, cy = oy - (t.sockY / 2) * k;
       if (topEl.id === 'mtSetTop') mtSketchGeo = { ox, oy, k, t: Object.assign({}, t), c: Object.assign({}, c), ft };
-      topEl.innerHTML = '<text x="10" y="16" font-size="12" fill="currentColor" opacity="0.7">' + T('Draufsicht (Sockel gestrichelt, Sauger rot)', 'Top view (base dashed, vacuum cup red)') + '</text>'
+      const fm = v => String(Math.round(v * 100) / 100).replace('.', currentLang === 'en' ? '.' : ',');
+      topEl.innerHTML = '<rect data-beam="1" x="' + (ox + bx0 * k).toFixed(1) + '" y="24" width="' + (t.beamX * k).toFixed(1) + '" height="198" fill="#464e5c" fill-opacity="0.45"/>'
+        + '<text x="' + (ox + ((bx0 + bx1) / 2) * k).toFixed(1) + '" y="216" font-size="11" text-anchor="middle" fill="#fff">' + T('Balken ', 'Console ') + fm(t.beamX) + '</text>'
+        + '<text x="10" y="16" font-size="12" fill="currentColor" opacity="0.7">' + T('Draufsicht (Balken, Sockel, Sauger rot)', 'Top view (console, base, vacuum cup red)') + '</text>'
         + '<rect ' + R(0, 0, t.sockX, t.sockY) + ' fill="#3a3d44" fill-opacity="0.15" stroke="#1d4e6b" stroke-width="3" stroke-dasharray="7 5"/>'
         + (ft.round ? '<circle cx="' + (ox + ft.cx * k).toFixed(1) + '" cy="' + (oy - ft.cy * k).toFixed(1) + '" r="' + (ft.r * k).toFixed(1) + '" fill="#c8ccc8" fill-opacity="' + MT_SKETCH_CUP_OPACITY + '" stroke="#c62828" stroke-width="3"/>'
           : '<rect ' + R(c.ox, c.oy, c.x, c.y) + ' fill="#c8ccc8" fill-opacity="' + MT_SKETCH_CUP_OPACITY + '" stroke="#c62828" stroke-width="3"/>')
@@ -21425,6 +21434,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       [[(x0 + x1) / 2, y0], [x1, (y0 + y1) / 2], [(x0 + x1) / 2, y1], [x0, (y0 + y1) / 2]].forEach((q, i) => out.push({ x: q[0], y: q[1], kind: 'mid', pri, what: who + ' ' + T('Kante ', 'edge ') + side[i] + T(' (Mitte)', ' (middle)') }));
       out.push({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, kind: 'mid', pri, what: who + ' ' + T('Mitte', 'centre') });
     };
+    const by0 = Math.min(0, ft.y0), by1 = Math.max(t.sockY, ft.y1);
+    rect(t.sockX / 2 - t.beamX / 2, by0, t.sockX / 2 + t.beamX / 2, by1, T('Balken', 'Console'), 0);
     rect(0, 0, t.sockX, t.sockY, T('Sockel', 'Base'), 1);
     if (ft.round) [[ft.cx, ft.cy, T('Mitte', 'centre')], [ft.cx, ft.cy - ft.r, T('Rand ', 'rim ') + side[0]], [ft.cx + ft.r, ft.cy, T('Rand ', 'rim ') + side[1]], [ft.cx, ft.cy + ft.r, T('Rand ', 'rim ') + side[2]], [ft.cx - ft.r, ft.cy, T('Rand ', 'rim ') + side[3]]]
       .forEach(q => out.push({ x: q[0], y: q[1], kind: 'mid', pri: 2, what: T('Sauger ', 'Cup ') + q[2] }));
@@ -21469,6 +21480,13 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   var MT_FIELDS = { tX: 'mtSetTX', tY: 'mtSetTY' };
   var BEAM_FIELDS = { beamX: 'mtSetBeamX', beamZ: 'mtSetBeamZ', sockX: 'mtSetSockX', sockY: 'mtSetSockY', sockZ: 'mtSetSockZ' };
   var beamSel = 'scm150';
+  var cupBeamView = null;
+  function cupBeamViewId() { return cupBeamView && beamSets.some(b => b.id === cupBeamView) ? cupBeamView : beamEffectiveId(); }
+  function cupBeamOptions() {
+    const sel = el('mtCupBeam'); if (!sel) return;
+    sel.innerHTML = beamSets.map(b => '<option value="' + escapeHtml(b.id) + '">' + escapeHtml(b.name) + '</option>').join('');
+    sel.value = cupBeamViewId();
+  }
   var CUP_FIELDS = { x: 'mtCupX', y: 'mtCupY', z: 'mtCupZ', ox: 'mtCupOffX', oy: 'mtCupOffY' };
   var mtWork = null, cupSel = 'std', mtTab = 'table';
   const numIn = (i, positive) => { const v = parseFloat(String(i.value).replace(',', '.').trim()); const good = String(i.value).trim() !== '' && isFinite(v) && (!positive || v > 0); i.classList.toggle('invalid', !good); return good ? v : null; };
@@ -21543,6 +21561,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       if (b.fixed) { const lk = document.createElement('span'); lk.textContent = '🔒'; lk.title = T('Fester Balken – nicht löschbar und nicht änderbar', 'Fixed console – cannot be deleted or changed'); d.appendChild(lk); }
       L.appendChild(d);
     });
+    cupBeamOptions();
     const fx = !!beamSetById(beamSel).fixed;
     el('btnMtBeamDelete').disabled = fx; el('btnMtBeamSave').disabled = fx;
     ['mtBeamName'].concat(Object.keys(BEAM_FIELDS).map(k => BEAM_FIELDS[k])).forEach(id => { el(id).disabled = fx; });
@@ -21595,7 +21614,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (beamDirty()) { const p = document.createElement('div'); p.textContent = '⚠ ' + T('Noch nicht gespeichert: „' + (rb.b.name || beamSetById(beamSel).name) + '“.', 'Not saved yet: "' + (rb.b.name || beamSetById(beamSel).name) + '".'); bw.appendChild(p); }
     bw.hidden = !bw.childNodes.length;
     el('mtBeamName').classList.toggle('warn', !bw.hidden && !el('mtBeamName').classList.contains('invalid'));
-    const tb = Object.assign({}, mtWork, ...BEAM_KEYS.map(k => ({ [k]: beamSetById(beamEffectiveId())[k] })));
+    const tb = Object.assign({}, mtWork, ...BEAM_KEYS.map(k => ({ [k]: beamSetById(cupBeamViewId())[k] })));
     const rc = cupReadForm(), c = rc.c, w = mtWarnings(tb, c);
     ['mtCupOffX', 'mtCupOffY'].forEach(id => el(id).classList.toggle('warn', w.overhang && !el(id).classList.contains('invalid')));
     el('mtCupX').classList.toggle('warn', w.wide && !el('mtCupX').classList.contains('invalid'));
@@ -21653,6 +21672,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     beamSel = beamEffectiveId();
     el('machineTablePanel').classList.add('open');
     renderBeamList(); fillBeamForm();
+    cupBeamOptions();
     renderCupList(); fillCupForm(); showMtTab(tab === 'cups' ? 'cups' : 'table');
     setTimeout(() => { try { el(mtTab === 'cups' ? 'mtCupName' : 'mtSetTX').focus(); } catch (e) {  } }, 0);
   }
@@ -21682,6 +21702,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('mtBeamName').addEventListener('input', () => { el('mtBeamMsg').textContent = ''; mtRefresh(); });
   el('mtBeamList').addEventListener('click', e => { const it = e.target.closest('.mt-cup-item'); if (it) beamSelect(it.dataset.id); });
   el('btnMtBeamSave').addEventListener('click', beamSave);
+  el('mtCupBeam').addEventListener('change', e => { cupBeamView = e.target.value; if (mtMeasure.on) { mtMeasure.a = null; mtMeasure.b = null; mtMeasure.hover = null; } mtRefresh(); });
   el('btnMtBeamNew').addEventListener('click', () => beamAdd(false));
   el('btnMtBeamCopy').addEventListener('click', () => beamAdd(true));
   el('btnMtBeamDelete').addEventListener('click', beamDelete);
@@ -22041,7 +22062,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     renderCupAssignIfOpen();
   });
   window.__mtSettings = { get: () => Object.assign({}, mtSet), set: o => setMtSettings(o, true), open: openMachineTableSettings, ok: machineTableSettingsOk,
-    state: () => ({ open: el('machineTablePanel').classList.contains('open'), tab: mtTab, work: Object.assign({}, mtWork), sel: cupSel, dirty: cupDirty(), beamSel, beamDirty: beamDirty(), beamMsg: el('mtBeamMsg').textContent, warn: el('mtSetWarn').hidden ? '' : el('mtSetWarn').textContent, msg: el('mtCupMsg').textContent }) };
+    state: () => ({ open: el('machineTablePanel').classList.contains('open'), tab: mtTab, work: Object.assign({}, mtWork), sel: cupSel, dirty: cupDirty(), beamSel, beamDirty: beamDirty(), beamMsg: el('mtBeamMsg').textContent,
+      cupBeam: cupBeamViewId(), sketchBeamX: mtSketchGeo ? mtSketchGeo.t.beamX : null, sketchSockX: mtSketchGeo ? mtSketchGeo.t.sockX : null, snaps: mtMeasureSnapPoints().map(q => q.what),  warn: el('mtSetWarn').hidden ? '' : el('mtSetWarn').textContent, msg: el('mtCupMsg').textContent }) };
   window.__beams = { list: () => beamSets.map(b => Object.assign({}, b)), effective: () => beamEffectiveId(), prog: () => beamSelProg, setProg: id => { beamSelProg = id || null; mtApplyChange(); },
     defaultFor: n => beamDefaultFor(n) };
   window.__cupSets = { list: () => cupSets.map(c => Object.assign({}, c)), set: arr => { cupSets = normCupSets(arr); saveCupSets(); Array.from(cupAssign.keys()).forEach(k => { if (!cupSets.some(c => c.id === cupAssign.get(k))) cupAssign.delete(k); }); mtApplyChange(); },
