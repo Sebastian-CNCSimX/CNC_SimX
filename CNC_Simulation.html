@@ -1607,6 +1607,18 @@
     padding: 24px;
   }
   .paste-panel.open { display: flex; }
+  
+  #mtHelpPanel { z-index: 40; }
+  #mtHelpPanel .paste-card { max-width: 980px; width: 100%; }
+  .mt-help { font-size: 13px; line-height: 1.45; max-height: 72vh; overflow: auto; padding-right: 6px; }
+  .mt-help h4 { margin: 14px 0 6px; font-size: 14px; color: var(--accent); }
+  .mt-help h4:first-child { margin-top: 0; }
+  .mt-help table { width: 100%; border-collapse: collapse; }
+  .mt-help td { font-size: 13px; vertical-align: top; padding: 4px 8px; border-bottom: 1px solid var(--border); }
+  .mt-help td:first-child { width: 250px; white-space: nowrap; }
+  .mt-help code, .mt-help pre { font-family: Consolas, monospace; font-size: 12.5px; background: var(--muted-soft); border-radius: 4px; padding: 1px 4px; }
+  .mt-help pre { padding: 8px 10px; margin: 6px 0; white-space: pre; }
+  .mt-help-note { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
   .paste-card {
     background: var(--panel);
     border: 1px solid var(--border);
@@ -2849,6 +2861,116 @@
     </div>
   </div>
 </div>
+
+<div class="paste-panel" id="mtHelpPanel">
+  <div class="paste-card wide">
+    <h3 data-i18n-en="Help – machine types">Hilfe – Maschinentypen</h3>
+<div class="mt-help" id="mtHelpDe">
+<h4>Aufbau</h4>
+<p>Je Maschinentyp ein Block. Darin die Austauschregeln, die Achsrechnung und einzelne Parameterzeilen. Der CNC-Code bleibt unverändert – umgerechnet wird nur für die Simulation.</p>
+<pre>[MACHINETYPE Name="Biesse"]
+[SWITCHCASEMACHINE] … [/SWITCHCASEMACHINE]
+[CALCMACHINE] … [/CALCMACHINE]
+IJMODE=absolute
+[/MACHINETYPE Name="Biesse"]</pre>
+
+<h4>[SWITCHCASEMACHINE] – Text austauschen</h4>
+<table>
+<tr><td><code>Such-&gt;Ersatz</code></td><td>Tauscht Text, z. B. <code>CR=-&gt;R</code>, <code>XT G-&gt;M6 T</code>, <code>V-&gt;F</code>.</td></tr>
+<tr><td><code>Such-&gt;/</code></td><td>Löscht den Text (auch <code>Such-&gt;</code> ohne Ersatz), z. B. <code>N X-&gt;/</code>.</td></tr>
+<tr><td><code>PB-&gt;;PB</code></td><td>Macht eine Zeile zum Kommentar – sie wird nicht mehr gefahren.</td></tr>
+<tr><td><code>G42-&gt;G41</code><br><code>G41-&gt;G42</code></td><td>Tauscht Fräserkorrektur links/rechts (gegenseitig, gleichzeitig).</td></tr>
+<tr><td><code>O -&gt;G92</code><br><code>TRANS-&gt;G92</code></td><td>Nullpunktverschiebung: eine Zeile mit <code>G92 X… Y… Z…</code> verschiebt alle folgenden Koordinaten.</td></tr>
+<tr><td><code>!___-&gt;/</code></td><td><code>!</code> vorn = „hart“: greift auch in Kommentaren. Ohne <code>!</code> bleiben Kommentare geschützt.</td></tr>
+</table>
+<p class="mt-help-note">Leerzeichen zählen (<code>O </code> mit Leerzeichen ≠ <code>O</code>). Gibt es denselben Suchtext mehrfach, gilt die letzte Zeile. Altes Format <code>§Such§Ersatz§</code> geht weiter.</p>
+
+<h4>[CALCMACHINE] – Achsen umrechnen</h4>
+<table>
+<tr><td><code>X*1</code></td><td>Unverändert.</td></tr>
+<tr><td><code>Y*-1</code></td><td>Spiegeln. I/J/K werden mitgespiegelt, G2/G3 dabei getauscht.</td></tr>
+<tr><td><code>C+90</code>, <code>A-45</code></td><td>Wert addieren/abziehen (auch für Dreh-/Kippwinkel A/B/C).</td></tr>
+<tr><td><code>C*-1</code> + <code>C+90</code></td><td>Mehrere Regeln je Achse, von oben nach unten.</td></tr>
+<tr><td><code>Z*1+DZ</code></td><td>Formel mit Werten aus der Kopfzeile <code>H … DX= DY= DZ=</code> (+ − * / und Klammern). Fehlt ein Wert, gilt 0 mit Hinweis.</td></tr>
+<tr><td><code>H*1</code></td><td>Nur bei Typen „SCM…“: H ist ein Z-Wert und wird danach zu Z.</td></tr>
+</table>
+
+<h4>Parameter (je eine Zeile im Block)</h4>
+<table>
+<tr><td><code>IJMODE=absolute</code></td><td>I/J sind absolute Kreismittelpunkte (Biesse, SCM absolut). Standard <code>incremental</code>: Versatz vom Startpunkt.</td></tr>
+<tr><td><code>CORNERRADIUS=G302 I</code></td><td>Marker für Eckenradien im Programm, z. B. <code>G302 I</code> (HOMAG), <code>GFIL r=</code> (SCM), <code>BR=</code> (Biesse), <code>P71:</code> (MAKA), <code>E</code> (FORMAT4).</td></tr>
+<tr><td><code>SWIVELANGLE=45</code></td><td>Kardankopf: Winkel der Schwenkachse in Grad (Standard 45).</td></tr>
+<tr><td><code>SWIVELZERO=270</code></td><td>Kardankopf: Richtung der Schwenkachse bei C=0 (0 = +X, 90 = +Y, 180 = −X, 270 = −Y; Standard 270).</td></tr>
+<tr><td><code>SWIVELADIR=1</code><br><code>SWIVELCDIR=-1</code></td><td>Kardankopf: Drehsinn des Kippwinkels A/B bzw. von C (1 oder −1, Standard 1).</td></tr>
+<tr><td><code>Z_SAFETYSAW4AXIS=500</code></td><td>4-Achs-Säge (Säge mit „4-Achs“ im Werkzeugkommentar): bis zur ersten Z-Zeile und am Ende auf Materialoberkante + Wert, senkrecht über dem Startpunkt.</td></tr>
+<tr><td><code>PRK=300</code></td><td><code>Z=PRK</code> („so hoch wie möglich“) fährt auf Werkstückoberkante + Wert (Biesse).</td></tr>
+</table>
+<p class="mt-help-note">Fehlt eine Parameterzeile, gilt der Standard bzw. passiert nichts.</p>
+
+<h4>Besondere Namen</h4>
+<table>
+<tr><td><code>SCM…</code></td><td>H als Z (siehe <code>H*1</code>).</td></tr>
+<tr><td><code>SCM absolut</code></td><td>Bauteilunterseite Z 0.</td></tr>
+<tr><td><code>SCM Movepart</code></td><td>Saugerblöcke „Move Part“ werden nacheinander gefahren.</td></tr>
+<tr><td><code>…HOMAG…</code></td><td>Saugerblöcke <code>&lt;115 \SaugerK\</code> werden im Maschinentisch gezeigt.</td></tr>
+<tr><td><code>Biesse CIX</code></td><td>CIX-Programme (Makro-Kopf wird übersprungen).</td></tr>
+</table>
+
+<h4>Kommentare im CNC-Programm</h4>
+<p><code>;</code> bis Zeilenende, <code>KM="…"</code> und <code>{…}</code> sind Kommentare (keine Fahrt). Steht in den Austauschregeln <code>{</code> oder <code>}</code>, sind geschweifte Klammern Code (FORMAT4). Text in Anführungszeichen wird nicht als Koordinate gelesen. Werkzeugdaten aus Kommentaren: <code>RADIUS 8</code>, <code>LENGTH 150</code>, <code>BLADE 3.5</code> (Sägeblattstärke).</p>
+</div>
+<div class="mt-help" id="mtHelpEn" hidden>
+<h4>Structure</h4>
+<p>One block per machine type, containing the replacement rules, the axis calculation and single parameter lines. The CNC code stays unchanged – it is only converted for the simulation.</p>
+<pre>[MACHINETYPE Name="Biesse"]
+[SWITCHCASEMACHINE] … [/SWITCHCASEMACHINE]
+[CALCMACHINE] … [/CALCMACHINE]
+IJMODE=absolute
+[/MACHINETYPE Name="Biesse"]</pre>
+<h4>[SWITCHCASEMACHINE] – replace text</h4>
+<table>
+<tr><td><code>Find-&gt;Replace</code></td><td>Replaces text, e.g. <code>CR=-&gt;R</code>, <code>XT G-&gt;M6 T</code>, <code>V-&gt;F</code>.</td></tr>
+<tr><td><code>Find-&gt;/</code></td><td>Deletes the text (also <code>Find-&gt;</code> without replacement), e.g. <code>N X-&gt;/</code>.</td></tr>
+<tr><td><code>PB-&gt;;PB</code></td><td>Turns a line into a comment – it is no longer moved.</td></tr>
+<tr><td><code>G42-&gt;G41</code><br><code>G41-&gt;G42</code></td><td>Swaps cutter compensation left/right (mutually, at the same time).</td></tr>
+<tr><td><code>O -&gt;G92</code><br><code>TRANS-&gt;G92</code></td><td>Origin shift: a line with <code>G92 X… Y… Z…</code> shifts all following coordinates.</td></tr>
+<tr><td><code>!___-&gt;/</code></td><td><code>!</code> in front = "hard": also applies inside comments. Without <code>!</code> comments stay protected.</td></tr>
+</table>
+<p class="mt-help-note">Spaces count (<code>O </code> with a space ≠ <code>O</code>). If the same search text appears several times, the last line wins. The old format <code>§Find§Replace§</code> still works.</p>
+<h4>[CALCMACHINE] – convert axes</h4>
+<table>
+<tr><td><code>X*1</code></td><td>Unchanged.</td></tr>
+<tr><td><code>Y*-1</code></td><td>Mirror. I/J/K are mirrored too, G2/G3 are swapped.</td></tr>
+<tr><td><code>C+90</code>, <code>A-45</code></td><td>Add/subtract a value (also for rotation/tilt angles A/B/C).</td></tr>
+<tr><td><code>C*-1</code> + <code>C+90</code></td><td>Several rules per axis, from top to bottom.</td></tr>
+<tr><td><code>Z*1+DZ</code></td><td>Formula with values from the header line <code>H … DX= DY= DZ=</code> (+ − * / and brackets). A missing value counts as 0, with a note.</td></tr>
+<tr><td><code>H*1</code></td><td>Only for types "SCM…": H is a Z value and becomes Z afterwards.</td></tr>
+</table>
+<h4>Parameters (one line each in the block)</h4>
+<table>
+<tr><td><code>IJMODE=absolute</code></td><td>I/J are absolute arc centres (Biesse, SCM absolut). Default <code>incremental</code>: offset from the start point.</td></tr>
+<tr><td><code>CORNERRADIUS=G302 I</code></td><td>Marker for corner radii in the program, e.g. <code>G302 I</code> (HOMAG), <code>GFIL r=</code> (SCM), <code>BR=</code> (Biesse), <code>P71:</code> (MAKA), <code>E</code> (FORMAT4).</td></tr>
+<tr><td><code>SWIVELANGLE=45</code></td><td>Cardanic head: angle of the swivel axis in degrees (default 45).</td></tr>
+<tr><td><code>SWIVELZERO=270</code></td><td>Cardanic head: direction of the swivel axis at C=0 (0 = +X, 90 = +Y, 180 = −X, 270 = −Y; default 270).</td></tr>
+<tr><td><code>SWIVELADIR=1</code><br><code>SWIVELCDIR=-1</code></td><td>Cardanic head: direction of the tilt angle A/B or of C (1 or −1, default 1).</td></tr>
+<tr><td><code>Z_SAFETYSAW4AXIS=500</code></td><td>4-axis saw (saw with "4-Achs" in the tool comment): up to the first Z line and at the end at material top + value, vertically above the start point.</td></tr>
+<tr><td><code>PRK=300</code></td><td><code>Z=PRK</code> ("as high as possible") moves to workpiece top + value (Biesse).</td></tr>
+</table>
+<p class="mt-help-note">Without a parameter line the default applies or nothing happens.</p>
+<h4>Special names</h4>
+<table>
+<tr><td><code>SCM…</code></td><td>H as Z (see <code>H*1</code>).</td></tr>
+<tr><td><code>SCM absolut</code></td><td>Bottom of the part at Z 0.</td></tr>
+<tr><td><code>SCM Movepart</code></td><td>Vacuum cup blocks "Move Part" are moved one after another.</td></tr>
+<tr><td><code>…HOMAG…</code></td><td>Vacuum cup blocks <code>&lt;115 \SaugerK\</code> are shown on the machine table.</td></tr>
+<tr><td><code>Biesse CIX</code></td><td>CIX programs (the macro header is skipped).</td></tr>
+</table>
+<h4>Comments in the CNC program</h4>
+<p><code>;</code> to the end of the line, <code>KM="…"</code> and <code>{…}</code> are comments (no movement). If the replacement rules contain <code>{</code> or <code>}</code>, curly brackets are code (FORMAT4). Text in quotation marks is not read as a coordinate. Tool data from comments: <code>RADIUS 8</code>, <code>LENGTH 150</code>, <code>BLADE 3.5</code> (saw blade thickness).</p>
+</div>
+    <div class="paste-actions"><button class="btn primary" id="btnMtHelpClose" type="button" data-i18n-en="Close">Schließen</button></div>
+  </div>
+</div>
 <div class="paste-panel" id="machineTypeEditPanel">
   <div class="paste-card wide">
     <h3 data-i18n-en="Edit machine types">Maschinentypen bearbeiten</h3>
@@ -2860,6 +2982,8 @@
     <p class="panel-hint" id="machineTypeDupWarning" hidden></p>
     
     <div class="paste-actions">
+      
+      <button class="btn ghost" id="btnMachineTypeHelp" type="button" style="min-width:36px;font-weight:700" title="Hilfe zu den Maschinentypen" data-i18n-en-title="Help on the machine types">?</button>
       <button class="btn ghost" id="btnMachineTypeResetDefaults" type="button" style="margin-right:auto" title="Setzt ALLE Maschinentypen sowie den aktiven Maschinentyp auf die eingebauten Standardwerte zurück (löscht die gespeicherte Maschinentyp-Konfiguration). Betrifft NICHT die Arbeitsgangnamensliste, die Knowledge Base oder Anzeigeeinstellungen." data-i18n-en="Reset to defaults" data-i18n-en-title="Resets ALL machine types and the active machine type to the built-in defaults (deletes the saved machine type configuration). Does NOT affect the operation name list, the knowledge base, or display settings.">Maschinentypen zurücksetzen</button>
       <button class="btn ghost" id="btnMachineTypeEditCancel" type="button" data-i18n-en="Cancel">Abbrechen</button>
       <button class="btn primary" id="btnMachineTypeEditApply" type="button" data-i18n-en="Apply">Übernehmen</button>
@@ -8693,7 +8817,8 @@
         swivelCDir: parseSwivelParam(blockLines, 'SWIVELCDIR'),
         ijMode: parseIJMode(blockLines),
         cornerRadiusMarker: parseCornerRadiusMarker(blockLines),
-        zSafetySaw4: parseSwivelParam(blockLines, 'Z_SAFETYSAW4AXIS')
+        zSafetySaw4: parseSwivelParam(blockLines, 'Z_SAFETYSAW4AXIS'),
+        prk: parseSwivelParam(blockLines, 'PRK')
       });
     }
     return result;
@@ -8977,7 +9102,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 413;
+  const APP_RELEASE_NUMBER = 414;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -8986,7 +9111,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '28.11.2026, 14:40 Uhr';
+  const APP_RELEASE_TIMESTAMP = '29.11.2026, 13:11 Uhr';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -9069,6 +9194,7 @@ C*-1
 [/CALCMACHINE]
 IJMODE=absolute
 CORNERRADIUS=BR=
+PRK=300
 [/MACHINETYPE Name="Biesse"]
 
 [MACHINETYPE Name="Biesse CIX"]
@@ -9369,7 +9495,7 @@ CORNERRADIUS=GFIL r=
   function loadPersistedMachineTypesConfig() {
     try {
       const saved = window.localStorage.getItem(LS_KEY_MACHINETYPES_CONFIG);
-      return saved != null ? migrateHomagSaw411(migrateScmMovepartO401(migrateScmMovepart400(migrateScmH397(migrateScmC0Rule(migrateScmC1Rule(migrateScmORule(migrateFormat4WRules(migrateFormat4SwivelBlock(migrateBiesseCixBlock(saved)))))))))) : DEFAULT_MACHINETYPES_TEXT;
+      return saved != null ? migrateBiessePrk414(migrateHomagSaw411(migrateScmMovepartO401(migrateScmMovepart400(migrateScmH397(migrateScmC0Rule(migrateScmC1Rule(migrateScmORule(migrateFormat4WRules(migrateFormat4SwivelBlock(migrateBiesseCixBlock(saved))))))))))) : DEFAULT_MACHINETYPES_TEXT;
     } catch (e) {
       return DEFAULT_MACHINETYPES_TEXT;
     }
@@ -9537,6 +9663,21 @@ CORNERRADIUS=GFIL r=
   }
   const LS_KEY_MIGRATION_BIESSE_CIX = 'cncsim.migration.biesseCix275';
   var LS_KEY_MIGRATION_HOMAG_SAW411 = 'cncsim.migration.homagSaw411';
+  var LS_KEY_MIGRATION_BIESSE_PRK414 = 'cncsim.migration.biessePrk414';
+  function migrateBiessePrk414(text) {
+    try { if (window.localStorage.getItem(LS_KEY_MIGRATION_BIESSE_PRK414)) return text; } catch (e) { return text; }
+    let out = text;
+    const openTag = '[MACHINETYPE Name="Biesse"]', endTag = '[/MACHINETYPE Name="Biesse"]';
+    const start = out.indexOf(openTag), end = start === -1 ? -1 : out.indexOf(endTag, start);
+    if (start !== -1 && end !== -1 && !/^\s*PRK\s*=/im.test(out.slice(start, end))) {
+      const nl = out.indexOf('\r\n') !== -1 ? '\r\n' : '\n';
+      const before = out.slice(0, end), sep = /\r?\n$/.test(before) ? '' : nl;
+      out = before + sep + 'PRK=300' + nl + out.slice(end);
+      try { window.localStorage.setItem(LS_KEY_MACHINETYPES_CONFIG, out); } catch (e) {  }
+    }
+    try { window.localStorage.setItem(LS_KEY_MIGRATION_BIESSE_PRK414, '1'); } catch (e) {  }
+    return out;
+  }
   function migrateHomagSaw411(text) {
     try { if (window.localStorage.getItem(LS_KEY_MIGRATION_HOMAG_SAW411)) return text; } catch (e) { return text; }
     let out = text;
@@ -10899,6 +11040,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   }
 
+  var motionParkZ = null;
+  function quotedRanges(line) {
+    const r = []; let a = -1;
+    for (let k = 0; k < line.length; k++) if (line[k] === '"') { if (a < 0) a = k; else { r.push([a, k]); a = -1; } }
+    return r;
+  }
   const AXIS_RE = /(?<![A-Za-z])(?:([XYZABC])\d{0,2}\s*=\s*(-?\d+(?:\.\d+)?)|([XYZABC])\s*(-?\d+(?:\.\d+)?))/g;
   const G_RE = /G0*([0-9]{1,2})(?![0-9.])/g;
   const FEED_RE = /(?<![A-Za-z])F\s*(-?\d+(?:\.\d+)?)/g;
@@ -10949,10 +11096,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       state.incremental = scanIncremental(line, state.incremental);
       const prevX = state.x + state.offsetX, prevY = state.y + state.offsetY, prevZ = state.z + state.offsetZ;
       const commentMask = CNCSwap.computeCommentMask(line, !braceCommentsOff);
+      const quoted = line.indexOf('"') !== -1 ? quotedRanges(line) : null;
       AXIS_RE.lastIndex = 0;
       let m, found = false;
       while ((m = AXIS_RE.exec(line))) {
         if (!CNCSwap.isRangeUncommented(commentMask, m.index, m[0].length)) continue;
+        if (quoted && quoted.some(q => m.index > q[0] && m.index < q[1])) continue;
         found = true;
         const letter = m[1] !== undefined ? m[1] : m[3];
         const axis = letter.toLowerCase();
@@ -10965,6 +11114,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
           state[axis] = val;
         }
         usedAxes.add(letter);
+      }
+      if (motionParkZ != null && !isOriginReset) {
+        const pk = /\bZ\s*=\s*PRK\b/i.exec(line);
+        if (pk && CNCSwap.isRangeUncommented(commentMask, pk.index, pk[0].length)) { state.z = motionParkZ - state.offsetZ; found = true; usedAxes.add('Z'); }
       }
       state.rapid = scanRapid(line, state.rapid);
       FEED_RE.lastIndex = 0;
@@ -13568,6 +13721,14 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 414, date: '28.11.2026', items: [
+      { de: 'Text in Anführungszeichen (z. B. Werkzeugname ST1="SCHRUPP_16X75") wird nicht mehr als X/Y/Z-Koordinate gelesen.',
+        en: 'Text in quotation marks (e.g. tool name ST1="SCHRUPP_16X75") is no longer read as an X/Y/Z coordinate.' },
+      { de: 'Maschinentypen: Knopf „?“ neben „Maschinentypen zurücksetzen“ öffnet eine Hilfe mit allen Austauschregeln, Achsrechnungen und Parametern (IJMODE, CORNERRADIUS, SWIVELANGLE, PRK …) samt Beispielen.',
+        en: 'Machine types: button "?" next to "Reset machine types" opens a help with all replacement rules, axis calculations and parameters (IJMODE, CORNERRADIUS, SWIVELANGLE, PRK …) with examples.' },
+      { de: 'Biesse: „Z=PRK“ (so hoch wie möglich) fährt auf die Parkhöhe – Parameter „PRK=300“ im Maschinentyp, 300 mm über der Werkstückoberkante. Beim Werkzeugwechsel fährt der Fräser nicht mehr durchs Bauteil.',
+        en: 'Biesse: "Z=PRK" (as high as possible) moves to the park height – parameter "PRK=300" in the machine type, 300 mm above the workpiece top. The cutter no longer moves through the part at the tool change.' },
+    ] },
     { release: 413, date: '28.11.2026', items: [
       { de: 'Maschinentisch & Sauger → Sauger: die Draufsicht zeigt die Sockelmaße an den gestrichelten Linien („Sockel X …“ oben, „Sockel Y …“ rechts) und „Balken X …“.',
         en: 'Machine table & vacuum cups → Vacuum cups: the top view shows the base dimensions at the dashed lines ("Base X …" at the top, "Base Y …" on the right) and "Console X …".' },
@@ -15419,6 +15580,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const activeIJMode = (activeMtForIJ && activeMtForIJ.ijMode) || 'incremental';
     const activeChiralityFlip = CNCSwap.computeArcChiralityFlip(activeMtForIJ && activeMtForIJ.calcRules);
     const activeCornerRadiusMarkerRegex = buildCornerRadiusMarkerRegex(activeMtForIJ && activeMtForIJ.cornerRadiusMarker);
+    motionParkZ = activeMtForIJ && typeof activeMtForIJ.prk === 'number' && isFinite(activeMtForIJ.prk) ? materialTopZ() + activeMtForIJ.prk : null;
     return { activeIJMode, activeChiralityFlip, activeCornerRadiusMarkerRegex, activeMt: activeMtForIJ };
   }
 
@@ -23185,6 +23347,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       const actions = card.querySelector(':scope > .paste-actions');
       if (s.reset) {
         const r = el(s.reset); r.classList.add('small'); r.style.marginRight = ''; head.appendChild(r); r.addEventListener('click', () => settingsDirty.add(s.key));
+        if (s.key === 'machineTypes' && el('btnMachineTypeHelp')) { const q = el('btnMachineTypeHelp'); q.classList.add('small'); q.style.marginLeft = 'auto'; head.insertBefore(q, r); }
         if (s.tab !== 'machine') { r.textContent = 'Standardwerte'; r.dataset.i18nDe = 'Standardwerte'; r.setAttribute('data-i18n-en', 'Defaults'); }
       }
       const body = document.createElement('div'); body.className = 'settings-sec-body';
@@ -23984,6 +24147,18 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (rawProgramText != null) displayCurrentProgram();
     machineTypeEditPanel.classList.remove('open');
   }
+  function mtHelpOpen() {
+    el('mtHelpDe').hidden = currentLang === 'en'; el('mtHelpEn').hidden = currentLang !== 'en';
+    el('mtHelpPanel').classList.add('open');
+    el('mtHelpDe').scrollTop = 0; el('mtHelpEn').scrollTop = 0;
+    setTimeout(() => { try { el('btnMtHelpClose').focus(); } catch (e) {  } }, 0);
+  }
+  function mtHelpClose() { el('mtHelpPanel').classList.remove('open'); }
+  el('btnMachineTypeHelp').addEventListener('click', mtHelpOpen);
+  el('btnMtHelpClose').addEventListener('click', mtHelpClose);
+  el('mtHelpPanel').addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); mtHelpClose(); } });
+  el('mtHelpPanel').addEventListener('click', e => { if (e.target === el('mtHelpPanel')) mtHelpClose(); });
+  window.__mtHelp = { open: mtHelpOpen, close: mtHelpClose, isOpen: () => el('mtHelpPanel').classList.contains('open') };
   el('btnMachineTypeResetDefaults').addEventListener('click', () => {
     if (!window.confirm('Alle Maschinentypen werden auf die eingebauten Standardwerte zurückgesetzt, eigene Änderungen an den Maschinentypen gehen dabei verloren. Fortführen?')) return;
     resetMachineTypesToDefaults();
