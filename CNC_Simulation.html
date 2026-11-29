@@ -2983,7 +2983,7 @@ IJMODE=absolute
     
     <div class="paste-actions">
       
-      <button class="btn ghost" id="btnMachineTypeHelp" type="button" style="min-width:36px;font-weight:700" title="Hilfe zu den Maschinentypen" data-i18n-en-title="Help on the machine types">?</button>
+      <button class="btn ghost" id="btnMachineTypeHelp" type="button" style="font-weight:700" title="Hilfe zu den Maschinentypen" data-i18n-en-title="Help on the machine types">?</button>
       <button class="btn ghost" id="btnMachineTypeResetDefaults" type="button" style="margin-right:auto" title="Setzt ALLE Maschinentypen sowie den aktiven Maschinentyp auf die eingebauten Standardwerte zurück (löscht die gespeicherte Maschinentyp-Konfiguration). Betrifft NICHT die Arbeitsgangnamensliste, die Knowledge Base oder Anzeigeeinstellungen." data-i18n-en="Reset to defaults" data-i18n-en-title="Resets ALL machine types and the active machine type to the built-in defaults (deletes the saved machine type configuration). Does NOT affect the operation name list, the knowledge base, or display settings.">Maschinentypen zurücksetzen</button>
       <button class="btn ghost" id="btnMachineTypeEditCancel" type="button" data-i18n-en="Cancel">Abbrechen</button>
       <button class="btn primary" id="btnMachineTypeEditApply" type="button" data-i18n-en="Apply">Übernehmen</button>
@@ -9102,7 +9102,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 414;
+  const APP_RELEASE_NUMBER = 415;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9111,7 +9111,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '29.11.2026, 13:11 Uhr';
+  const APP_RELEASE_TIMESTAMP = '29.11.2026, 14:13 Uhr';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
