@@ -9126,7 +9126,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 416;
+  const APP_RELEASE_NUMBER = 417;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9135,7 +9135,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '30.11.2026, 09:00 Uhr';
+  const APP_RELEASE_TIMESTAMP = '30.11.2026, 10:00 Uhr';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -11087,6 +11087,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   }
 
   var motionParkZ = null;
+  var motionOriginLookahead = false;
   function quotedRanges(line) {
     const r = []; let a = -1;
     for (let k = 0; k < line.length; k++) if (line[k] === '"') { if (a < 0) a = k; else { r.push([a, k]); a = -1; } }
@@ -11136,6 +11137,20 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
 
   function extractMotion(lines, startLineIdx, state, usedAxes, ijMode, chiralityFlip, cornerRadiusMarkerRegex) {
     const points = [];
+    if (motionOriginLookahead) {
+      for (let k = 0; k < lines.length; k++) {
+        const l = lines[k];
+        if (!ORIGIN_RESET_RE.test(l)) continue;
+        const cm = CNCSwap.computeCommentMask(l, !braceCommentsOff);
+        AXIS_RE.lastIndex = 0; let mm, any = false;
+        while ((mm = AXIS_RE.exec(l))) {
+          if (!CNCSwap.isRangeUncommented(cm, mm.index, mm[0].length)) continue;
+          const ax = (mm[1] !== undefined ? mm[1] : mm[3]).toLowerCase();
+          if (ax === 'x' || ax === 'y' || ax === 'z') { state['offset' + ax.toUpperCase()] = parseFloat(mm[2] !== undefined ? mm[2] : mm[4]); any = true; }
+        }
+        if (any) break;
+      }
+    }
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       const isOriginReset = ORIGIN_RESET_RE.test(line);
@@ -13768,6 +13783,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 417, date: '30.11.2026', items: [
+      { de: 'Biesse: Die Anfahrt beim Werkzeugwechsel (AX-Zeile) liegt jetzt auch im verschobenen Nullpunkt – keine schräge Eilgangfahrt mehr nach vorn.',
+        en: 'Biesse: the approach at the tool change (AX line) now also uses the shifted origin – no more diagonal rapid move to the front.' },
+    ] },
     { release: 416, date: '30.11.2026', items: [
       { de: 'Biesse: Die Nullpunktzeile „XO… YO… ZO…“ wird gelesen und Y nicht mehr gespiegelt – das Bauteil liegt vorn links bei 0/0, die Bahnen liegen richtig auf dem Bauteil (auch in der Höhe).',
         en: 'Biesse: the origin line "XO… YO… ZO…" is read and Y is no longer mirrored – the part lies front left at 0/0, the paths lie correctly on the part (also in height).' },
@@ -15634,6 +15653,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const activeChiralityFlip = CNCSwap.computeArcChiralityFlip(activeMtForIJ && activeMtForIJ.calcRules);
     const activeCornerRadiusMarkerRegex = buildCornerRadiusMarkerRegex(activeMtForIJ && activeMtForIJ.cornerRadiusMarker);
     motionParkZ = activeMtForIJ && typeof activeMtForIJ.prk === 'number' && isFinite(activeMtForIJ.prk) ? materialTopZ() + activeMtForIJ.prk : null;
+    motionOriginLookahead = !!(activeMtForIJ && isBiesseTableName(activeMtForIJ.name));
     return { activeIJMode, activeChiralityFlip, activeCornerRadiusMarkerRegex, activeMt: activeMtForIJ };
   }
 
