@@ -1610,6 +1610,12 @@
   
   #mtHelpPanel { z-index: 40; }
   #mtHelpPanel .paste-card { max-width: 980px; width: 100%; }
+  
+  #biesseTablePanel .paste-card { width: min(560px, 96vw); }
+  #biesseTablePanel .bt-grid { display: grid; grid-template-columns: auto 130px auto; gap: 8px 10px; align-items: center; margin: 10px 0 6px; }
+  #biesseTablePanel .bt-grid input { width: 100%; box-sizing: border-box; }
+  #biesseTablePanel .bt-grid input.invalid { border-color: #d33; box-shadow: inset 0 0 0 1px #d33; }
+  #biesseTablePanel .bt-src { font-size: 12px; opacity: .7; }
   .mt-help { font-size: 13px; line-height: 1.45; max-height: 72vh; overflow: auto; padding-right: 6px; }
   .mt-help h4 { margin: 14px 0 6px; font-size: 14px; color: var(--accent); }
   .mt-help h4:first-child { margin-top: 0; }
@@ -3002,6 +3008,24 @@ IJMODE=absolute
     <div class="paste-actions">
       <button class="btn ghost" id="btnMachineTypePromptCancel" type="button" data-i18n-en="Cancel">Abbrechen</button>
       <button class="btn primary" id="btnMachineTypePromptConfirm" type="button">Ok</button>
+    </div>
+  </div>
+</div>
+
+<div class="paste-panel" id="biesseTablePanel">
+  <div class="paste-card">
+    <h3 data-i18n-en="Biesse – show table with vacuum cups?">Biesse – Tisch mit Saugern anzeigen?</h3>
+    <p class="panel-hint" data-i18n-en-html="The program contains consoles and vacuum cups (&lt;code&gt;PNOX&lt;/code&gt; / &lt;code&gt;PCR&lt;/code&gt;), but not all machine values in the header (&lt;code&gt;; TABLE SIZE X/Y&lt;/code&gt;, &lt;code&gt;; SAUGER NP X&lt;/code&gt;, &lt;code&gt;; BALKEN NP Y&lt;/code&gt;).">Das Programm enthält Balken und Sauger (<code>PNOX</code> / <code>PCR</code>), aber nicht alle Maschinenwerte im Kopf (<code>; TABLE SIZE X/Y</code>, <code>; SAUGER NP X</code>, <code>; BALKEN NP Y</code>).</p>
+    <div class="bt-grid">
+      <span data-i18n-en="Table X (mm)">Tisch X (mm)</span><input id="biesseTable_tX" class="filename-input" type="text" inputmode="decimal"><span class="bt-src" id="biesseTableSrc_tX"></span>
+      <span data-i18n-en="Table Y (mm)">Tisch Y (mm)</span><input id="biesseTable_tY" class="filename-input" type="text" inputmode="decimal"><span class="bt-src" id="biesseTableSrc_tY"></span>
+      <span data-i18n-en="Base zero point X – SAUGER NP X (mm)">Sockel NP X – SAUGER NP X (mm)</span><input id="biesseTable_npX" class="filename-input" type="text" inputmode="decimal"><span class="bt-src" id="biesseTableSrc_npX"></span>
+      <span data-i18n-en="Console zero point Y – BALKEN NP Y (mm)">Balken NP Y – BALKEN NP Y (mm)</span><input id="biesseTable_npY" class="filename-input" type="text" inputmode="decimal"><span class="bt-src" id="biesseTableSrc_npY"></span>
+    </div>
+    <p class="panel-hint" data-i18n-en="Console/base centre X = PNOX + SAUGER NP X · Y = BALKEN NP Y − PCR (from back to front)">Balken-/Sockelmitte X = PNOX + SAUGER NP X · Y = BALKEN NP Y − PCR (von hinten nach vorn)</p>
+    <div class="paste-actions">
+      <button class="btn ghost" id="btnBiesseTableNo" type="button" data-i18n-en="No, CNC program only">Nein, nur CNC-Programm</button>
+      <button class="btn primary" id="btnBiesseTableYes" type="button" data-i18n-en="Yes, table with vacuum cups">Ja, Tisch mit Saugern</button>
     </div>
   </div>
 </div>
@@ -9102,7 +9126,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 415;
+  const APP_RELEASE_NUMBER = 416;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9111,7 +9135,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '29.11.2026, 14:13 Uhr';
+  const APP_RELEASE_TIMESTAMP = '30.11.2026, 09:00 Uhr';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -9179,18 +9203,19 @@ CR=->R
 OPTI->BLA
 N X->/
 O ->G92
+XO->G92 X
+YO->Y
+ZO->Z
 BEGIN MACRO->/
 NAME=ISO->/
 PARAM,NAME=ISO,VALUE="->/
 END MACRO->/
-G42->G41
-G41->G42
 [/SWITCHCASEMACHINE]
 [CALCMACHINE]
 X*1
-Y*-1
+Y*1
 Z*-1
-C*-1
+C*1
 [/CALCMACHINE]
 IJMODE=absolute
 CORNERRADIUS=BR=
@@ -9495,7 +9520,7 @@ CORNERRADIUS=GFIL r=
   function loadPersistedMachineTypesConfig() {
     try {
       const saved = window.localStorage.getItem(LS_KEY_MACHINETYPES_CONFIG);
-      return saved != null ? migrateBiessePrk414(migrateHomagSaw411(migrateScmMovepartO401(migrateScmMovepart400(migrateScmH397(migrateScmC0Rule(migrateScmC1Rule(migrateScmORule(migrateFormat4WRules(migrateFormat4SwivelBlock(migrateBiesseCixBlock(saved))))))))))) : DEFAULT_MACHINETYPES_TEXT;
+      return saved != null ? migrateBiesseNpv416(migrateBiessePrk414(migrateHomagSaw411(migrateScmMovepartO401(migrateScmMovepart400(migrateScmH397(migrateScmC0Rule(migrateScmC1Rule(migrateScmORule(migrateFormat4WRules(migrateFormat4SwivelBlock(migrateBiesseCixBlock(saved)))))))))))) : DEFAULT_MACHINETYPES_TEXT;
     } catch (e) {
       return DEFAULT_MACHINETYPES_TEXT;
     }
@@ -9676,6 +9701,27 @@ CORNERRADIUS=GFIL r=
       try { window.localStorage.setItem(LS_KEY_MACHINETYPES_CONFIG, out); } catch (e) {  }
     }
     try { window.localStorage.setItem(LS_KEY_MIGRATION_BIESSE_PRK414, '1'); } catch (e) {  }
+    return out;
+  }
+  var LS_KEY_MIGRATION_BIESSE_NPV416 = 'cncsim.migration.biesseNpv416';
+  function migrateBiesseNpv416(text) {
+    try { if (window.localStorage.getItem(LS_KEY_MIGRATION_BIESSE_NPV416)) return text; } catch (e) { return text; }
+    let out = text;
+    const openTag = '[MACHINETYPE Name="Biesse"]', endTag = '[/MACHINETYPE Name="Biesse"]';
+    const start = out.indexOf(openTag), end = start === -1 ? -1 : out.indexOf(endTag, start);
+    if (start !== -1 && end !== -1) {
+      const nl = out.indexOf('\r\n') !== -1 ? '\r\n' : '\n';
+      let lines = out.slice(start, end).split(/\r?\n/);
+      lines = lines.filter(l => !/^\s*G42->G41\s*$/.test(l) && !/^\s*G41->G42\s*$/.test(l)).map(l => /^\s*Y\*-1\s*$/.test(l) ? 'Y*1' : /^\s*C\*-1\s*$/.test(l) ? 'C*1' : l);
+      if (!lines.some(l => /^XO->/.test(l))) {
+        let at = lines.findIndex(l => l === 'O ->G92');
+        if (at === -1) at = lines.findIndex(l => /^\s*\[\/SWITCHCASEMACHINE\]/i.test(l)) - 1;
+        if (at >= -1) lines.splice(at + 1, 0, 'XO->G92 X', 'YO->Y', 'ZO->Z');
+      }
+      out = out.slice(0, start) + lines.join(nl) + out.slice(end);
+      try { window.localStorage.setItem(LS_KEY_MACHINETYPES_CONFIG, out); } catch (e) {  }
+    }
+    try { window.localStorage.setItem(LS_KEY_MIGRATION_BIESSE_NPV416, '1'); } catch (e) {  }
     return out;
   }
   function migrateHomagSaw411(text) {
@@ -11136,6 +11182,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         let arcPts = null;
         if (arcDir) {
           const arcParams = parseArcParams(line);
+          if (arcParams && arcParams.mode === 'ij' && ijMode === 'absolute') { arcParams.i += state.offsetX; arcParams.j += state.offsetY; }
           if (arcParams) arcPts = interpolateArc(prevX, prevY, endX, endY, arcParams, arcDir, ijMode);
         }
         if (arcPts && arcPts.length) {
@@ -12058,7 +12105,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     postRotDir = 'up';
     rawProgramFilename = filename;
     if (typeof gutMsgDone !== 'undefined' && gutMsgDone) gutMsgDone.clear();
-    if (typeof beamSelProg !== 'undefined') { beamSelProg = null; homagKennungFor = null; }
+    if (typeof beamSelProg !== 'undefined') { beamSelProg = null; homagKennungFor = null; biesseAsk = null; if (el('biesseTablePanel')) el('biesseTablePanel').classList.remove('open'); }
     rawProgramFileSize = fileMeta && typeof fileMeta.size === 'number' ? fileMeta.size : null;
     rawProgramFileDate = fileMeta && typeof fileMeta.lastModified === 'number' ? new Date(fileMeta.lastModified) : null;
     sidebarView = 'code';
@@ -13721,6 +13768,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 416, date: '30.11.2026', items: [
+      { de: 'Biesse: Die Nullpunktzeile „XO… YO… ZO…“ wird gelesen und Y nicht mehr gespiegelt – das Bauteil liegt vorn links bei 0/0, die Bahnen liegen richtig auf dem Bauteil (auch in der Höhe).',
+        en: 'Biesse: the origin line "XO… YO… ZO…" is read and Y is no longer mirrored – the part lies front left at 0/0, the paths lie correctly on the part (also in height).' },
+      { de: 'Biesse: Balken und Sauger aus dem Programm (PNOX/PCR) im Maschinentisch – mit „; TABLE SIZE X/Y“, „; SAUGER NP X“ und „; BALKEN NP Y“ im Kopf. Fehlen die Werte, fragt die Simulation beim Laden danach (die zuletzt eingetragenen Werte sind vorbelegt). Punkt „Biesse 0/0“ auf BALKEN NP Y zur Kontrolle.',
+        en: 'Biesse: consoles and vacuum cups from the program (PNOX/PCR) on the machine table – with "; TABLE SIZE X/Y", "; SAUGER NP X" and "; BALKEN NP Y" in the header. If the values are missing, the simulation asks for them when loading (the last entered values are pre-filled). Point "Biesse 0/0" on BALKEN NP Y for checking.' },
+    ] },
     { release: 414, date: '28.11.2026', items: [
       { de: 'Text in Anführungszeichen (z. B. Werkzeugname ST1="SCHRUPP_16X75") wird nicht mehr als X/Y/Z-Koordinate gelesen.',
         en: 'Text in quotation marks (e.g. tool name ST1="SCHRUPP_16X75") is no longer read as an X/Y/Z coordinate.' },
@@ -21447,7 +21500,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   var beamSelProg = null;
   function isHomagName(name) { return /homag/i.test(String(name || '')); }
   function beamDefaultFor(typeName) {
-    const n = String(typeName || ''), key = isHomagName(n) ? 'homag' : /scm/i.test(n) ? 'scm' : null;
+    const n = String(typeName || ''), key = isHomagName(n) ? 'homag' : /scm/i.test(n) ? 'scm' : /biesse/i.test(n) ? 'biesse' : null;
     const m = key && beamSets.find(b => b.name.toLowerCase().indexOf(key) !== -1);
     return (m || beamSets[0]).id;
   }
@@ -22058,7 +22111,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function renderCupAssign() {
     const mt = machineTable; if (!mt) return;
     const S = cupAssignBeam();
-    const TYv = Math.max(mtTableY(), ...mt.beams.map(b => Math.max(0, ...b.y.map(y => y + S.sockY / 2))));
+    const TYv = Math.max(mtTableY(), ...mt.beams.map(b => Math.max(0, ...b.y.map(y => y + S.sockY / 2))), mt.biesseOrigin ? mt.biesseOrigin.y + 20 : 0);
     const rows = cupAssignRows(), W = 900, TX = mtTableX(), TY = TYv, kx = W / TX, H = Math.max(120, Math.min(300, TY * kx)), ky = H / TY;
     const get = (b, r) => cupAssignWork.get(b + ':' + r) || 'std';
     const bsel = el('cupAssignBeam'); bsel.innerHTML = beamSets.map(b => '<option value="' + escapeHtml(b.id) + '"' + (b.id === S.id ? ' selected' : '') + '>' + escapeHtml(b.name) + '</option>').join('');
@@ -22083,6 +22136,11 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
             : '<rect class="cup-assign-cup' + (hit ? ' cup-hit' : '') + '" data-b="' + bi + '" data-r="' + r + '" x="' + (ft.x0 * kx).toFixed(1) + '" y="' + (H - ft.y1 * ky).toFixed(1) + '" width="' + Math.max(2, c.x * kx).toFixed(1) + '" height="' + Math.max(2, c.y * ky).toFixed(1) + '" fill="' + cupColor(c.id) + '" stroke="' + (hit ? '#d62828' : '#222') + '" stroke-width="' + (hit ? 3 : 0.6) + '" style="cursor:pointer"><title>PB' + (bi + 1) + ' / Y' + (r + 1) + ': ' + escapeHtml(c.name) + '</title></rect>');
       });
     });
+    if (mt.biesseOrigin) {
+      const oy = (H - mt.biesseOrigin.y * ky).toFixed(1);
+      rotSvg += '<g id="cupAssignBiesseOrigin" pointer-events="none"><line x1="0" x2="' + W + '" y1="' + oy + '" y2="' + oy + '" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="6 4"/>'
+        + '<circle cx="0" cy="' + oy + '" r="5" fill="#c0392b" stroke="#fff" stroke-width="1.2"/><text x="9" y="' + (oy - 4) + '" font-size="11" font-weight="600" fill="#c0392b">Biesse 0/0 (BALKEN NP Y ' + fm(mt.biesseOrigin.y) + ')</text></g>';
+    }
     const top = el('cupAssignTop'); top.setAttribute('width', W + 20); top.setAttribute('height', H + 20);
     top.innerHTML = svg + (ops ? ops.svg : '') + cupSvg + rotSvg + '<g id="cupAssignMeasureLayer" pointer-events="none"></g></g>';
     cupGeo = { kx, ky, H, TX, TY, ops };
@@ -22242,6 +22300,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (typeof text !== 'string') return null;
     const table = {}, beams = [], blocks = [];
     let area = null, dz = null, curBlock = null, homag = false;
+    const biesse = { pnox: new Map(), pcr: new Map(), npX: null, npY: null, dz: null };
     const lines = text.split(/\r?\n/);
     for (let li = 0; li < lines.length; li++) {
       const l = lines[li];
@@ -22261,6 +22320,11 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         curBlock.beams.push(Object.assign({}, hb));
         continue;
       }
+      if ((m = l.match(/^\s*(?:N\d+\s+)?PNOX\s*\(\s*(\d+)\s*\)\s*=\s*(-?[\d.]+)/i))) { biesse.pnox.set(+m[1], +m[2]); continue; }
+      if ((m = l.match(/^\s*(?:N\d+\s+)?PCR\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*=\s*(-?[\d.]+)/i))) { if (!biesse.pcr.has(+m[1])) biesse.pcr.set(+m[1], []); biesse.pcr.get(+m[1]).push({ r: +m[2], v: +m[3] }); continue; }
+      if ((m = l.match(/;\s*SAUGER\s+NP\s+X\s+(-?[\d.]+)/i))) { biesse.npX = +m[1]; continue; }
+      if ((m = l.match(/;\s*BALKEN\s+NP\s+Y\s+(-?[\d.]+)/i))) { biesse.npY = +m[1]; continue; }
+      if ((m = l.match(/\bPLPZ\s*=\s*(-?[\d.]+)/)) && biesse.dz == null) biesse.dz = +m[1];
       if ((m = l.match(/^\s*DI\s*=\s*"?(-?[\d.]+)/)) && dz == null) { dz = +m[1]; continue; }
       if ((m = l.match(/(?:;|KM\s*=\s*")\s*TABLE\s+SIZE\s+([XY])\s+(-?[\d.]+)/i))) table[m[1].toUpperCase()] = +m[2];
       else if (/^\s*H\s/.test(l) && area == null) {
@@ -22278,6 +22342,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         curBlock.beams.push({ n: bn != null ? bn : curBlock.beams.length + 1, x: +x[1], y: ys.filter(v => isFinite(v)) });
       }
     }
+    const biesseRaw = biesse.pnox.size && biesse.pcr.size ? { pnox: biesse.pnox, pcr: biesse.pcr, npX: biesse.npX, npY: biesse.npY, tX: table.X > 0 ? table.X : null, tY: table.Y > 0 ? table.Y : null } : null;
+    if (biesseRaw && !beams.length) return { x: table.X > 0 ? table.X : null, y: table.Y > 0 ? table.Y : null, beams: [], area: 'AD', dz: biesse.dz, blocks: [], homag: false, biesse: biesseRaw };
     if (!(table.X > 0 || table.Y > 0) && !beams.length) return null;
     return { x: table.X > 0 ? table.X : null, y: table.Y > 0 ? table.Y : null, beams, area: area || 'AD', dz, blocks, homag };
   }
@@ -22299,8 +22365,76 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         'ID ' + list + ' in the program, but no vacuum cup with this ID has been created – the standard vacuum cup is shown there.\n\nEnter the ID: Settings → Machine table & vacuum cups → Vacuum cups → "With ID".')), 0);
     }
   }
+  function isBiesseTableName(name) { const n = String(name || '').trim(); return /^biesse/i.test(n) && !/cix/i.test(n); }
+  var biesseAsk = null;
+  const LS_KEY_BIESSE_TABLE_LAST = 'cncsim.biesseTableLast';
+  function biesseLastVals() { try { const o = JSON.parse(localStorage.getItem(LS_KEY_BIESSE_TABLE_LAST) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function biesseBeams(raw, npX, npY) {
+    return Array.from(raw.pnox.keys()).sort((a, b) => a - b).filter(b => raw.pcr.has(b)).map(b => ({
+      n: b, x: raw.pnox.get(b) + npX,
+      y: raw.pcr.get(b).slice().sort((p, q) => q.r - p.r).map(p => npY - p.v)
+    }));
+  }
+  function biesseApply(vals) {
+    const raw = machineTable.biesse;
+    machineTable.x = vals.tX; machineTable.y = vals.tY;
+    machineTable.beams = biesseBeams(raw, vals.npX, vals.npY);
+    machineTable.blocks = [{ line: 0, beams: machineTable.beams.map(b => Object.assign({}, b)) }];
+    machineTable.biesseOrigin = { x: 0, y: vals.npY };
+    machineTable.biesseVals = Object.assign({}, vals);
+  }
+  function biesseNeedsAsk(raw) { return !(raw.tX > 0 && raw.tY > 0 && raw.npX != null && raw.npY != null); }
+  function openBiesseTablePrompt(raw) {
+    const last = biesseLastVals(), pick = (p, k) => (p != null ? p : (last[k] != null ? last[k] : ''));
+    const f = { tX: pick(raw.tX, 'tX'), tY: pick(raw.tY, 'tY'), npX: pick(raw.npX, 'npX'), npY: pick(raw.npY, 'npY') };
+    const src = { tX: raw.tX, tY: raw.tY, npX: raw.npX, npY: raw.npY };
+    Object.keys(f).forEach(k => {
+      const inp = el('biesseTable_' + k), hint = el('biesseTableSrc_' + k);
+      inp.value = f[k] === '' ? '' : String(f[k]); inp.classList.remove('invalid');
+      hint.textContent = src[k] != null ? T('aus dem Programm', 'from the program') : (last[k] != null ? T('zuletzt eingetragen', 'last entered') : '');
+    });
+    el('biesseTablePanel').classList.add('open');
+    setTimeout(() => { const first = Object.keys(f).find(k => f[k] === '') || 'npX'; if (el('biesseTablePanel').classList.contains('open')) el('biesseTable_' + first).focus(); }, 0);
+  }
+  function biesseTableAnswer(yes) {
+    if (!biesseAsk) return false;
+    if (yes) {
+      const vals = {}; let ok = true;
+      ['tX', 'tY', 'npX', 'npY'].forEach(k => {
+        const inp = el('biesseTable_' + k), v = parseFloat(String(inp.value).replace(',', '.'));
+        const bad = !isFinite(v) || ((k === 'tX' || k === 'tY') && !(v > 0));
+        inp.classList.toggle('invalid', bad); if (bad) ok = false; else vals[k] = v;
+      });
+      if (!ok) return false;
+      try { localStorage.setItem(LS_KEY_BIESSE_TABLE_LAST, JSON.stringify(vals)); } catch (e) {  }
+      biesseAsk.state = 'yes'; biesseAsk.vals = vals;
+    } else { biesseAsk.state = 'no'; biesseAsk.vals = null; }
+    el('biesseTablePanel').classList.remove('open');
+    if (rawProgramText != null) { machineTableFromProgram(rawProgramText); if (typeof updateTableUI === 'function') updateTableUI(); bakeParams = null; mtApplyChange(); }
+    return true;
+  }
+  el('btnBiesseTableYes').addEventListener('click', () => biesseTableAnswer(true));
+  el('btnBiesseTableNo').addEventListener('click', () => biesseTableAnswer(false));
+  el('biesseTablePanel').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); biesseTableAnswer(true); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); biesseTableAnswer(false); }
+  });
+  window.__biesseTable = { state: () => (biesseAsk ? { state: biesseAsk.state, vals: biesseAsk.vals } : null), isOpen: () => el('biesseTablePanel').classList.contains('open'),
+    answer: yes => biesseTableAnswer(yes), last: () => biesseLastVals(), table: () => (machineTable ? { x: mtTableX(), y: mtTableY(), beams: machineTable.beams.map(b => ({ n: b.n, x: b.x, y: b.y.slice() })), origin: machineTable.biesseOrigin || null, bottom: partBottomZ() } : null),
+    boxes: () => machineTableBoxes() };
   function machineTableFromProgram(text) {
     machineTable = parseMachineTable(text);
+    if (machineTable && machineTable.biesse) {
+      const raw = machineTable.biesse;
+      if (!isBiesseTableName(activeMachineTypeName)) machineTable = null;
+      else if (!biesseNeedsAsk(raw)) biesseApply({ tX: raw.tX, tY: raw.tY, npX: raw.npX, npY: raw.npY });
+      else if (biesseAsk && biesseAsk.text === text && biesseAsk.state === 'yes') biesseApply(biesseAsk.vals);
+      else {
+        const quiet = finishedView || (window.__cncsimNoMachineTypePrompt === true && window.__cncsimBiessePrompt !== true);
+        if (!(biesseAsk && biesseAsk.text === text) && !quiet) { biesseAsk = { text, state: 'open', vals: null }; setTimeout(() => { if (biesseAsk && biesseAsk.state === 'open' && biesseAsk.text === rawProgramText) openBiesseTablePrompt(raw); }, 0); }
+        machineTable = null;
+      }
+    }
     if (machineTable && machineTable.homag && !isHomagName(activeMachineTypeName)) machineTable = null;
     if (machineTable && machineTable.homag) homagApplyKennung(text);
     mtSyncBeam();
@@ -22317,7 +22451,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       dxfKonturLoop.forEach(q => { const r = dxfTransformPoint({ x: q.x, y: q.y, z: q.z || 0 }); if (r.z < zb) zb = r.z; });
       if (isFinite(zb)) return Math.min(zb, zb + Math.min(0, dxfThickness || 0));
     }
-    return machineTable && machineTable.dz > 0 ? (isScmAbsolutName(activeMachineTypeName) || machineTable.homag ? 0 : -machineTable.dz) : null;
+    return machineTable && machineTable.dz > 0 ? (isScmAbsolutName(activeMachineTypeName) || machineTable.homag || machineTable.biesse ? 0 : -machineTable.dz) : null;
   }
   function machineTableAvailable() { return !!(machineTable && partBottomZ() != null); }
   function machineTableActive() { return !!(tablePlane && tablePlane.on && machineTableAvailable()); }
@@ -22411,8 +22545,22 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     });
     ctx.restore();
     const mt = machineTable;
+    let originPx = null;
+    if (mt.biesseOrigin) {
+      const zp = boxes[0].z0, O = mt.biesseOrigin, a = cs(O.x, O.y, zp), b = cs(mtTableX(), O.y, zp);
+      if (a[2] >= NEAR) {
+        originPx = { x: w / 2 + a[0] * sc, y: h / 2 - a[1] * sc };
+        ctx.save();
+        if (b[2] >= NEAR) { ctx.setLineDash([8, 5]); ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(originPx.x, originPx.y); ctx.lineTo(w / 2 + b[0] * sc, h / 2 - b[1] * sc); ctx.stroke(); ctx.setLineDash([]); }
+        ctx.fillStyle = '#c0392b'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(originPx.x, originPx.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = '600 12px system-ui, sans-serif'; ctx.fillStyle = '#c0392b'; ctx.textBaseline = 'bottom';
+        ctx.fillText(T('Biesse 0/0 (BALKEN NP Y ', 'Biesse 0/0 (BALKEN NP Y ') + String(Math.round(O.y * 100) / 100).replace('.', currentLang === 'en' ? '.' : ',') + ')', originPx.x + 9, originPx.y - 4);
+        ctx.restore();
+      }
+    }
     window.__lastMachineTableInfo = { x: mtTableX(), y: mtTableY(), area: mt.area, beams: mt.beams.length, cups: mt.beams.reduce((s, b) => s + b.y.length, 0),
-      boxes: boxes.length, quads, cupRuns: { cups: cupKeys.size, runs: cupRuns }, fromBelow: !!fromBelow, zTop: partBottomZ(), ms: +(performance.now() - t0).toFixed(3) };
+      boxes: boxes.length, quads, cupRuns: { cups: cupKeys.size, runs: cupRuns }, fromBelow: !!fromBelow, zTop: partBottomZ(), ms: +(performance.now() - t0).toFixed(3), biesseOriginPx: originPx };
   }
   function mtPointBoxDist(x, y, z, b) {
     const dz = Math.max(b.z0 - z, 0, z - b.z1);
