@@ -1608,6 +1608,10 @@
   }
   .paste-panel.open { display: flex; }
   
+  #infoPanel.user-hidden { display: none !important; }
+  #btnInfoPanelToggle { height: 26px; padding: 0 5px; display: inline-flex; align-items: center; gap: 2px; line-height: 1; }
+  #btnInfoPanelToggle svg { vertical-align: -3px; }
+  
   #mtHelpPanel { z-index: 40; }
   #mtHelpPanel .paste-card { max-width: 980px; width: 100%; }
   
@@ -2343,6 +2347,9 @@
       
       <button class="toolbar-btn" id="btnMeasureTransport" type="button" title="Messwerkzeug: Abstand zwischen zwei Punkten/Linien im 3D-Bereich messen (X/Y/Z, Ebene und direkt)" data-i18n-en-title="Measurement tool: measure the distance between two points/lines in the 3D area (X/Y/Z, plane, and direct)">📏</button>
       <button class="toolbar-btn" id="btnMeasureAngleTransport" type="button" title="Winkelmesswerkzeug: Winkel über drei angeklickte Punkte im 3D-Bereich messen (zweiter Klick = Scheitelpunkt) - zeigt Winkel und Gegenwinkel zusätzlich zu den beiden Schenkellängen" data-i18n-en-title="Angle measurement tool: measure the angle via three clicked points in the 3D area (second click = vertex) - shows angle and counter-angle in addition to the two leg lengths">∠</button>
+      
+      <span class="toolbar-sep" id="infoPanelToggleSep"></span>
+      <button class="toolbar-btn tool-toggle-btn active" id="btnInfoPanelToggle" type="button" aria-pressed="true" title="Informationsfenster ein-/ausblenden (I)" data-i18n-en-title="Show/hide the information window (I)"><span class="eye-glyph">👁</span><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="5.6" r="1.2" fill="currentColor"/><line x1="9" y1="8.2" x2="9" y2="13.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
   </div>
   <div class="transport" id="transport" hidden>
@@ -2806,7 +2813,7 @@
       </div>
     </div>
     <div id="mtPaneCups" hidden>
-      <p class="panel-hint" data-i18n-en="Vacuum cup sets like the tool profiles: create, copy, delete. &quot;Sauger 145x145&quot; is the default and cannot be deleted. Which cup sits where: table symbol with gear next to the table symbol.">Saugersets wie bei den Werkzeugprofilen: anlegen, kopieren, löschen. „Sauger 145x145“ ist der Standard und kann nicht gelöscht werden. Welcher Sauger wo sitzt: Symbol Tisch mit Zahnrad neben dem Tisch-Symbol.</p>
+      <p class="panel-hint" data-i18n-en="Vacuum cup sets like the tool profiles: create, copy, delete. &quot;SCM_145x145&quot; is the default; fixed vacuum cups (🔒) cannot be deleted or changed. Which cup sits where: table symbol with gear next to the table symbol.">Saugersets wie bei den Werkzeugprofilen: anlegen, kopieren, löschen. „SCM_145x145“ ist der Standard; feste Sauger (🔒) sind nicht löschbar und nicht änderbar. Welcher Sauger wo sitzt: Symbol Tisch mit Zahnrad neben dem Tisch-Symbol.</p>
       <div class="mt-cup-grid">
         <div><div class="mt-cup-list" id="mtCupList"></div>
           <div class="mt-cup-btns"><button class="btn ghost small" id="btnMtCupNew" type="button" data-i18n-en="New">Neu</button><button class="btn ghost small" id="btnMtCupCopy" type="button" data-i18n-en="Copy">Kopieren</button><button class="btn ghost small" id="btnMtCupDelete" type="button" data-i18n-en="Delete">Löschen</button></div>
@@ -3075,6 +3082,7 @@ IJMODE=absolute
       <div class="shortcut-row"><span class="shortcut-key" data-sc="opPrev">Shift + Pfeiltaste links</span><span class="shortcut-desc" data-i18n-en="Last processing step">Vorheriger Arbeitsgang</span></div>
       
       <div class="shortcut-row"><span class="shortcut-key" data-sc="insertTool">T</span><span class="shortcut-desc" data-i18n-en="+Tools: insert tool data">+Werkzeuge: Werkzeugdaten einfügen</span></div>
+      <div class="shortcut-row"><span class="shortcut-key" data-sc="infoPanel">I</span><span class="shortcut-desc" data-i18n-en="Show/hide information window">Informationsfenster ein-/ausblenden</span></div>   
       <div class="shortcut-sep"></div>
       <div class="shortcut-row"><span class="shortcut-key" data-sc="topView">Pos1 (Home)</span><span class="shortcut-desc" data-i18n-en="3D from top">3D-Ansicht Top</span></div>
       <div class="shortcut-sep"></div>
@@ -4782,6 +4790,14 @@ IJMODE=absolute
       <div class="scale-choice" id="infoPanelPosChoice">
         <label class="scale-option"><input type="radio" name="infoPanelPos" value="left"> <span data-i18n-en="bottom left">links unten</span></label>
         <label class="scale-option"><input type="radio" name="infoPanelPos" value="right"> <span data-i18n-en="bottom right">rechts unten</span></label>
+      </div>
+    </div>
+    
+    <div class="scale-group">
+      <div class="scale-group-title" data-i18n-en="Information window">Informationsfenster</div>
+      <div class="scale-choice" id="infoPanelShowChoice">
+        <label class="scale-option"><input type="radio" name="infoPanelShow" value="show"> <span data-i18n-en="show">einblenden</span></label>
+        <label class="scale-option"><input type="radio" name="infoPanelShow" value="hide"> <span data-i18n-en="hide">ausblenden</span></label>
       </div>
     </div>
     <div class="paste-actions">
@@ -9126,7 +9142,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 417;
+  const APP_RELEASE_NUMBER = 418;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9135,7 +9151,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '30.11.2026, 10:00 Uhr';
+  const APP_RELEASE_TIMESTAMP = '01.12.2026, 06:12 Uhr';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -13783,6 +13799,16 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 418, date: '01.12.2026', items: [
+      { de: 'SCM: Programme mit Arbeitsbereich „-DC“ (rechte Tischhälfte) liegen jetzt am rechten Tischrand (Tisch X − DX); Code und Informationsfenster zeigen weiter die Programmkoordinaten. Bei „-DC“ und „-AB“ zeigt eine gestrichelte Linie „AD | DC“ die Tischmitte; die Warnung „unerwarteter Arbeitsbereich“ entfällt.',
+        en: 'SCM: programs with working area "-DC" (right half of the table) now lie at the right table edge (table X − DX); code and information window still show the program coordinates. With "-DC" and "-AB" a dashed line "AD | DC" marks the middle of the table; the warning "unexpected working area" is gone.' },
+      { de: 'Saugerzuordnung: Sägeschnitte (BLADE / Werkzeugtyp Säge) werden in Sägeblattstärke gezeichnet und geprüft statt so breit wie das Sägeblatt – keine falschen Kollisionen mehr neben dem Schnitt. Der Überstand des Blatts unter dem Bauteil vor und hinter dem Schnitt ist gestrichelt zu sehen.',
+        en: 'Vacuum cup assignment: saw cuts (BLADE / tool type saw) are drawn and checked in blade thickness instead of the full blade diameter – no more false collisions next to the cut. The blade overrun below the part before and after the cut is shown dashed.' },
+      { de: 'Informationsfenster ein-/ausblenden: Knopf 👁ⓘ rechts von „Winkel messen“, Tastenkürzel „I“; der Zustand wird gemerkt. Standard unter Einstellungen → 3D Bereichseinstellungen → „Informationsfenster“.',
+        en: 'Show/hide the information window: button 👁ⓘ to the right of "Measure angle", shortcut "I"; the state is remembered. Default under Settings → 3D area settings → "Information window".' },
+      { de: 'Neue feste Sauger BI_146x132, BI_132x75 unten, HO_115x160 - 66, Sauger 180x65 unten, HO_125x75 unten - 69 (mit Kennung 66/69) und fester Balken „Biesse Balken 132mm“. Die SCM-Standardsauger heißen jetzt SCM_145x145 und SCM_55x145 unten/links/oben/rechts.',
+        en: 'New fixed vacuum cups BI_146x132, BI_132x75 bottom, HO_115x160 - 66, Vacuum cup 180x65 bottom, HO_125x75 bottom - 69 (with ID 66/69) and fixed console "Biesse console 132mm". The SCM standard vacuum cups are now called SCM_145x145 and SCM_55x145 bottom/left/top/right.' },
+    ] },
     { release: 417, date: '30.11.2026', items: [
       { de: 'Biesse: Die Anfahrt beim Werkzeugwechsel (AX-Zeile) liegt jetzt auch im verschobenen Nullpunkt – keine schräge Eilgangfahrt mehr nach vorn.',
         en: 'Biesse: the approach at the tool change (AX line) now also uses the shifted origin – no more diagonal rapid move to the front.' },
@@ -21489,6 +21515,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     { id: 'scm150', de: 'SCM Balken 150mm', en: 'SCM console 150mm', beamX: 150, beamZ: 100, sockX: 145, sockY: 145, sockZ: 20 },
     { id: 'homag150', de: 'HOMAG Balken 150mm', en: 'HOMAG console 150mm', beamX: 150, beamZ: 100, sockX: 130, sockY: 170, sockZ: 20 },
     { id: 'homag120', de: 'HOMAG Balken 120mm', en: 'HOMAG console 120mm', beamX: 120, beamZ: 100, sockX: 130, sockY: 170, sockZ: 20 },
+    { id: 'biesse132', de: 'Biesse Balken 132mm', en: 'Biesse console 132mm', beamX: 132, beamZ: 100, sockX: 132, sockY: 132, sockZ: 20 },
   ];
   function beamFixedNames() { const n = new Set(); BEAM_FIXED.forEach(b => { n.add(b.de.toLowerCase()); n.add(b.en.toLowerCase()); }); return n; }
   function normBeamSets(arr) {
@@ -21528,11 +21555,16 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function mtSyncBeam() { const b = beamSetById(beamEffectiveId()); BEAM_KEYS.forEach(k => { mtSet[k] = b[k]; }); return b; }
   var CUP_LS_KEY = 'cncsim.suctionSets';
   var CUP_FIXED = [
-    { id: 'std', de: 'Sauger 145x145', en: 'Vacuum cup 145x145', x: 145, y: 145, z: 90, ox: 0, oy: 0 },
-    { id: 'half_bottom', de: 'Sauger 55x145 unten', en: 'Vacuum cup 55x145 bottom', x: 145, y: 55, z: 90, ox: 0, oy: 0 },
-    { id: 'half_left', de: 'Sauger 55x145 links', en: 'Vacuum cup 55x145 left', x: 55, y: 145, z: 90, ox: 0, oy: 0 },
-    { id: 'half_top', de: 'Sauger 55x145 oben', en: 'Vacuum cup 55x145 top', x: 145, y: 55, z: 90, ox: 0, oy: 90 },
-    { id: 'half_right', de: 'Sauger 55x145 rechts', en: 'Vacuum cup 55x145 right', x: 55, y: 145, z: 90, ox: 90, oy: 0 },
+    { id: 'std', de: 'SCM_145x145', en: 'SCM_145x145', x: 145, y: 145, z: 90, ox: 0, oy: 0 },
+    { id: 'half_bottom', de: 'SCM_55x145 unten', en: 'SCM_55x145 bottom', x: 145, y: 55, z: 90, ox: 0, oy: 0 },
+    { id: 'half_left', de: 'SCM_55x145 links', en: 'SCM_55x145 left', x: 55, y: 145, z: 90, ox: 0, oy: 0 },
+    { id: 'half_top', de: 'SCM_55x145 oben', en: 'SCM_55x145 top', x: 145, y: 55, z: 90, ox: 0, oy: 90 },
+    { id: 'half_right', de: 'SCM_55x145 rechts', en: 'SCM_55x145 right', x: 55, y: 145, z: 90, ox: 90, oy: 0 },
+    { id: 'bi_146x132', de: 'BI_146x132', en: 'BI_146x132', x: 146, y: 132, z: 90, ox: -7, oy: 0 },
+    { id: 'bi_132x75_u', de: 'BI_132x75 unten', en: 'BI_132x75 bottom', x: 132, y: 75, z: 90, ox: 0, oy: -15 },
+    { id: 'ho_115x160_66', de: 'HO_115x160 - 66', en: 'HO_115x160 - 66', x: 115, y: 160, z: 90, ox: 7.5, oy: 5, tyOn: true, ty: '66' },
+    { id: 'cup_180x65_u', de: 'Sauger 180x65 unten', en: 'Vacuum cup 180x65 bottom', x: 180, y: 65, z: 90, ox: -17.5, oy: 0 },
+    { id: 'ho_125x75_u_69', de: 'HO_125x75 unten - 69', en: 'HO_125x75 bottom - 69', x: 125, y: 75, z: 90, ox: 2.5, oy: 3.5, tyOn: true, ty: '69' },
   ];
   var CUP_STD = CUP_FIXED[0];
   var CUP_COLORS = ['#c8ccc8', '#7cb342', '#ffb300', '#42a5f5', '#ab47bc', '#ef5350', '#26a69a', '#8d6e63', '#ec407a', '#5c6bc0'];
@@ -21982,16 +22014,25 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     renderCupAssignIfOpen();
   }
   function cupAssignOpsSvg(kx, ky, H) {
-    const zb = partBottomZ(), deep = [], groups = [];
+    const zb = partBottomZ(), deep = [], groups = [], overrun = [];
     let cur = null, n = 0;
     for (let i = 1; i < points.length; i++) {
       const p = points[i], q = points[i - 1];
       if (!p || !q || p.rapid || p.uf || hiddenOpIndexes.has(p.opIndex)) { cur = null; continue; }
       const r = Math.max(0, p.toolRadius || 0), isDeep = zb != null && Math.min(p.z, q.z) <= zb + 0.01;
-      if (isDeep) deep.push({ x0: q.x, y0: q.y, x1: p.x, y1: p.y, r });
-      const key = (isDeep ? 'd' : 'f') + r;
+      const blade = !!p.toolIsBlade && !p.uf && !(p.a || 0) && !(p.b || 0);
+      const w = blade ? Math.max(0.25, (p.toolLength > 0 && p.toolLength < 20 ? p.toolLength : 3.5) / 2) : r;
+      if (isDeep && blade && r > 0) {
+        const h = Math.min(2 * r, zb - Math.min(p.z, q.z)), e = Math.sqrt(Math.max(0, r * r - (r - h) * (r - h)));
+        let dx = p.x - q.x, dy = p.y - q.y, l = Math.hypot(dx, dy);
+        if (l < 1e-9) { const c = (p.c || 0) * Math.PI / 180; dx = Math.cos(c); dy = Math.sin(c); l = 1; }
+        const ux = dx / l, uy = dy / l, sg = { x0: q.x - ux * e, y0: q.y - uy * e, x1: p.x + ux * e, y1: p.y + uy * e, r: w, blade: true, e };
+        deep.push(sg);
+        if (e > 0.01) overrun.push(sg);
+      } else if (isDeep) deep.push({ x0: q.x, y0: q.y, x1: p.x, y1: p.y, r });
+      const key = (isDeep ? 'd' : 'f') + w;
       const a = (q.x * kx).toFixed(1) + ' ' + (H - q.y * ky).toFixed(1), b = (p.x * kx).toFixed(1) + ' ' + (H - p.y * ky).toFixed(1);
-      if (!cur || cur.key !== key || cur.end !== a) { cur = { key, deep: isDeep, r, d: 'M' + a, end: a }; groups.push(cur); }
+      if (!cur || cur.key !== key || cur.end !== a) { cur = { key, deep: isDeep, r: w, d: 'M' + a, end: a }; groups.push(cur); }
       cur.d += 'L' + b; cur.end = b; n++;
     }
     let svg = '<g class="cup-assign-opslayer" pointer-events="none" stroke-linecap="round" stroke-linejoin="round" fill="none">';
@@ -21999,7 +22040,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       const col = g.deep ? '#d62828' : '#1f9d55';
       svg += '<path d="' + g.d + '" stroke="' + col + '" stroke-opacity="0.35" stroke-width="' + Math.max(1.5, 2 * g.r * kx).toFixed(2) + '"/><path d="' + g.d + '" stroke="' + col + '" stroke-width="0.8"/>';
     });
-    return { svg: svg + '</g>', deep, n };
+    overrun.forEach(sg => {
+      const P = (x, y) => (x * kx).toFixed(1) + ' ' + (H - y * ky).toFixed(1), l = Math.hypot(sg.x1 - sg.x0, sg.y1 - sg.y0) || 1, ux = (sg.x1 - sg.x0) / l, uy = (sg.y1 - sg.y0) / l;
+      const d = 'M' + P(sg.x0, sg.y0) + 'L' + P(sg.x0 + ux * sg.e, sg.y0 + uy * sg.e) + 'M' + P(sg.x1 - ux * sg.e, sg.y1 - uy * sg.e) + 'L' + P(sg.x1, sg.y1);
+      svg += '<path class="cup-assign-overrun" d="' + d + '" stroke="#d62828" stroke-width="' + Math.max(1.5, 2 * sg.r * kx).toFixed(2) + '" stroke-dasharray="3 2" stroke-linecap="butt"/>';
+    });
+    return { svg: svg + '</g>', deep, n, overrun: overrun.length };
   }
   function cupAssignSegRectDist(s, x0, y0, x1, y1) {
     const inR = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
@@ -22137,7 +22183,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const bsel = el('cupAssignBeam'); bsel.innerHTML = beamSets.map(b => '<option value="' + escapeHtml(b.id) + '"' + (b.id === S.id ? ' selected' : '') + '>' + escapeHtml(b.name) + '</option>').join('');
     const fm = v => String(v).replace('.', currentLang === 'en' ? '.' : ',');
     el('cupAssignBeamInfo').innerHTML = escapeHtml(T('Balken ' + fm(S.beamX) + ' breit, ' + fm(S.beamZ) + ' hoch', 'Console ' + fm(S.beamX) + ' wide, ' + fm(S.beamZ) + ' high')) + '<br>' + escapeHtml(T('Sockel ', 'Base ') + fm(S.sockX) + ' × ' + fm(S.sockY) + ' × ' + fm(S.sockZ)) + '<br><br>' + escapeHtml(T('Gilt für alle Balken dieses Programms.', 'Applies to all consoles of this program.'));
-    let svg = '<g transform="translate(10,10)"><rect y="' + (H - mtTableY() * ky).toFixed(1) + '" width="' + W + '" height="' + (mtTableY() * ky).toFixed(1) + '" fill="#7d8796" opacity="0.35"/>', cupSvg = '', rotSvg = '';
+    const X0 = mtTableX0();
+    let svg = '<g transform="translate(' + (10 - X0 * kx).toFixed(2) + ',10)"><rect x="' + (X0 * kx).toFixed(1) + '" y="' + (H - mtTableY() * ky).toFixed(1) + '" width="' + W + '" height="' + (mtTableY() * ky).toFixed(1) + '" fill="#7d8796" opacity="0.35"/>', cupSvg = '', rotSvg = '';
     const ops = cupAssignShowOps ? cupAssignOpsSvg(kx, ky, H) : null, hits = [];
     el('cupAssignShowOps').checked = cupAssignShowOps;
     mt.beams.forEach((b, bi) => {
@@ -22161,12 +22208,17 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       rotSvg += '<g id="cupAssignBiesseOrigin" pointer-events="none"><line x1="0" x2="' + W + '" y1="' + oy + '" y2="' + oy + '" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="6 4"/>'
         + '<circle cx="0" cy="' + oy + '" r="5" fill="#c0392b" stroke="#fff" stroke-width="1.2"/><text x="9" y="' + (oy - 4) + '" font-size="11" font-weight="600" fill="#c0392b">Biesse 0/0 (BALKEN NP Y ' + fm(mt.biesseOrigin.y) + ')</text></g>';
     }
+    if (mtAreaSplit()) {
+      const xm = ((X0 + TX / 2) * kx).toFixed(1), y0 = (H - mtTableY() * ky);
+      rotSvg += '<g id="cupAssignAreaSplit" pointer-events="none"><line x1="' + xm + '" x2="' + xm + '" y1="' + (y0 - 4).toFixed(1) + '" y2="' + (H + 4) + '" stroke="#c62828" stroke-width="2" stroke-dasharray="6 4"/>'
+        + '<text x="' + (xm - 8) + '" y="' + (y0 + 16).toFixed(1) + '" text-anchor="end" font-size="13" font-weight="700" fill="#c62828">AD</text><text x="' + (+xm + 8) + '" y="' + (y0 + 16).toFixed(1) + '" font-size="13" font-weight="700" fill="#c62828">DC</text></g>';
+    }
     const top = el('cupAssignTop'); top.setAttribute('width', W + 20); top.setAttribute('height', H + 20);
     top.innerHTML = svg + (ops ? ops.svg : '') + cupSvg + rotSvg + '<g id="cupAssignMeasureLayer" pointer-events="none"></g></g>';
     cupGeo = { kx, ky, H, TX, TY, ops };
     cupMeasureDraw();
     cupAssignFull = [0, 0, W + 20, H + 20]; cupAssignApplyView();
-    window.__lastCupAssignInfo = { ops: !!ops, segs: ops ? ops.n : 0, deep: ops ? ops.deep.length : 0, hits, view: cupAssignVB ? cupAssignVB.slice() : null };
+    window.__lastCupAssignInfo = { ops: !!ops, segs: ops ? ops.n : 0, deep: ops ? ops.deep.length : 0, overrun: ops ? ops.overrun : 0, hits, view: cupAssignVB ? cupAssignVB.slice() : null };
     el('cupAssignLegend').innerHTML = cupSets.map(c => '<span class="cup-assign-legend"><span class="mt-cup-swatch" style="background:' + cupColor(c.id) + '"></span>' + escapeHtml(c.name) + '</span>').join('');
     const opts = sel => cupSets.map(c => '<option value="' + c.id + '"' + (c.id === sel ? ' selected' : '') + '>' + escapeHtml(c.name) + '</option>').join('');
     let h = '<table class="cup-assign-table"><tr><th>' + T('Reihe', 'Row') + '</th><th>' + T('ganze Reihe', 'whole row') + '</th>'
@@ -22319,7 +22371,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function parseMachineTable(text) {
     if (typeof text !== 'string') return null;
     const table = {}, beams = [], blocks = [];
-    let area = null, dz = null, curBlock = null, homag = false;
+    let area = null, dz = null, curBlock = null, homag = false, dxH = null;
     const biesse = { pnox: new Map(), pcr: new Map(), npX: null, npY: null, dz: null };
     const lines = text.split(/\r?\n/);
     for (let li = 0; li < lines.length; li++) {
@@ -22350,6 +22402,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       else if (/^\s*H\s/.test(l) && area == null) {
         const a = l.match(/\s-(A[BD]|DC)\b/); if (a) area = a[1];
         const d = l.match(/\bDZ=(-?[\d.]+)/); if (d) dz = +d[1];
+        const dxm = l.match(/\bDX=(-?[\d.]+)/); if (dxm) dxH = +dxm[1];
       } else if (/^\s*PB\s/i.test(l)) {
         const n = l.match(/\bB=(\d+)/), x = l.match(/\bX=(-?[\d.]+)/);
         if (!x) continue;
@@ -22365,7 +22418,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const biesseRaw = biesse.pnox.size && biesse.pcr.size ? { pnox: biesse.pnox, pcr: biesse.pcr, npX: biesse.npX, npY: biesse.npY, tX: table.X > 0 ? table.X : null, tY: table.Y > 0 ? table.Y : null } : null;
     if (biesseRaw && !beams.length) return { x: table.X > 0 ? table.X : null, y: table.Y > 0 ? table.Y : null, beams: [], area: 'AD', dz: biesse.dz, blocks: [], homag: false, biesse: biesseRaw };
     if (!(table.X > 0 || table.Y > 0) && !beams.length) return null;
-    return { x: table.X > 0 ? table.X : null, y: table.Y > 0 ? table.Y : null, beams, area: area || 'AD', dz, blocks, homag };
+    return { x: table.X > 0 ? table.X : null, y: table.Y > 0 ? table.Y : null, beams, area: area || 'AD', dz, blocks, homag, dx: dxH };
   }
   var homagKennungFor = null;
   function homagApplyKennung(text) {
@@ -22459,11 +22512,6 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (machineTable && machineTable.homag) homagApplyKennung(text);
     mtSyncBeam();
     if (machineTable && isScmMovepartName(activeMachineTypeName) && machineTable.blocks.length > 1) { machineTable.beamsAll = machineTable.beams; machineTable.beams = machineTable.blocks[0].beams; machineTable.movepart = true; }
-    if (machineTable && machineTable.area !== 'AD' && !finishedView && machineTableWarnedFor !== text) {
-      machineTableWarnedFor = text;
-      setTimeout(() => alert(T('Die Darstellung könnte falsch sein -> unerwarteter Arbeitsbereich, noch nicht implementiert!',
-        'The display may be wrong -> unexpected working area, not implemented yet!')), 0);
-    }
   }
   function partBottomZ() {
     if (tablePartAvailable()) {
@@ -22476,6 +22524,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function machineTableAvailable() { return !!(machineTable && partBottomZ() != null); }
   function machineTableActive() { return !!(tablePlane && tablePlane.on && machineTableAvailable()); }
   function mtTableX() { return machineTable && machineTable.x > 0 ? machineTable.x : mtSet.tX; }
+  function mtTableX0() { const mt = machineTable; return mt && mt.area === 'DC' && !mt.homag && !mt.biesse && mt.dx > 0 ? mt.dx - mtTableX() : 0; }
+  function mtAreaSplit() { const mt = machineTable; return !!(mt && (mt.area === 'DC' || mt.area === 'AB') && !mt.homag && !mt.biesse); }
   function mtTableY() { return machineTable && machineTable.y > 0 ? machineTable.y : mtSet.tY; }
   function machineTableBoxes(beamsOverride) {
     const zb = partBottomZ(); if (zb == null || !machineTable) return null;
@@ -22485,7 +22535,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const cups = MB.map((b, bi) => b.y.map((y, i) => cupFor(bi, i)));
     const maxZ = Math.max(0, ...cups.map(r => Math.max(0, ...r.map(c => c.z)))) || cupSetById('std').z;
     const beamTop = zb - maxZ - S.sockZ, sockTop = beamTop + S.sockZ, beamBot = beamTop - S.beamZ, out = [];
-    out.push({ kind: 'plate', x0: 0, x1: TX, y0: 0, y1: TY, z0: beamBot, z1: beamBot });
+    const X0 = mtTableX0();
+    out.push({ kind: 'plate', x0: X0, x1: X0 + TX, y0: 0, y1: TY, z0: beamBot, z1: beamBot });
     MB.forEach((b, bi) => {
       out.push({ kind: 'beam', beam: b.n, x0: b.x - S.beamX / 2, x1: b.x + S.beamX / 2, y0: Math.min(0, ...b.y.map(v => v - S.sockY / 2)), y1: Math.max(TY, ...b.y.map(v => v + S.sockY / 2)), z0: beamBot, z1: beamTop, color: '#464e5c' });
       b.y.forEach((y, i) => {
@@ -22579,7 +22630,20 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         ctx.restore();
       }
     }
-    window.__lastMachineTableInfo = { x: mtTableX(), y: mtTableY(), area: mt.area, beams: mt.beams.length, cups: mt.beams.reduce((s, b) => s + b.y.length, 0),
+    let splitPx = null;
+    if (mtAreaSplit()) {
+      const zp = boxes[0].z0, xm = mtTableX0() + mtTableX() / 2, a = cs(xm, 0, zp), b = cs(xm, mtTableY(), zp);
+      if (a[2] >= NEAR && b[2] >= NEAR) {
+        const pa = { x: w / 2 + a[0] * sc, y: h / 2 - a[1] * sc }, pb = { x: w / 2 + b[0] * sc, y: h / 2 - b[1] * sc };
+        splitPx = { a: pa, b: pb };
+        ctx.save(); ctx.setLineDash([8, 5]); ctx.strokeStyle = '#c62828'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke(); ctx.setLineDash([]);
+        ctx.font = '700 13px system-ui, sans-serif'; ctx.fillStyle = '#c62828'; ctx.textBaseline = 'top';
+        const top = pa.y < pb.y ? pa : pb;
+        ctx.textAlign = 'right'; ctx.fillText('AD', top.x - 6, top.y + 4); ctx.textAlign = 'left'; ctx.fillText('DC', top.x + 6, top.y + 4);
+        ctx.restore();
+      }
+    }
+    window.__lastMachineTableInfo = { x: mtTableX(), y: mtTableY(), x0: mtTableX0(), split: splitPx, area: mt.area, beams: mt.beams.length, cups: mt.beams.reduce((s, b) => s + b.y.length, 0),
       boxes: boxes.length, quads, cupRuns: { cups: cupKeys.size, runs: cupRuns }, fromBelow: !!fromBelow, zTop: partBottomZ(), ms: +(performance.now() - t0).toFixed(3), biesseOriginPx: originPx };
   }
   function mtPointBoxDist(x, y, z, b) {
@@ -23070,7 +23134,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   window.__movepart = () => mpModel ? { states: mpModel.states.map(s => ({ line: s.line, d: s.d, kinds: s.kinds, beams: s.beams.map(b => ({ n: b.n, x: b.x, y: b.y.slice() })) })),
     pieces: mpModel.pieces ? mpModel.pieces.map(pc => ({ area: Math.round(pc.area), cups: pc.cups.slice() })) : null, pieceSince: mpModel.pieceSince, warn: mpModel.warn.slice(),
     shown: mpShown, anim: !!mpAnim, shift: mpCamShift ? { x: mpCamShift.x, y: mpCamShift.z } : null, pieceShow: mpPieceShow ? mpPieceShow.map(d => ({ x: d.x, y: d.y })) : null, passes: (mpPasses() || []).length, displayBeams: mpDisplayBeams().map(b => ({ n: b.n, y: b.y.slice() })) } : null;
-  window.__machineTable = () => machineTable ? { x: mtTableX(), y: mtTableY(), area: machineTable.area, dz: machineTable.dz, beams: machineTable.beams.map(b => ({ n: b.n, x: b.x, y: b.y.slice() })) } : null;
+  window.__machineTable = () => machineTable ? { x: mtTableX(), y: mtTableY(), x0: mtTableX0(), split: mtAreaSplit(), area: machineTable.area, dz: machineTable.dz, beams: machineTable.beams.map(b => ({ n: b.n, x: b.x, y: b.y.slice() })) } : null;
   window.__machineTableParse = t => parseMachineTable(t);
   window.__machineTableBoxes = () => machineTableBoxes() || [];
   window.__machineTableActive = () => machineTableActive();
@@ -23913,7 +23977,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     { key: 'obj', de: 'OBJ', en: 'OBJ', ids: ['btnObjLoadIcon', 'btnObjDeleteIcon'] },
     { key: 'tools', de: 'Werkzeuge', en: 'Tools', ids: ['btnInsertToolData', 'btnEditToolProfileToolbarIcon', 'btnEditChuckProfileToolbarIcon', 'btnToggleTool', 'btnToggleToolHolder'] },
     { key: 'wholeProgram', de: 'Gesamtes Programm', en: 'Complete program', ids: ['btnWholeProgram'] },
-    { key: 'measure', de: 'Messfunktion', en: 'Measuring', ids: ['btnMeasureTransport', 'btnMeasureAngleTransport'] },
+    { key: 'measure', de: 'Messfunktion', en: 'Measuring', ids: ['btnMeasureTransport', 'btnMeasureAngleTransport', 'infoPanelToggleSep', 'btnInfoPanelToggle'] },
   ];
   const TOOLBAR_DEFAULT_LAYOUT = [['cnc', 'cncList'], ['part', 'dxf', 'obj'], ['tools', 'wholeProgram', 'measure']];
   const viewerToolbar = el('viewerToolbar');
@@ -24665,6 +24729,7 @@ Max Mustermann (Anschrift wie oben)`,
       invertTilt: invertTiltPreference,
       invertRotation: invertRotationPreference,
       columnDock: columnDockPref, gizmoPos: gizmoPosPref, infoPanelPos: infoPanelPosPref,
+      infoPanelShow: infoPanelDefaultPref,
       autoUpdateCheck: autoUpdatePref,
       abtragMode: abtragModePref,
       menuHighlightBg: activeMenuColor.bg,
@@ -24789,6 +24854,7 @@ Max Mustermann (Anschrift wie oben)`,
       if (data.columnDock === 'left' || data.columnDock === 'right') applyColumnDock(data.columnDock, true);
       if (data.gizmoPos === 'left' || data.gizmoPos === 'right') applyGizmoPos(data.gizmoPos, true);
       if (data.infoPanelPos === 'left' || data.infoPanelPos === 'right') applyInfoPanelPos(data.infoPanelPos, true);
+      if (data.infoPanelShow === 'show' || data.infoPanelShow === 'hide') setInfoPanelDefault(data.infoPanelShow);
       if (typeof data.autoUpdateCheck === 'boolean') setAutoUpdatePref(data.autoUpdateCheck);
       if (data.abtragMode === 'simple' || data.abtragMode === 'horiz' || data.abtragMode === 'always') setAbtragMode(data.abtragMode, true);
       if (data.invertRotation !== undefined) {
@@ -26783,7 +26849,7 @@ Max Mustermann (Anschrift wie oben)`,
   })();
 
   function resetAllDisplaySettingsToDefaults() {
-    applyColumnDock('left', true); applyGizmoPos('right', true); applyInfoPanelPos('left', true);
+    applyColumnDock('left', true); applyGizmoPos('right', true); applyInfoPanelPos('left', true); setInfoPanelDefault('show');
     setAutoUpdatePref(false);
     setAbtragMode('simple', true);
     try { window.localStorage.removeItem(LS_KEY_COLOR_PROFILE); } catch (e) {  }
@@ -26837,6 +26903,20 @@ Max Mustermann (Anschrift wie oben)`,
     if (persist) writeLr(LS_KEY_GIZMO_POS, gizmoPosPref);
     el('viewer').classList.toggle('gizmo-left', gizmoPosPref === 'left');
     if (typeof requestRender === 'function') requestRender();
+  }
+  const LS_KEY_INFO_PANEL_DEFAULT = 'cncsim.infoPanelDefault', LS_KEY_INFO_PANEL_SHOWN = 'cncsim.infoPanelShown';
+  var infoPanelDefaultPref = (() => { try { return localStorage.getItem(LS_KEY_INFO_PANEL_DEFAULT) === 'hide' ? 'hide' : 'show'; } catch (e) { return 'show'; } })();
+  var infoPanelShown = (() => { try { const v = localStorage.getItem(LS_KEY_INFO_PANEL_SHOWN); return v === '1' ? true : v === '0' ? false : infoPanelDefaultPref === 'show'; } catch (e) { return infoPanelDefaultPref === 'show'; } })();
+  function applyInfoPanelShown(on, persist) {
+    infoPanelShown = !!on;
+    if (persist) { try { localStorage.setItem(LS_KEY_INFO_PANEL_SHOWN, infoPanelShown ? '1' : '0'); } catch (e) {  } }
+    el('infoPanel').classList.toggle('user-hidden', !infoPanelShown);
+    const b = el('btnInfoPanelToggle'); if (b) { b.classList.toggle('active', infoPanelShown); b.setAttribute('aria-pressed', infoPanelShown ? 'true' : 'false'); }
+  }
+  function setInfoPanelDefault(v) {
+    infoPanelDefaultPref = v === 'hide' ? 'hide' : 'show';
+    try { localStorage.setItem(LS_KEY_INFO_PANEL_DEFAULT, infoPanelDefaultPref); } catch (e) {  }
+    applyInfoPanelShown(infoPanelDefaultPref === 'show', true);
   }
   function applyInfoPanelPos(v, persist) {
     infoPanelPosPref = lrPref(v, 'left');
@@ -26909,6 +26989,7 @@ Max Mustermann (Anschrift wie oben)`,
     gridStepSizeInput.value = String(gridStepOverride || computeAutoGridStep());
     gridStepSizeWarning.hidden = true;
     checkLr('gizmoPos', gizmoPosPref); checkLr('infoPanelPos', infoPanelPosPref);
+    { const r = document.querySelector('input[name="infoPanelShow"][value="' + infoPanelDefaultPref + '"]'); if (r) r.checked = true; }
     const axesRadio = document.querySelector('input[name="axesVisible"][value="' + (axesVisible ? '1' : '0') + '"]');
     if (axesRadio) axesRadio.checked = true;
   }
@@ -26940,6 +27021,7 @@ Max Mustermann (Anschrift wie oben)`,
     gridStepOverride = applyGridStep(enteredStep);
     applyGizmoPos(readRadioLr('gizmoPos', gizmoPosPref), true);
     if (readRadioLr('infoPanelPos', infoPanelPosPref) !== infoPanelPosPref || el('infoPanel').classList.contains('dragged')) applyInfoPanelPos(readRadioLr('infoPanelPos', infoPanelPosPref), true);
+    { const r = document.querySelector('input[name="infoPanelShow"]:checked'); if (r && r.value !== infoPanelDefaultPref) setInfoPanelDefault(r.value); }
     area3dSettingsPanel.classList.remove('open');
   });
   el('btnArea3dSettingsResetDefaults').addEventListener('click', () => {
@@ -26952,6 +27034,7 @@ Max Mustermann (Anschrift wie oben)`,
     setAxesVisible(true);
     gridStepOverride = applyGridStep(null);
     applyGizmoPos('right', true); applyInfoPanelPos('left', true);
+    setInfoPanelDefault('show');
     syncRotationSettingsPanelFromActive();
     syncGridSettingsPanelFromActive();
     area3dSettingsPanel.classList.remove('open');
@@ -27056,6 +27139,7 @@ Max Mustermann (Anschrift wie oben)`,
     { id: 'opPrev', grp: 'sim', def: 'Shift+ArrowLeft', de: 'Vorheriger Arbeitsgang', en: 'Last processing step', act: () => { gotoAdjacentOp(-1); } },
     { id: 'insertTool', grp: 'sim', def: 'KeyT', dlg: true, de: '+Werkzeuge: Werkzeugdaten einfügen', en: '+Tools: insert tool data', act: () => { if (btnInsertToolData.disabled) return false; btnInsertToolData.click(); } },
     { id: 'empty', grp: 'sim', def: 'F11', dlg: true, de: 'Simulation leeren', en: 'Empty everything', act: () => { emptySimulation(); } },
+    { id: 'infoPanel', grp: 'sim', def: 'KeyI', de: 'Informationsfenster ein-/ausblenden', en: 'Show/hide information window', act: () => { el('btnInfoPanelToggle').click(); } },
     { id: 'topView', grp: 'view', def: 'Home', de: '3D-Ansicht Top', en: '3D from top', act: () => { goTopView(); } },
     { id: 'background', grp: 'view', def: 'F7', dlg: true, de: 'Hintergrundmodus umschalten', en: 'Change background', act: () => { toggleBackgroundMode(); } },
     { id: 'dxfToggle', grp: 'view', def: 'F3', dlg: true, de: 'DXF aus-/einblenden', en: 'Show/hide DXF', act: () => { btnToggleDxf.click(); } },
@@ -28522,6 +28606,9 @@ Max Mustermann (Anschrift wie oben)`,
   })();
 
   applyColumnDock(columnDockPref, false); applyGizmoPos(gizmoPosPref, false); applyInfoPanelPos(infoPanelPosPref, false);
+  applyInfoPanelShown(infoPanelShown, false);
+  el('btnInfoPanelToggle').addEventListener('click', () => applyInfoPanelShown(!infoPanelShown, true));
+  window.__infoPanelPrefs = () => ({ def: infoPanelDefaultPref, shown: infoPanelShown, visible: !el('infoPanel').classList.contains('user-hidden') });
   window.__layoutPrefs = () => ({ columnDock: columnDockPref, gizmoPos: gizmoPosPref, infoPanelPos: infoPanelPosPref });
   (function initInfoPanelDrag() {
     let dragging = false, startPX = 0, startPY = 0, startLeft = 0, startTop = 0;
