@@ -1304,8 +1304,10 @@
   #btnInfoPanelHide + .info-panel-grip { flex: 0 0 auto; }
   
   .gut-abfall-group { margin-top: 14px; }
-  .gut-abfall-group .gut-abfall-title { font-weight: 600; margin-bottom: 4px; }
-  .gut-abfall-area { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; }
+  
+  .gut-abfall-group .gut-abfall-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .gut-abfall-area { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; }
+  .gut-abfall-area label { font-size: 13px; }
   .gut-abfall-area input { width: 90px; text-align: right; }
   .gut-abfall-area.dis { opacity: 0.5; }
   #partCreateNoDimsHint { color: #b42318; font-weight: 600; }
@@ -9175,7 +9177,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 419;
+  const APP_RELEASE_NUMBER = 420;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9184,7 +9186,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '02.12.2026, 06:55 Uhr';
+  const APP_RELEASE_TIMESTAMP = '02.12.2026, 08:24 Uhr';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
