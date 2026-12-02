@@ -1317,6 +1317,8 @@
   #millTimePanel .paste-card > p.panel-hint:not(#millTimeScopeInfo) { margin: 0; line-height: 1.3; }
   #millTimeEmptyState, #millTimeScopeRow, #millTimeResultState { margin-top: 8px; }
   #millTimeYieldSep { border-top: 2px solid var(--border-soft, #d5dbe3); }
+  
+  #btnSettingsToolbarIcon { width: 36px; height: 26px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; }   
   .info-panel-grip { flex: 1; text-align: right; color: var(--ink-faint); font-size: 12px; letter-spacing: 1px; }
   .info-panel .readout, .info-panel .measure-panel { padding: 8px 10px; }
   .info-panel .readout:not([hidden]) + .measure-panel:not([hidden]) { border-top: 1px solid var(--border-soft); }
@@ -2368,6 +2370,8 @@
       
       <span class="toolbar-sep" id="infoPanelToggleSep"></span>
       <button class="toolbar-btn tool-toggle-btn active" id="btnInfoPanelToggle" type="button" aria-pressed="true" title="Informationsfenster ein-/ausblenden (I)" data-i18n-en-title="Show/hide the information window (I)"><span class="eye-glyph">👁</span><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="5.6" r="1.2" fill="currentColor"/><line x1="9" y1="8.2" x2="9" y2="13.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      
+      <button class="toolbar-btn" id="btnSettingsToolbarIcon" type="button" title="Einstellungen (E)" data-i18n-en-title="Settings (E)">⚙</button>
     </div>
   </div>
   <div class="transport" id="transport" hidden>
@@ -3125,6 +3129,7 @@ IJMODE=absolute
       <div class="shortcut-row"><span class="shortcut-key" data-sc="toolProfile">Strg + Alt + W</span><span class="shortcut-desc" data-i18n-en="Edit tool profile">Werkzeugprofil editieren</span></div>
       <div class="shortcut-row"><span class="shortcut-key" data-sc="chuck">Strg + Alt + S</span><span class="shortcut-desc" data-i18n-en="Edit chuck profile">Spannfutter editieren</span></div>
       <div class="shortcut-row"><span class="shortcut-key" data-sc="cupAssign">Shift + S</span><span class="shortcut-desc" data-i18n-en="Vacuum cup assignment">Saugerzuordnung</span></div>   
+      <div class="shortcut-row"><span class="shortcut-key" data-sc="settings">E</span><span class="shortcut-desc" data-i18n-en="Settings">Einstellungen</span></div>   
       <div class="shortcut-sep"></div>
       <div class="shortcut-row"><span class="shortcut-key" data-sc="lang">Strg + L</span><span class="shortcut-desc" data-i18n-en="Switch language (DE ↔ EN)">Sprache umschalten (DE ↔ EN)</span></div>
       <div class="shortcut-row"><span class="shortcut-key">Enter</span><span class="shortcut-desc" data-i18n-en="Apply + close dialog">Dialog bestätigen+verlassen</span></div>
@@ -9189,7 +9194,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 422;
+  const APP_RELEASE_NUMBER = 423;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9198,7 +9203,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '02.12.2026, 11:54 Uhr';
+  const APP_RELEASE_TIMESTAMP = '02.12.2026, 13:16 Uhr';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -13846,6 +13851,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 423, date: '02.12.2026', items: [
+      { de: 'Eigene Symbolleiste „Einstellungen“ mit Zahnrad ⚙ (verschiebbar, Position wird gemerkt und exportiert): öffnet Einstellungen → Allgemein, Tastenkürzel „E“.',
+        en: 'Own toolbar "Settings" with a gear ⚙ (movable, position is remembered and exported): opens Settings → General, shortcut "E".' },
+      { de: 'Abtragsimulation (Volumenkörper): Beim Drehen der Ansicht sprangen abgetrennte Teile manchmal zwischen Maschine und Ablage hin und her – jetzt bleibt die Darstellung wie im Stand.',
+        en: 'Removal simulation (solid): while rotating the view, separated parts sometimes jumped between the machine and the storage area – the display now stays as when at rest.' },
+    ] },
     { release: 422, date: '02.12.2026', items: [
       { de: 'Abtragsimulation: Bei schräg gesägten Schmiegen kam der abgesägte Keil in die Ablage und nahm die Schmiegenflächen des Teils mit (Zacken, fehlende Schmiege). Solche Keile fallen jetzt wieder als Abfall weg.',
         en: 'Removal simulation: with angled-sawn bevels the cut-off wedge was placed in the storage area and took the bevel faces of the part with it (jagged edge, missing bevel). Such wedges now drop off as waste again.' },
@@ -18462,6 +18473,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   }
   const ABDEX_LOD_MIN_TRIS = 60000;
   let abdexLodTimer = 0;
+  function abdexChunkVol(cs) {
+    let v = 0;
+    cs.forEach(c => { const P = c.pos, I = c.idx; for (let t = 0; t < c.nT * 3; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, e = I[t + 2] * 3;
+      v += P[a] * (P[b + 1] * P[e + 2] - P[b + 2] * P[e + 1]) - P[a + 1] * (P[b] * P[e + 2] - P[b + 2] * P[e]) + P[a + 2] * (P[b] * P[e + 1] - P[b + 1] * P[e]); } });
+    return Math.abs(v) / 6000;
+  }
   function abdexLodMesh(dex, mesh, keepFn) {
     if (!dex || dex.disposed || !mesh || !mesh.dexel || mesh.dexel.nT < ABDEX_LOD_MIN_TRIS) return null;
     if (dex.lod && dex.lod.src === mesh) return dex.lod.mesh;
@@ -18480,6 +18497,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (dex.gutFn) ms.setGut(dex.gutFn);
     ms.settleDrop(); ms.update();
     const chunks = ms.chunks(); let nT = 0; chunks.forEach(c => { nT += c.nT; });
+    const gF = dex.mesher.gut(), gC = ms.gut(), gSig = g => (g && g.ids ? g.ids.join(',') : '');
+    let lodOk = gSig(gF) === gSig(gC);
+    if (lodOk) { const vF = abdexChunkVol(mesh.dexel.chunks), vC = abdexChunkVol(chunks); lodOk = vF > 0 && Math.abs(vC - vF) <= 0.02 * vF; }
+    if (!lodOk) { dex.lod = { src: mesh, mesh: null, ms: Math.round(performance.now() - t0), nT: 0, want: dex.want, builds: (dex.lod ? dex.lod.builds : 0) + 1, off: true }; return null; }
     const lm = Object.assign({}, mesh, { dexel: { chunks, box: mesh.dexel.box, nT, mesher: ms } });
     dex.lod = { src: mesh, mesh: lm, ms: Math.round(performance.now() - t0), nT, want: dex.want, builds: (dex.lod ? dex.lod.builds : 0) + 1 };
     return lm;
@@ -24053,8 +24074,9 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     { key: 'tools', de: 'Werkzeuge', en: 'Tools', ids: ['btnInsertToolData', 'btnEditToolProfileToolbarIcon', 'btnEditChuckProfileToolbarIcon', 'btnToggleTool', 'btnToggleToolHolder'] },
     { key: 'wholeProgram', de: 'Gesamtes Programm', en: 'Complete program', ids: ['btnWholeProgram'] },
     { key: 'measure', de: 'Messfunktion', en: 'Measuring', ids: ['btnMeasureTransport', 'btnMeasureAngleTransport', 'infoPanelToggleSep', 'btnInfoPanelToggle'] },
+    { key: 'settings', de: 'Einstellungen', en: 'Settings', ids: ['btnSettingsToolbarIcon'] },
   ];
-  const TOOLBAR_DEFAULT_LAYOUT = [['cnc', 'cncList'], ['part', 'dxf', 'obj'], ['tools', 'wholeProgram', 'measure']];
+  const TOOLBAR_DEFAULT_LAYOUT = [['cnc', 'cncList'], ['part', 'dxf', 'obj'], ['tools', 'wholeProgram', 'measure', 'settings']];
   const viewerToolbar = el('viewerToolbar');
   const toolbarGroupEls = {};
   (function initToolbarGroups() {
@@ -24244,6 +24266,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   document.addEventListener('pointerdown', e => { if (!tbGripMenu.hidden && !tbGripMenu.contains(e.target)) closeTbGripMenu(); }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !tbGripMenu.hidden) closeTbGripMenu(); }, true);
   window.__toolbarLayout = () => tbModel.map(r => r.map(e => e.g));
+  el('btnSettingsToolbarIcon').addEventListener('click', () => window.__openSettings('general'));
   window.__toolbarPositions = () => getToolbarLayout();
   window.__setToolbarLayout = l => { setToolbarLayout(l); saveToolbarLayout(); return window.__toolbarLayout(); };
 
@@ -27336,6 +27359,7 @@ Max Mustermann (Anschrift wie oben)`,
     { id: 'opNames', grp: 'dialogs', def: 'F10', dlg: true, de: 'Arbeitsgangnamen bearbeiten', en: 'Edit processing step names', act: () => { btnEditOpNames.click(); } },
     { id: 'toolProfile', grp: 'dialogs', def: 'Ctrl+Alt+KeyW', de: 'Werkzeugprofil editieren', en: 'Edit tool profile', act: () => { el('btnToolDxfImport').click(); } },
     { id: 'cupAssign', grp: 'dialogs', def: 'Shift+KeyS', dlg: true, de: 'Saugerzuordnung', en: 'Vacuum cup assignment', act: () => { if (!cupAssignAvailable()) return false; openCupAssign(); } },
+    { id: 'settings', grp: 'dialogs', def: 'KeyE', dlg: true, de: 'Einstellungen', en: 'Settings', act: () => { window.__openSettings('general'); } },
     { id: 'chuck', grp: 'dialogs', def: 'Ctrl+Alt+KeyS', de: 'Spannfutter editieren', en: 'Edit chuck profile', act: () => { el('btnChuckDxfImport').click(); } },
     { id: 'play', grp: 'sim', def: 'Space', de: 'Simulation starten/pausieren', en: 'Start/Pause Simulation', act: () => { if (!points.length) return false; btnPlay.click(); } },
     { id: 'lineNext', grp: 'sim', def: 'ArrowRight', de: 'Nächste Programmcodezeile', en: 'Next program code line', act: () => stepCodeLine(1) },
@@ -28730,9 +28754,9 @@ Max Mustermann (Anschrift wie oben)`,
     const d = abtragState && abtragState.dex; if (!d || !d.lod) return null;
     const vol = cs => { let v = 0; cs.forEach(c => { const P = c.pos, I = c.idx; for (let t = 0; t < c.nT * 3; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, e = I[t + 2] * 3;
       v += P[a] * (P[b + 1] * P[e + 2] - P[b + 2] * P[e + 1]) - P[a + 1] * (P[b] * P[e + 2] - P[b + 2] * P[e]) + P[a + 2] * (P[b] * P[e + 1] - P[b + 1] * P[e]); } }); return Math.abs(v) / 6000; };
-    return { fine: vol(d.lod.src.dexel.chunks), lod: vol(d.lod.mesh.dexel.chunks), dex: d.vol };
+    return { fine: vol(d.lod.src.dexel.chunks), lod: d.lod.mesh ? vol(d.lod.mesh.dexel.chunks) : null, dex: d.vol };
   };
-  window.__abdexLod = () => { const d = abtragState && abtragState.dex; return d && d.lod ? { nT: d.lod.nT, fine: d.lod.src.dexel.nT, ms: d.lod.ms, builds: d.lod.builds, cur: d.lod.want === d.want && !!d.mesh && d.lod.src.dexel === d.mesh.dexel } : null; };
+  window.__abdexLod = () => { const d = abtragState && abtragState.dex; return d && d.lod ? { nT: d.lod.nT, fine: d.lod.src.dexel.nT, ms: d.lod.ms, builds: d.lod.builds, off: !!d.lod.off, cur: d.lod.want === d.want && !!d.mesh && d.lod.src.dexel === d.mesh.dexel } : null; };
   window.__viewCube = () => ({ hover: gizmoHoverView, presets: Object.keys(VIEW_PRESETS), cells: gizmoHitFaces.filter(f => f.points).map(f => ({ view: f.view, kind: f.kind, x: f.points.reduce((a, p) => a + p.x, 0) / f.points.length, y: f.points.reduce((a, p) => a + p.y, 0) / f.points.length })), dir: { x: -cam.orient.fwd.x, y: -cam.orient.fwd.y, z: -cam.orient.fwd.z } });
 
   btnWholeProgram.addEventListener('click', () => setScope({ type: 'all' }));
