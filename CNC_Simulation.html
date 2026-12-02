@@ -1311,6 +1311,12 @@
   .gut-abfall-area input { width: 90px; text-align: right; }
   .gut-abfall-area.dis { opacity: 0.5; }
   #partCreateNoDimsHint { color: #b42318; font-weight: 600; }
+  
+  #millTimePanel .paste-card { width: 1040px; max-width: calc(100vw - 40px); gap: 3px; }
+  #millTimePanel .paste-card > h3 { margin-bottom: 4px; }
+  #millTimePanel .paste-card > p.panel-hint:not(#millTimeScopeInfo) { margin: 0; line-height: 1.3; }
+  #millTimeEmptyState, #millTimeScopeRow, #millTimeResultState { margin-top: 8px; }
+  #millTimeYieldSep { border-top: 2px solid var(--border-soft, #d5dbe3); }
   .info-panel-grip { flex: 1; text-align: right; color: var(--ink-faint); font-size: 12px; letter-spacing: 1px; }
   .info-panel .readout, .info-panel .measure-panel { padding: 8px 10px; }
   .info-panel .readout:not([hidden]) + .measure-panel:not([hidden]) { border-top: 1px solid var(--border-soft); }
@@ -4361,6 +4367,12 @@ IJMODE=absolute
       <div class="menu-info-row">
         <span class="menu-info-label" data-i18n-en="Milling time with tool changes">Fräszeit mit Werkzeugwechsel</span>
         <span class="menu-info-value" id="millTimeWithToolChangesValue">–</span>
+      </div>
+      
+      <div id="millTimeYieldSep" hidden></div>
+      <div class="menu-info-row" id="millTimeYieldRow" hidden>
+        <span class="menu-info-label" data-i18n-en="Utilisation / waste">Ausnutzung / Abfall</span>
+        <span class="menu-info-value" id="millTimeYieldValue">–</span>
       </div>
       
       <label class="color-field-row font-color-row" id="millTimeG0FeedRow">
@@ -9177,7 +9189,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 420;
+  const APP_RELEASE_NUMBER = 421;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9186,7 +9198,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '02.12.2026, 08:24 Uhr';
+  const APP_RELEASE_TIMESTAMP = '02.12.2026, 08:45 Uhr';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -13834,6 +13846,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 421, date: '02.12.2026', items: [
+      { de: 'Fräszeitberechnung: neue Zeile „Ausnutzung / Abfall“ (z. B. 81% / 19%) – Anteil des Bauteils von oben, der Gutholz bzw. Abfall wird (ganzes Programm, nur mit Bauteil). Das Fenster ist breiter und kompakter.',
+        en: 'Milling time calculation: new line "Utilisation / waste" (e.g. 81% / 19%) – share of the part seen from above that becomes good wood or waste (whole program, only with a part). The window is wider and more compact.' },
+    ] },
     { release: 419, date: '02.12.2026', items: [
       { de: 'Abtragsimulation: Neben Gutteilen kommen auch alle Restteile ab einer einstellbaren Fläche (Standard 2500 mm²) in die Ablage vor dem Tisch – Restteile grau gestrichelt, ohne Meldung. Einstellbar unter Einstellungen → Allgemein → Abtragsimulation → „Gutholz/Abfall anzeigen“.',
         en: 'Removal simulation: besides good parts, all offcuts from an adjustable area (default 2500 mm²) are placed in the storage area in front of the table – offcuts grey dashed, without a message. Setting: Settings → General → Removal simulation → "Show good parts/offcuts".' },
@@ -25429,6 +25445,75 @@ Max Mustermann (Anschrift wie oben)`,
       : `${hours} Std. ${minutesPart} Min ${secondsPart} Sek.`;
   }
   const millTimeScopeRow = el('millTimeScopeRow'), millTimeScopeSelect = el('millTimeScopeSelect'), millTimeScopeInfo = el('millTimeScopeInfo');
+  function computePartYield() {
+    if (!tablePartAvailable() || !points.length) return null;
+    const zb = partBottomZ(); if (zb == null) return null;
+    const P = dxfKonturLoop.map(q => { const r = dxfTransformPoint({ x: q.x, y: q.y, z: q.z || 0 }); return [r.x, r.y]; });
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    P.forEach(q => { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; });
+    if (!(x1 > x0 && y1 > y0)) return null;
+    const h = Math.max(1, Math.sqrt((x1 - x0) * (y1 - y0) / 3e6)), NX = Math.ceil((x1 - x0) / h) + 1, NY = Math.ceil((y1 - y0) / h) + 1;
+    const S = new Uint8Array(NX * NY), M = new Uint8Array(NX * NY);
+    for (let j = 0; j < NY; j++) {
+      const y = y0 + (j + 0.5) * h, xs = [];
+      for (let i = 0, k = P.length - 1; i < P.length; k = i++) { const a = P[i], b = P[k]; if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])); }
+      xs.sort((a, b) => a - b);
+      for (let t = 0; t + 1 < xs.length; t += 2) { const i0 = Math.max(0, Math.ceil((xs[t] - x0) / h - 0.5)), i1 = Math.min(NX - 1, Math.floor((xs[t + 1] - x0) / h - 0.5)); for (let i = i0; i <= i1; i++) S[i + NX * j] = 1; }
+    }
+    let stockN = 0; for (let c = 0; c < S.length; c++) if (S[c]) stockN++;
+    if (!stockN) return null;
+    const mark = (A, v, ax, ay, bx, by, R) => {
+      const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - R - x0) / h)), i1 = Math.min(NX - 1, Math.ceil((Math.max(ax, bx) + R - x0) / h));
+      const j0 = Math.max(0, Math.floor((Math.min(ay, by) - R - y0) / h)), j1 = Math.min(NY - 1, Math.ceil((Math.max(ay, by) + R - y0) / h));
+      const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy, R2 = R * R;
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const c = i + NX * j; if (!S[c]) continue;
+        const px = x0 + (i + 0.5) * h, py = y0 + (j + 0.5) * h, t = l2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2)) : 0;
+        const ex = px - ax - dx * t, ey = py - ay - dy * t;
+        if (ex * ex + ey * ey <= R2) A[c] = v;
+      }
+    };
+    const opInfo = new Map(), axisZ = q => { try { return Math.abs(toolAxisDirection(q).z); } catch (e) { return 1; } };
+    points.forEach(q => { if (!q || q.rapid || !(q.toolRadius > 0) || q.opIndex == null) return; let o = opInfo.get(q.opIndex); if (!o) opInfo.set(q.opIndex, o = { vert: true, blade: false, minZ: Infinity });
+      if (q.toolIsBlade) o.blade = true; if (q.uf || axisZ(q) < 0.999) o.vert = false; if (q.z < o.minZ) o.minZ = q.z; });
+    opInfo.forEach(o => { o.cut = o.blade || (o.vert && o.minZ <= zb + 0.5); });
+    for (let k = 1; k < points.length; k++) {
+      const p = points[k], q = points[k - 1];
+      if (!p || !q || p.rapid || p.uf || p.opIndex !== q.opIndex || !(p.toolRadius > 0)) continue;
+      const r = p.toolRadius, deep = Math.min(p.z, q.z) <= zb + 0.01 && !!(opInfo.get(p.opIndex) || {}).cut;
+      const blade = !!p.toolIsBlade && !(p.a || 0) && !(p.b || 0);
+      const cs = blade ? 0 : (p.comp === 'left' ? 1 : (p.comp === 'right' ? -1 : 0));
+      if (cs) { const L = Math.hypot(p.x - q.x, p.y - q.y); if (L > 1e-9) { const nx = -(p.y - q.y) / L * cs * r, ny = (p.x - q.x) / L * cs * r; mark(deep ? S : M, deep ? 2 : 1, q.x + nx, q.y + ny, p.x + nx, p.y + ny, deep ? Math.max(r, 0.75 * h) : r); } continue; }
+      if (!deep) { mark(M, 1, q.x, q.y, p.x, p.y, blade ? Math.max(0.5, (p.toolLength > 0 && p.toolLength < 20 ? p.toolLength : 3.5) / 2) : r); continue; }
+      let ax = q.x, ay = q.y, bx = p.x, by = p.y, R = r;
+      if (blade) {
+        R = Math.max(0.25, (p.toolLength > 0 && p.toolLength < 20 ? p.toolLength : 3.5) / 2);
+        const hh = Math.min(2 * r, zb - Math.min(p.z, q.z)), e = Math.sqrt(Math.max(0, r * r - (r - hh) * (r - hh)));
+        let dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy);
+        if (l < 1e-9) { const c = (p.c || 0) * Math.PI / 180; dx = Math.cos(c); dy = Math.sin(c); l = 1; }
+        ax -= dx / l * e; ay -= dy / l * e; bx += dx / l * e; by += dy / l * e;
+      }
+      mark(S, 2, ax, ay, bx, by, Math.max(R, 0.75 * h));
+    }
+    const lab = new Int32Array(NX * NY), pieces = []; const stack = [];
+    for (let c0 = 0; c0 < S.length; c0++) {
+      if (S[c0] !== 1 || lab[c0]) continue;
+      const id = pieces.length + 1; let n = 0, mach = 0; lab[c0] = id; stack.push(c0);
+      while (stack.length) {
+        const c = stack.pop(); n++; if (M[c]) mach++;
+        const i = c % NX;
+        const nb = [i > 0 ? c - 1 : -1, i < NX - 1 ? c + 1 : -1, c - NX, c + NX];
+        for (const d of nb) if (d >= 0 && d < S.length && S[d] === 1 && !lab[d]) { lab[d] = id; stack.push(d); }
+      }
+      pieces.push({ n, mach });
+    }
+    if (!pieces.length) return { use: 0, waste: 100 };
+    const big = Math.max(...pieces.map(q => q.n));
+    let good = 0; pieces.forEach(q => { if (q.n === big || (q.n >= 0.4 * big && q.mach >= Math.max(8, q.n * 0.1))) good += q.n; });
+    const use = Math.round(good / stockN * 100);
+    return { use, waste: 100 - use, pieces: pieces.length, h, parts: pieces.filter(q => q.n * h * h >= 2500).map(q => ({ mm2: Math.round(q.n * h * h), mach: Math.round(q.mach / q.n * 100), good: q.n === big || (q.n >= 0.4 * big && q.mach >= Math.max(8, q.n * 0.1)) })) };
+  }
+  window.__partYield = () => computePartYield();
   function runApproxMillingTime() {
     const enteredFeedScale = normalizeFeedScaleFactor(millTimeFeedScaleInput.value, null);
     if (enteredFeedScale === null) {
@@ -25482,6 +25567,9 @@ Max Mustermann (Anschrift wie oben)`,
     const toolChangeTimeSeconds = toolChangeCount * toolChangeDuration;
     const roundedWithToolChangesSeconds = Math.round((result.timeSeconds + g0TimeSeconds + toolChangeTimeSeconds) / 5) * 5;
     millTimeWithToolChangesValue.textContent = formatMillDuration(roundedWithToolChangesSeconds, currentLang);
+    const yl = listScope ? null : computePartYield();
+    el('millTimeYieldSep').hidden = el('millTimeYieldRow').hidden = !yl;
+    if (yl) el('millTimeYieldValue').textContent = yl.use + '% / ' + yl.waste + '%';
     if (result.segmentsWithoutFeed > 0) {
       millTimeNoFeedWarning.hidden = false;
       millTimeNoFeedWarning.textContent = T(
