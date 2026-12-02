@@ -9189,7 +9189,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 421;
+  const APP_RELEASE_NUMBER = 422;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9198,7 +9198,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '02.12.2026, 08:45 Uhr';
+  const APP_RELEASE_TIMESTAMP = '02.12.2026, 11:54 Uhr';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -13846,6 +13846,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 422, date: '02.12.2026', items: [
+      { de: 'Abtragsimulation: Bei schräg gesägten Schmiegen kam der abgesägte Keil in die Ablage und nahm die Schmiegenflächen des Teils mit (Zacken, fehlende Schmiege). Solche Keile fallen jetzt wieder als Abfall weg.',
+        en: 'Removal simulation: with angled-sawn bevels the cut-off wedge was placed in the storage area and took the bevel faces of the part with it (jagged edge, missing bevel). Such wedges now drop off as waste again.' },
+    ] },
     { release: 421, date: '02.12.2026', items: [
       { de: 'Fräszeitberechnung: neue Zeile „Ausnutzung / Abfall“ (z. B. 81% / 19%) – Anteil des Bauteils von oben, der Gutholz bzw. Abfall wird (ganzes Programm, nur mit Bauteil). Das Fenster ist breiter und kompakter.',
         en: 'Milling time calculation: new line "Utilisation / waste" (e.g. 81% / 19%) – share of the part seen from above that becomes good wood or waste (whole program, only with a part). The window is wider and more compact.' },
@@ -18162,7 +18166,13 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         for (let m = 0; m < nR; m++) { const r = find(m); if (!dropRoot.has(r)) continue; let a = colsOf.get(r); if (!a) colsOf.set(r, a = []); a.push(runCol[m]); }
         const found = new Map();
         const sizeOf = new Map(); comps.forEach(c => sizeOf.set(c[3], c[1]));
-        colsOf.forEach((cols, r) => { const id = gutFn(cols, NX, NY, gx0, gy0, h, (sizeOf.get(r) || 0) / (big || 1)); if (id >= 0) { dropRoot.delete(r); found.set(r, id); } });
+        const keptCol = new Uint8Array(NX * NY);
+        for (let m = 0; m < nR; m++) if (!dropRoot.has(find(m))) keptCol[runCol[m]] = 1;
+        colsOf.forEach((cols, r) => {
+          let shared = 0; for (const c of cols) if (keptCol[c]) shared++;
+          if (shared > Math.max(4, cols.length * 0.01)) return;
+          const id = gutFn(cols, NX, NY, gx0, gy0, h, (sizeOf.get(r) || 0) / (big || 1)); if (id >= 0) { dropRoot.delete(r); found.set(r, id); }
+        });
         if (found.size) {
           gutCol = new Int16Array(NX * NY);
           for (let m = 0; m < nR; m++) { const id = found.get(find(m)); if (id != null) gutCol[runCol[m]] = id + 1; }
