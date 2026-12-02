@@ -1299,6 +1299,16 @@
   #btnMeasureAngle { font-size: 27px; }
   
   #btnMeasureTransport, #btnMeasureAngleTransport { width: 36px; height: 26px; padding: 0; display: flex; align-items: center; justify-content: center; line-height: 1; }
+  
+  #btnInfoPanelHide { margin-left: auto; margin-right: 4px; }   
+  #btnInfoPanelHide + .info-panel-grip { flex: 0 0 auto; }
+  
+  .gut-abfall-group { margin-top: 14px; }
+  .gut-abfall-group .gut-abfall-title { font-weight: 600; margin-bottom: 4px; }
+  .gut-abfall-area { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; }
+  .gut-abfall-area input { width: 90px; text-align: right; }
+  .gut-abfall-area.dis { opacity: 0.5; }
+  #partCreateNoDimsHint { color: #b42318; font-weight: 600; }
   .info-panel-grip { flex: 1; text-align: right; color: var(--ink-faint); font-size: 12px; letter-spacing: 1px; }
   .info-panel .readout, .info-panel .measure-panel { padding: 8px 10px; }
   .info-panel .readout:not([hidden]) + .measure-panel:not([hidden]) { border-top: 1px solid var(--border-soft); }
@@ -2534,6 +2544,8 @@
             
             <button class="toolbar-btn info-panel-btn" id="btnMeasure" type="button" title="Messwerkzeug: Abstand zwischen zwei Punkten/Linien im 3D-Bereich messen (X/Y/Z, Ebene und direkt)" data-i18n-en-title="Measurement tool: measure the distance between two points/lines in the 3D area (X/Y/Z, plane, and direct)">📏</button>
             <button class="toolbar-btn info-panel-btn" id="btnMeasureAngle" type="button" title="Winkelmesswerkzeug: Winkel über drei angeklickte Punkte im 3D-Bereich messen (zweiter Klick = Scheitelpunkt) - zeigt Winkel und Gegenwinkel zusätzlich zu den beiden Schenkellängen" data-i18n-en-title="Angle measurement tool: measure the angle via three clicked points in the 3D area (second click = vertex) - shows angle and counter-angle in addition to the two leg lengths">∠</button>
+            
+            <button class="toolbar-btn info-panel-btn" id="btnInfoPanelHide" type="button" title="Informationsfenster ausblenden (I)" data-i18n-en-title="Hide the information window (I)">👁</button>
             <span class="info-panel-grip">⠿</span>
           </div>
           <div class="readout" id="readout" hidden></div>
@@ -2779,6 +2791,13 @@
   </div>
 </div>
 
+<div class="paste-panel" id="loadPartReplacePanel">
+  <div class="paste-card" style="max-width:540px">
+    <h3 data-i18n-en="Replace DXF?">DXF ersetzen?</h3>
+    <div id="loadPartReplaceBody" class="gut-msg-body"></div>
+    <div class="paste-actions"><button class="btn ghost" id="btnLoadPartReplaceNo" type="button" data-i18n-en="No, keep DXF">Nein, DXF behalten</button> <button class="btn primary" id="btnLoadPartReplaceYes" type="button" data-i18n-en="Yes, replace">Ja, ersetzen</button></div>
+  </div>
+</div>
 <div class="paste-panel" id="gutMsgPanel">
   <div class="paste-card" style="max-width:540px">
     <h3 id="gutMsgTitle">⚠ Gutteil fällt ab</h3>
@@ -3258,6 +3277,7 @@ IJMODE=absolute
 <div class="paste-panel" id="partCreatePanel">
   <div class="paste-card">
     <h3 data-i18n-en="Create part">Bauteil erstellen</h3>
+    <p class="panel-hint" id="partCreateNoDimsHint" hidden></p>   
     <p class="panel-hint" data-i18n-en="Creates a rectangular part (X = length, Y = width, Z = thickness - negative values go into negative Z, as with &quot;DXF drawing settings&quot;). It is treated like an imported DXF. Optionally a top view can be inserted: its width must match X (to the first decimal place), the thickness is then taken from the height of the top view.">Legt ein rechteckiges Bauteil an (X = Länge, Y = Breite, Z = Stärke - negativ geht ins negative Z, wie bei „DXF-Bauteil definieren“). Es wird wie eine importierte DXF behandelt. Optional kann eine Draufsicht eingefügt werden: ihre Breite muss zu X passen (bis auf die erste Nachkommastelle), die Stärke kommt dann aus der Höhe der Draufsicht.</p>
     <div class="tool-data-row">
       <label class="tool-data-field">X (mm)<input type="text" id="partCreateX" class="filename-input" inputmode="decimal" spellcheck="false" value="1000"></label>
@@ -3833,6 +3853,17 @@ IJMODE=absolute
     </div>
     
     <p class="panel-hint abtrag-mode-hint"><span data-i18n-en="Simple removal: solid only for simultaneous 5-axis machining, tilted cutters, angled saws and posts.">Abtrag einfach: Volumenkörper nur bei 5-Achs-Simultanbearbeitung, schrägem Fräser, gewinkelter Säge und Pfosten.</span><br><span data-i18n-en="Horizontal as solid: like &quot;Simple removal&quot;, with a higher level of detail for horizontal milling (e.g. tenons or horizontal notches).">Waagerecht als Volumenkörper: Wie „Abtrag einfach“, bei waagerechter Fräsbearbeitung (z. B. Zapfen oder horizontale Ausklinkungen) höherer Detailgrad.</span><br><span data-i18n-en="Always as solid: highest level of detail, considerably longer calculation time, especially for large workpieces.">Immer als Volumenkörper: höchster Detailgrad, deutlich längere Berechnungszeit, besonders bei großen Werkstücken.</span></p>
+    
+    <div class="gut-abfall-group" id="gutAbfallGroup">
+      <div class="gut-abfall-title" data-i18n-en="Show good parts/offcuts">Gutholz/Abfall anzeigen</div>
+      <div class="scale-choice abtrag-mode-choice" id="gutAbfallChoice">
+        <label class="scale-option"><input type="radio" name="gutAbfallShow" value="1"> <span data-i18n-en="on">an</span></label>
+        <label class="scale-option"><input type="radio" name="gutAbfallShow" value="0"> <span data-i18n-en="off">aus</span></label>
+      </div>
+      <p class="panel-hint" data-i18n-en="on: separated pieces from the area set below (seen from above) lie in the storage area in front of the table – good parts red, offcuts grey dashed. off: good parts only.">an: abgetrennte Teile ab der unten eingestellten Fläche (von oben gesehen) liegen in der Ablage vor dem Tisch – Gutteile rot, Restteile grau gestrichelt. aus: nur Gutteile.</p>
+      <div class="gut-abfall-area" id="gutAbfallAreaRow"><label for="gutAbfallMinArea" data-i18n-en="Part area of displayed parts:">Teilefläche angezeigter Teile:</label><input class="filename-input" id="gutAbfallMinArea" type="text" inputmode="decimal"><span>mm²</span></div>
+      <p class="panel-hint" data-i18n-en="At least 1 mm². If the value is too large, nothing is shown.">Mindestens 1 mm². Ist der Wert zu groß, wird nichts angezeigt.</p>
+    </div>
     <div class="paste-actions">
       <button class="btn ghost" id="btnAbtragModeOpen" type="button" hidden></button>
       <button class="btn ghost" id="btnAbtragModeCancel" type="button" data-i18n-en="Cancel">Abbrechen</button>
@@ -4883,6 +4914,8 @@ IJMODE=absolute
   <div class="context-menu-divider"></div>
   
   <button class="menu-item" id="ctxToggleGrid" type="button" data-i18n-en="Grid off">Raster aus</button>
+  
+  <button class="menu-item" id="ctxToggleInfoPanel" type="button" data-i18n-en="Info window off">Infofenster aus</button>
   <div class="context-menu-divider"></div>
   
   <div class="menu-submenu" id="ctxSubmenuSettings">
@@ -9142,7 +9175,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 418;
+  const APP_RELEASE_NUMBER = 419;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9151,7 +9184,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '01.12.2026, 06:12 Uhr';
+  const APP_RELEASE_TIMESTAMP = '02.12.2026, 06:55 Uhr';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -13799,6 +13832,14 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 419, date: '02.12.2026', items: [
+      { de: 'Abtragsimulation: Neben Gutteilen kommen auch alle Restteile ab einer einstellbaren Fläche (Standard 2500 mm²) in die Ablage vor dem Tisch – Restteile grau gestrichelt, ohne Meldung. Einstellbar unter Einstellungen → Allgemein → Abtragsimulation → „Gutholz/Abfall anzeigen“.',
+        en: 'Removal simulation: besides good parts, all offcuts from an adjustable area (default 2500 mm²) are placed in the storage area in front of the table – offcuts grey dashed, without a message. Setting: Settings → General → Removal simulation → "Show good parts/offcuts".' },
+      { de: '„CNC-Programm mit Bauteil laden“: Erkannte Bauteilmaße werden ohne Rückfrage übernommen (nur bei geladener DXF kommt „DXF ersetzen?“). Ohne Maße öffnet sich direkt „Bauteil erstellen“.',
+        en: '"Load CNC program with part": detected part dimensions are used without asking (only with a loaded DXF "Replace DXF?" appears). Without dimensions, "Create part" opens directly.' },
+      { de: 'Informationsfenster: Auge 👁 im Fenster zum Ausblenden; im Rechtsklick-Menü „Infofenster an/aus“ unter „Raster an/aus“. Fester Sauger „SCM_180x65 unten“ (vorher „Sauger 180x65 unten“).',
+        en: 'Information window: eye 👁 in the window to hide it; "Info window on/off" in the context menu below "Grid on/off". Fixed vacuum cup "SCM_180x65 bottom" (previously "Vacuum cup 180x65 bottom").' },
+    ] },
     { release: 418, date: '01.12.2026', items: [
       { de: 'SCM: Programme mit Arbeitsbereich „-DC“ (rechte Tischhälfte) liegen jetzt am rechten Tischrand (Tisch X − DX); Code und Informationsfenster zeigen weiter die Programmkoordinaten. Bei „-DC“ und „-AB“ zeigt eine gestrichelte Linie „AD | DC“ die Tischmitte; die Warnung „unerwarteter Arbeitsbereich“ entfällt.',
         en: 'SCM: programs with working area "-DC" (right half of the table) now lie at the right table edge (table X − DX); code and information window still show the program coordinates. With "-DC" and "-AB" a dashed line "AD | DC" marks the middle of the table; the warning "unexpected working area" is gone.' },
@@ -17517,6 +17558,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     segments.filter(s => s.context).forEach(seg => seg.points.forEach(p => ctx.push(Object.assign({ opIndex: seg.opIndex, toolRadius: seg.toolRadius, toolLength: seg.toolLength, toolIsBlade: seg.toolIsBlade, toolProfileId: seg.toolProfileId }, p))));
     return { list: ctx.length ? ctx.concat(points) : points, offset: ctx.length };
   }
+  var gutAbfallShowPref = (() => { try { return localStorage.getItem('cncsim.gutAbfallShow') !== '0'; } catch (e) { return true; } })();
+  var gutAbfallMinArea = (() => { try { const v = Math.floor(+localStorage.getItem('cncsim.gutAbfallMinArea')); return localStorage.getItem('cncsim.gutAbfallMinArea') != null && v >= 1 ? v : 2500; } catch (e) { return 2500; } })();
   var abtragModePref = (() => { try { const v = localStorage.getItem('cncsim.abtragMode'); return v === 'horiz' || v === 'always' ? v : 'simple'; } catch (e) { return 'simple'; } })();
   var abtragForce25D = false;
   var abtragToolSigOf = null, abtragToolSigVal = '';
@@ -17534,7 +17577,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       useToolProfileShapes, toolDxfProfiles.map(e => e.id + ':' + e.lengthRef + ':' + e.radiusRef + ':' + (e.usedAlternate ? 1 : 0) + ':' + (e.mainProfile ? e.mainProfile.length : 0)).join(','),
       (() => { const c = listChainInfo(); return c ? c.sig : ''; })(),
       postRotationActive() ? 'post' + postCurrentQuarter() + postRotDir : '',
-      abtragModePref].join('|');
+      abtragModePref, gutAbfallShowPref ? 'g' + gutAbfallMinArea : 'g0'].join('|');
   }
   function ABDEX_CORE() {
     function create(box, h) {
@@ -21563,7 +21606,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     { id: 'bi_146x132', de: 'BI_146x132', en: 'BI_146x132', x: 146, y: 132, z: 90, ox: -7, oy: 0 },
     { id: 'bi_132x75_u', de: 'BI_132x75 unten', en: 'BI_132x75 bottom', x: 132, y: 75, z: 90, ox: 0, oy: -15 },
     { id: 'ho_115x160_66', de: 'HO_115x160 - 66', en: 'HO_115x160 - 66', x: 115, y: 160, z: 90, ox: 7.5, oy: 5, tyOn: true, ty: '66' },
-    { id: 'cup_180x65_u', de: 'Sauger 180x65 unten', en: 'Vacuum cup 180x65 bottom', x: 180, y: 65, z: 90, ox: -17.5, oy: 0 },
+    { id: 'cup_180x65_u', de: 'SCM_180x65 unten', en: 'SCM_180x65 bottom',    x: 180, y: 65, z: 90, ox: -17.5, oy: 0 },
     { id: 'ho_125x75_u_69', de: 'HO_125x75 unten - 69', en: 'HO_125x75 bottom - 69', x: 125, y: 75, z: 90, ox: 2.5, oy: 3.5, tyOn: true, ty: '69' },
   ];
   var CUP_STD = CUP_FIXED[0];
@@ -22799,7 +22842,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       return byOp;
     };
     return (cols, NX, NY, gx0, gy0, h, rel) => {
-      if (!(rel >= 0.4)) return -1;
+      const restOn = gutAbfallShowPref;
+      if (!(rel >= 0.4) && !restOn) return -1;
       const key = NX + ':' + NY + ':' + gx0 + ':' + gy0 + ':' + h;
       let byOp = masks.get(key); if (!byOp) masks.set(key, byOp = build(NX, NY, gx0, gy0, h));
       const seen = new Uint8Array(NX * NY), cnt = new Map();
@@ -22811,14 +22855,15 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         let any = false; byOp.forEach((M, op) => { if (M[c]) { any = true; cnt.set(op, (cnt.get(op) || 0) + 1); } });
         if (any) hit++;
       }
-      if (hit < Math.max(8, nC * 0.1)) return -1;
+      const isGut = rel >= 0.4 && hit >= Math.max(8, nC * 0.1);
+      if (!isGut && !(restOn && nC * h * h >= gutAbfallMinArea)) return -1;
       let first = -1, best = 0; cnt.forEach((v, op) => { if (v > best) { best = v; first = op; } });
       const x0 = gx0 + i0 * h, x1 = gx0 + i1 * h, y0 = gy0 + j0 * h, y1 = gy0 + j1 * h;
       const near = (a0, a1, b0, b1) => Math.abs((a0 + a1) - (b0 + b1)) < 0.2 * ((a1 - a0) + (b1 - b0)) + 4 * h && Math.abs((a1 - a0) - (b1 - b0)) < 0.2 * Math.max(a1 - a0, b1 - b0) + 4 * h;
       let g = dex.gutReg.find(r => near(r.x0, r.x1, x0, x1) && near(r.y0, r.y1, y0, y1));
       if (!g) {
         const op = info.get(first) || {}, cp = points[scrubIdx] || {}, so = info.get(cp.opIndex) || {};
-        g = { id: dex.gutReg.length, x0, y0, x1, y1, h, z0: zBot, T: st.T, op: op.title || T('Arbeitsgang ', 'Machining step ') + (first + 1),
+        g = { id: dex.gutReg.length, x0, y0, x1, y1, h, z0: zBot, T: st.T, rest: !isGut, area: nC * h * h, op: !isGut ? T('Restteil', 'Offcut') : op.title || T('Arbeitsgang ', 'Machining step ') + (first + 1),
           sep: cp.opTitle || so.title || '', sepLine: so.line != null ? so.line + 1 : null,
           key: (rawProgramFilename || '') + '|' + Math.round(x0 / 10) + '|' + Math.round(y0 / 10) + '|' + Math.round(x1 / 10) + '|' + Math.round(y1 / 10) };
         dex.gutReg.push(g);
@@ -22868,6 +22913,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     cur.L.forEach(r => {
       const Q = [[r.x0, r.y1], [r.x1, r.y1], [r.x1, r.y0], [r.x0, r.y0]].map(q => projRaw(toRender({ x: q[0], y: q[1], z: r.z })));
       if (Q.some(q => !q || !isFinite(q.x) || !isFinite(q.y))) return;
+      ctx.strokeStyle = (cur.dex.gutReg[r.id] || {}).rest ? '#7a8290' : '#d62828';
       ctx.beginPath(); Q.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.stroke();
     });
     ctx.restore();
@@ -22878,7 +22924,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (sig === (dex.gutSig || '')) return;
     dex.gutSig = sig; bakeParams = null; requestRender();
     if (!G) return;
-    const fresh = G.ids.map(id => dex.gutReg[id]).filter(g => g && !gutMsgDone.has(g.key));
+    const fresh = G.ids.map(id => dex.gutReg[id]).filter(g => g && !g.rest && !gutMsgDone.has(g.key));
     if (!fresh.length) return;
     fresh.forEach(g => gutMsgDone.add(g.key));
     gutShowMsg(fresh);
@@ -22902,7 +22948,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   }
   el('btnGutMsgOk').addEventListener('click', gutMsgOk);
   el('gutMsgPanel').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); gutMsgOk(); } });
-  window.__gutInfo = () => { const cur = gutCurrent(); return { msg: el('gutMsgPanel').classList.contains('open'), ids: cur ? cur.G.ids.slice() : [], reg: cur ? cur.dex.gutReg.map(g => ({ id: g.id, op: g.op, sep: g.sep, sepLine: g.sepLine, x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1 })) : [], rects: cur ? cur.L.map(r => Object.assign({}, r)) : [] }; };
+  window.__gutInfo = () => { const cur = gutCurrent(); return { msg: el('gutMsgPanel').classList.contains('open'), ids: cur ? cur.G.ids.slice() : [], reg: cur ? cur.dex.gutReg.map(g => ({ id: g.id, rest: !!g.rest, area: g.area, op: g.op, sep: g.sep, sepLine: g.sepLine, x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1 })) : [], rects: cur ? cur.L.map(r => Object.assign({}, r)) : [] }; };
   var mpModel = null, mpCamShift = null, mpShown = null, mpAnim = null, mpBoxCache = null;
   const MP_ANIM_MS = 2000, MP_ANIM_STEPS = 10;
   function mpBuild(segs) {
@@ -23485,6 +23531,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     el('ctxDxf3dSep').hidden = !is3dDxf;
 
     ctxItems.toggleGrid.textContent = gridVisible ? T('Raster aus', 'Grid off') : T('Raster an', 'Grid on');
+    el('ctxToggleInfoPanel').textContent = infoPanelShown ? T('Infofenster aus', 'Info window off') : T('Infofenster an', 'Info window on');
   }
 
   function openContextMenu(x, y) {
@@ -24245,15 +24292,42 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     loadWithPartPending = false;
     if (rawProgramText == null || !points.length) return;
     const pf = programPartPrefill();
-    if (!pf || !pf.read || !pf.z) return;
+    const realDxf = !!(dxfGeometry && !dxfCreatedPart);
+    if (pf && pf.read && pf.z) {
+      if (realDxf) { openLoadPartReplace(pf); return; }
+      if (dxfCreatedPart) clearDxf();
+      setAbtragOn(true);
+      return;
+    }
+    if (dxfCreatedPart) clearDxf();
+    openPartCreateNoDims();
+  }
+  function openLoadPartReplace(pf) {
     const fmt = v => String(v).replace('.', currentLang === 'en' ? '.' : ',');
-    const replaceNote = (dxfGeometry && !dxfCreatedPart) ? T('\n\nDie geladene DXF wird dabei ersetzt.', '\n\nThe loaded DXF will be replaced.') : '';
-    const ok = confirm(T('Im Programm wurden Bauteilmaße gefunden: X ' + fmt(pf.x) + ' / Y ' + fmt(pf.y) + ' / Z ' + fmt(pf.z) + ' mm.\n\nMit Bauteil laden?',
-      'Part dimensions were found in the program: X ' + fmt(pf.x) + ' / Y ' + fmt(pf.y) + ' / Z ' + fmt(pf.z) + ' mm.\n\nLoad with part?') + replaceNote);
-    if (!ok) return;
+    el('loadPartReplaceBody').innerHTML = '<div>' + escapeHtml(T('Im Programm wurden Bauteilmaße gefunden: X ' + fmt(pf.x) + ' / Y ' + fmt(pf.y) + ' / Z ' + fmt(pf.z) + ' mm.',
+      'Part dimensions were found in the program: X ' + fmt(pf.x) + ' / Y ' + fmt(pf.y) + ' / Z ' + fmt(pf.z) + ' mm.')) + '</div><div style="margin-top:8px">'
+      + escapeHtml(T('Die geladene DXF „' + (dxfFilename || 'DXF') + '“ wird dabei ersetzt.', 'The loaded DXF "' + (dxfFilename || 'DXF') + '" will be replaced.')) + '</div>';
+    el('loadPartReplacePanel').classList.add('open');
+    setTimeout(() => { try { el('btnLoadPartReplaceYes').focus(); } catch (e) {  } }, 0);
+  }
+  function loadPartReplaceAnswer(yes) {
+    el('loadPartReplacePanel').classList.remove('open');
+    if (!yes) return;
     if (dxfGeometry || dxfCreatedPart) clearDxf();
     setAbtragOn(true);
   }
+  el('btnLoadPartReplaceYes').addEventListener('click', () => loadPartReplaceAnswer(true));
+  el('btnLoadPartReplaceNo').addEventListener('click', () => loadPartReplaceAnswer(false));
+  el('loadPartReplacePanel').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); loadPartReplaceAnswer(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); loadPartReplaceAnswer(false); } });
+  function openPartCreateNoDims() {
+    el('btnPartCreateIcon').click();
+    el('partCreateAbtrag').checked = true;
+    const h = el('partCreateNoDimsHint');
+    h.textContent = T('⚠ Im Programm „' + (rawProgramFilename || '') + '“ wurden keine Bauteilmaße gefunden – bitte das Bauteil hier eingeben. „Abbrechen“ = Programm ohne Bauteil.',
+      '⚠ No part dimensions were found in the program "' + (rawProgramFilename || '') + '" – please enter the part here. "Cancel" = program without part.');
+    h.hidden = false;
+  }
+  window.__loadPart = { replaceOpen: () => el('loadPartReplacePanel').classList.contains('open'), answer: loadPartReplaceAnswer, noDimsOpen: () => partCreatePanel.classList.contains('open') && !el('partCreateNoDimsHint').hidden };
   const startLoadWithPart = () => { fileInputIntent = 'withPart'; el('fileInput').click(); };
   el('btnLoadFileWithPart').addEventListener('click', startLoadWithPart);
   el('btnLoadFileWithPartIcon').addEventListener('click', startLoadWithPart);
@@ -24527,6 +24601,34 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnAbtragModeApply').addEventListener('click', () => { const r = document.querySelector('input[name="abtragMode"]:checked'); setAbtragMode(r ? r.value : 'simple', true); el('abtragModePanel').classList.remove('open'); });
   el('btnAbtragModeCancel').addEventListener('click', () => { el('abtragModePanel').classList.remove('open'); });
   window.__abtragMode = () => abtragModePref;
+  function setGutAbfall(show, area, persist) {
+    show = !!show; area = Math.floor(+area); if (!(area >= 1)) area = 1;
+    const changed = show !== gutAbfallShowPref || area !== gutAbfallMinArea;
+    gutAbfallShowPref = show; gutAbfallMinArea = area;
+    if (persist) { try { localStorage.setItem('cncsim.gutAbfallShow', show ? '1' : '0'); localStorage.setItem('cncsim.gutAbfallMinArea', String(area)); } catch (e) {  } }
+    if (changed) { abtragDropState(); abtragMesh = null; abtragMeshTarget = -1; stopPlayback(); requestRender(); }
+  }
+  function syncGutAbfallUI() {
+    const on = (document.querySelector('input[name="gutAbfallShow"]:checked') || {}).value !== '0';
+    el('gutAbfallMinArea').disabled = !on; el('gutAbfallAreaRow').classList.toggle('dis', !on);
+  }
+  function fillGutAbfallUI() {
+    const r = document.querySelector('input[name="gutAbfallShow"][value="' + (gutAbfallShowPref ? '1' : '0') + '"]'); if (r) r.checked = true;
+    el('gutAbfallMinArea').value = String(gutAbfallMinArea); syncGutAbfallUI();
+  }
+  function readGutAbfallArea() {
+    const raw = String(el('gutAbfallMinArea').value).trim().replace(',', '.'), v = raw === '' ? NaN : Number(raw);
+    if (!(v >= 1)) {
+      alert(T('Minimalwert der Teilefläche ist 1 mm² → auf 1 mm² gesetzt', 'The minimum part area is 1 mm² → set to 1 mm²'));
+      el('gutAbfallMinArea').value = '1'; return 1;
+    }
+    const f = Math.floor(v); el('gutAbfallMinArea').value = String(f); return f;
+  }
+  document.querySelectorAll('input[name="gutAbfallShow"]').forEach(r => r.addEventListener('change', syncGutAbfallUI));
+  el('btnAbtragModeOpen').addEventListener('click', fillGutAbfallUI);
+  el('btnAbtragModeApply').addEventListener('click', () => { const on = (document.querySelector('input[name="gutAbfallShow"]:checked') || {}).value !== '0'; setGutAbfall(on, on ? readGutAbfallArea() : gutAbfallMinArea, true); }, true);
+  window.__gutAbfall = () => ({ show: gutAbfallShowPref, area: gutAbfallMinArea });
+  fillGutAbfallUI();
   const LS_KEY_AUTO_UPDATE = 'cncsim.autoUpdateCheck';
   var autoUpdatePref = (() => { try { return localStorage.getItem(LS_KEY_AUTO_UPDATE) === '1'; } catch (e) { return false; } })();
   function setAutoUpdatePref(on) {
@@ -24732,6 +24834,7 @@ Max Mustermann (Anschrift wie oben)`,
       infoPanelShow: infoPanelDefaultPref,
       autoUpdateCheck: autoUpdatePref,
       abtragMode: abtragModePref,
+      gutAbfallShow: gutAbfallShowPref, gutAbfallMinArea: gutAbfallMinArea,
       menuHighlightBg: activeMenuColor.bg,
       menuHighlightInk: activeMenuColor.ink,
       fontColors: Object.assign({}, activeFontColors),
@@ -24857,6 +24960,7 @@ Max Mustermann (Anschrift wie oben)`,
       if (data.infoPanelShow === 'show' || data.infoPanelShow === 'hide') setInfoPanelDefault(data.infoPanelShow);
       if (typeof data.autoUpdateCheck === 'boolean') setAutoUpdatePref(data.autoUpdateCheck);
       if (data.abtragMode === 'simple' || data.abtragMode === 'horiz' || data.abtragMode === 'always') setAbtragMode(data.abtragMode, true);
+      if (typeof data.gutAbfallShow === 'boolean' || data.gutAbfallMinArea != null) setGutAbfall(typeof data.gutAbfallShow === 'boolean' ? data.gutAbfallShow : gutAbfallShowPref, data.gutAbfallMinArea != null ? data.gutAbfallMinArea : gutAbfallMinArea, true);
       if (data.invertRotation !== undefined) {
         invertRotationPreference = data.invertRotation === true || data.invertRotation === '1' || data.invertRotation === 1;
         persistInvertRotation(invertRotationPreference);
@@ -26852,6 +26956,7 @@ Max Mustermann (Anschrift wie oben)`,
     applyColumnDock('left', true); applyGizmoPos('right', true); applyInfoPanelPos('left', true); setInfoPanelDefault('show');
     setAutoUpdatePref(false);
     setAbtragMode('simple', true);
+    setGutAbfall(true, 2500, true); fillGutAbfallUI();
     try { window.localStorage.removeItem(LS_KEY_COLOR_PROFILE); } catch (e) {  }
     activeColorProfile = applyColorProfile(null);
     syncColorProfilePanelFromActive();
@@ -28608,6 +28713,8 @@ Max Mustermann (Anschrift wie oben)`,
   applyColumnDock(columnDockPref, false); applyGizmoPos(gizmoPosPref, false); applyInfoPanelPos(infoPanelPosPref, false);
   applyInfoPanelShown(infoPanelShown, false);
   el('btnInfoPanelToggle').addEventListener('click', () => applyInfoPanelShown(!infoPanelShown, true));
+  el('btnInfoPanelHide').addEventListener('click', () => applyInfoPanelShown(false, true));
+  el('ctxToggleInfoPanel').addEventListener('click', () => { applyInfoPanelShown(!infoPanelShown, true); closeContextMenu(); });
   window.__infoPanelPrefs = () => ({ def: infoPanelDefaultPref, shown: infoPanelShown, visible: !el('infoPanel').classList.contains('user-hidden') });
   window.__layoutPrefs = () => ({ columnDock: columnDockPref, gizmoPos: gizmoPosPref, infoPanelPos: infoPanelPosPref });
   (function initInfoPanelDrag() {
@@ -28770,6 +28877,7 @@ Max Mustermann (Anschrift wie oben)`,
     if (pf.read) partCreatePrefill = pf;
   }
   el('btnPartCreateIcon').addEventListener('click', () => {
+    el('partCreateNoDimsHint').hidden = true;
     partCreateTop = null; el('partCreateFrontSelect').value = 'up';
     fillPartCreateFromProgram();
     el('partCreateAbtrag').checked = !!partCreatePrefill;
