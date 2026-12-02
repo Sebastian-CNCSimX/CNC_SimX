@@ -1319,6 +1319,8 @@
   #millTimeYieldSep { border-top: 2px solid var(--border-soft, #d5dbe3); }
   
   #btnSettingsToolbarIcon { width: 36px; height: 26px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; }   
+  .tool-data-all-sep { border-top: 1px solid var(--border-soft, #d5dbe3); margin: 8px 0 4px; }   
+  .tool-data-all-ops { margin-bottom: 6px; }
   .info-panel-grip { flex: 1; text-align: right; color: var(--ink-faint); font-size: 12px; letter-spacing: 1px; }
   .info-panel .readout, .info-panel .measure-panel { padding: 8px 10px; }
   .info-panel .readout:not([hidden]) + .measure-panel:not([hidden]) { border-top: 1px solid var(--border-soft); }
@@ -3280,6 +3282,9 @@ IJMODE=absolute
       </div>
       <p class="panel-hint" data-i18n-en="Same setting as Settings → Tools → Tool display (cutter or saw, depending on the tool type).">Dieselbe Einstellung wie unter Einstellungen → Werkzeuge → Werkzeugdarstellung (Fräser bzw. Säge, je nach Werkzeugtyp).</p>
     </div>
+    
+    <div class="tool-data-all-sep"></div>
+    <label class="scale-option tool-data-all-ops"><input type="checkbox" id="toolDataAllOps"> <span data-i18n-en="Apply to all processing steps without tool data">In alle Arbeitsgänge ohne Werkzeugdaten übernehmen</span></label>
     <div class="paste-actions">
       <button class="btn ghost" id="btnToolDataCancel" type="button" data-i18n-en="Cancel">Abbrechen</button>
       <button class="btn primary" id="btnToolDataConfirm" type="button">Ok</button>
@@ -9194,7 +9199,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 423;
+  const APP_RELEASE_NUMBER = 424;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9203,7 +9208,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '02.12.2026, 13:16 Uhr';
+  const APP_RELEASE_TIMESTAMP = '02.12.2026, 14:54 Uhr';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -13851,6 +13856,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 424, date: '02.12.2026', items: [
+      { de: '„Werkzeugdaten einfügen“: neuer Haken „In alle Arbeitsgänge ohne Werkzeugdaten übernehmen“ – Arbeitsgänge ohne RADIUS/LENGTH/BLADE bekommen dieselben Werkzeugdaten, fehlende Einzelwerte werden ergänzt, vorhandene Werkzeugdaten bleiben. So lässt sich die Abtragsimulation schnell ausprobieren.',
+        en: '"Insert tool data": new checkbox "Apply to all processing steps without tool data" – steps without RADIUS/LENGTH/BLADE get the same tool data, single missing values are completed, existing tool data is kept. A quick way to try the removal simulation.' },
+    ] },
     { release: 423, date: '02.12.2026', items: [
       { de: 'Eigene Symbolleiste „Einstellungen“ mit Zahnrad ⚙ (verschiebbar, Position wird gemerkt und exportiert): öffnet Einstellungen → Allgemein, Tastenkürzel „E“.',
         en: 'Own toolbar "Settings" with a gear ⚙ (movable, position is remembered and exported): opens Settings → General, shortcut "E".' },
@@ -28065,6 +28074,7 @@ Max Mustermann (Anschrift wie oben)`,
     toolTypeSelect.value = sec.toolIsBlade ? 'saege' : 'fraeser';
     applyToolTypeUI();
     openToolDataAppearanceUI();
+    el('toolDataAllOps').checked = false;
     toolDataPanel.classList.add('open');
     toolRadiusInput.focus();
     toolRadiusInput.select();
@@ -28092,7 +28102,26 @@ Max Mustermann (Anschrift wie oben)`,
     const toolType = toolTypeSelect.value === 'saege' ? 'saege' : 'fraeser';
     const toolProfileId = toolProfileSelect.value || null;
     const chuckProfileId = chuckProfileSelect.value || null;
-    insertToolDataComment(sec, radiusStr, lengthStr, toolMode, toolType, toolProfileId, chuckProfileId);
+    const allOps = el('toolDataAllOps').checked;
+    let nFull = 0, nAdd = 0, nKeep = 0;
+    const todo = [{ sec, mode: 'active' }];
+    if (allOps) {
+      const L0 = rawProgramText.replace(/\r\n/g, '\n').split('\n');
+      current.sections.forEach(o => {
+        if (o.type !== 'arbeitsgang' || o === sec) return;
+        const td = CNCParser.extractToolData(L0.slice(o.startIdx, o.endIdx + 1));
+        const hasR = td.radius !== null, hasL = td.length !== null || !!td.isBlade;
+        if (!hasR && !hasL) { todo.push({ sec: o, mode: 'full' }); nFull++; }
+        else if (!hasR || !hasL) { todo.push({ sec: o, mode: hasR ? 'length' : 'radius' }); nAdd++; }
+        else nKeep++;
+      });
+    }
+    todo.sort((a, b) => b.sec.headerEndIdx - a.sec.headerEndIdx).forEach(t => {
+      if (t.mode === 'active' || t.mode === 'full') { insertToolDataComment(t.sec, radiusStr, lengthStr, toolMode, toolType, toolProfileId, chuckProfileId); return; }
+      const eol = rawProgramText.indexOf('\r\n') !== -1 ? '\r\n' : '\n', lines = rawProgramText.split(/\r\n|\n/);
+      lines.splice(t.sec.headerEndIdx + 1, 0, t.mode === 'radius' ? '; RADIUS ' + radiusStr : '; LENGTH ' + lengthStr);
+      rawProgramText = lines.join(eol);
+    });
     setShowToolHolder(toolMode !== 'ohnehsk63');
     const prevScope = scopeMode;
     const savedCam = { target: { x: cam.target.x, y: cam.target.y, z: cam.target.z }, dist: cam.dist, minEyeDist: cam.minEyeDist, maxDist: cam.maxDist };
@@ -28105,6 +28134,15 @@ Max Mustermann (Anschrift wie oben)`,
     requestRender();
     toolDataPanel.classList.remove('open');
     toolDataActiveSec = null;
+    if (allOps) {
+      const ag = n => n === 1 ? T('Arbeitsgang', 'processing step') : T('Arbeitsgänge', 'processing steps');
+      const agDat = n => n === 1 ? T('Arbeitsgang', 'processing step') : T('Arbeitsgängen', 'processing steps');
+      let msg = T('Werkzeugdaten in ' + nFull + ' weitere ' + ag(nFull) + ' übernommen', 'Tool data applied to ' + nFull + ' further ' + ag(nFull));
+      if (nAdd) msg += T(', in ' + nAdd + ' ' + agDat(nAdd) + ' ergänzt', ', completed in ' + nAdd + ' ' + agDat(nAdd));
+      if (nKeep) msg += T(' (' + nKeep + ' ' + (nKeep === 1 ? 'hatte' : 'hatten') + ' schon eigene Werkzeugdaten)', ' (' + nKeep + ' already had ' + (nKeep === 1 ? 'its' : 'their') + ' own tool data)');
+      window.__lastToolDataAll = { full: nFull, add: nAdd, keep: nKeep, msg: msg + '.' };
+      setTimeout(() => alert(msg + '.'), 0);
+    }
   }
   el('btnToolDataConfirm').addEventListener('click', confirmInsertToolData);
   [toolRadiusInput, toolLengthInput].forEach(inp => {
