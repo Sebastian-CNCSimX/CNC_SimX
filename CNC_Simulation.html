@@ -9199,7 +9199,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 424;
+  const APP_RELEASE_NUMBER = 425;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9208,7 +9208,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '02.12.2026, 14:54 Uhr';
+  const APP_RELEASE_TIMESTAMP = '03.12.2026, 07:41 Uhr';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -13856,6 +13856,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 425, date: '03.12.2026', items: [
+      { de: 'Fräszeitberechnung „Ausnutzung / Abfall“: Stufenkombis (zweite Stufe) und bei SCM Movepart getrennte Teile wie ein Handlauf neben der Wange zählen jetzt zum Gutholz – wie in der Abtragsimulation.',
+        en: 'Milling time "Utilisation / waste": step combinations (second step) and, with SCM Movepart, separated parts such as a handrail next to the stringer now count as good wood – as in the removal simulation.' },
+    ] },
     { release: 424, date: '02.12.2026', items: [
       { de: '„Werkzeugdaten einfügen“: neuer Haken „In alle Arbeitsgänge ohne Werkzeugdaten übernehmen“ – Arbeitsgänge ohne RADIUS/LENGTH/BLADE bekommen dieselben Werkzeugdaten, fehlende Einzelwerte werden ergänzt, vorhandene Werkzeugdaten bleiben. So lässt sich die Abtragsimulation schnell ausprobieren.',
         en: '"Insert tool data": new checkbox "Apply to all processing steps without tool data" – steps without RADIUS/LENGTH/BLADE get the same tool data, single missing values are completed, existing tool data is kept. A quick way to try the removal simulation.' },
@@ -25551,9 +25555,11 @@ Max Mustermann (Anschrift wie oben)`,
     }
     if (!pieces.length) return { use: 0, waste: 100 };
     const big = Math.max(...pieces.map(q => q.n));
-    let good = 0; pieces.forEach(q => { if (q.n === big || (q.n >= 0.4 * big && q.mach >= Math.max(8, q.n * 0.1))) good += q.n; });
+    const mpSplit = !!(typeof mpModel !== 'undefined' && mpModel && mpModel.pieces && mpModel.pieces.length > 1);
+    const isGood = q => q.n === big || q.n >= 0.7 * big || (mpSplit && q.n >= 0.3 * big) || (q.n >= 0.4 * big && q.mach >= Math.max(8, q.n * 0.1));
+    let good = 0; pieces.forEach(q => { if (isGood(q)) good += q.n; });
     const use = Math.round(good / stockN * 100);
-    return { use, waste: 100 - use, pieces: pieces.length, h, parts: pieces.filter(q => q.n * h * h >= 2500).map(q => ({ mm2: Math.round(q.n * h * h), mach: Math.round(q.mach / q.n * 100), good: q.n === big || (q.n >= 0.4 * big && q.mach >= Math.max(8, q.n * 0.1)) })) };
+    return { use, waste: 100 - use, pieces: pieces.length, h, parts: pieces.filter(q => q.n * h * h >= 2500).map(q => ({ mm2: Math.round(q.n * h * h), mach: Math.round(q.mach / q.n * 100), good: isGood(q) })) };
   }
   window.__partYield = () => computePartYield();
   function runApproxMillingTime() {
