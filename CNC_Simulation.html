@@ -2950,6 +2950,7 @@ IJMODE=absolute
 <tr><td><code>SWIVELADIR=1</code><br><code>SWIVELCDIR=-1</code></td><td>Kardankopf: Drehsinn des Kippwinkels A/B bzw. von C (1 oder −1, Standard 1).</td></tr>
 <tr><td><code>Z_SAFETYSAW4AXIS=500</code></td><td>4-Achs-Säge (Säge mit „4-Achs“ im Werkzeugkommentar): bis zur ersten Z-Zeile und am Ende auf Materialoberkante + Wert, senkrecht über dem Startpunkt.</td></tr>
 <tr><td><code>PRK=300</code></td><td><code>Z=PRK</code> („so hoch wie möglich“) fährt auf Werkstückoberkante + Wert (Biesse).</td></tr>
+<tr><td><code>G0_SCM_Z=200</code></td><td>Nur Maschinentypen mit „SCM“ im Namen: Jeder Eilgang (G0) fährt erst senkrecht auf Werkstückoberkante + Wert, dann quer, dann senkrecht auf das Ziel – so wird er gezeichnet und auf Kollision geprüft. Ohne die Zeile wird der Eilgang als gerade Linie geprüft.</td></tr>
 </table>
 <p class="mt-help-note">Fehlt eine Parameterzeile, gilt der Standard bzw. passiert nichts.</p>
 
@@ -3001,6 +3002,7 @@ IJMODE=absolute
 <tr><td><code>SWIVELADIR=1</code><br><code>SWIVELCDIR=-1</code></td><td>Cardanic head: direction of the tilt angle A/B or of C (1 or −1, default 1).</td></tr>
 <tr><td><code>Z_SAFETYSAW4AXIS=500</code></td><td>4-axis saw (saw with "4-Achs" in the tool comment): up to the first Z line and at the end at material top + value, vertically above the start point.</td></tr>
 <tr><td><code>PRK=300</code></td><td><code>Z=PRK</code> ("as high as possible") moves to workpiece top + value (Biesse).</td></tr>
+<tr><td><code>G0_SCM_Z=200</code></td><td>Only machine types with "SCM" in the name: every rapid move (G0) first goes straight up to workpiece top + value, then across, then straight down to the target – drawn and checked for collisions that way. Without the line the rapid move is checked as a straight line.</td></tr>
 </table>
 <p class="mt-help-note">Without a parameter line the default applies or nothing happens.</p>
 <h4>Special names</h4>
@@ -8915,7 +8917,8 @@ IJMODE=absolute
         ijMode: parseIJMode(blockLines),
         cornerRadiusMarker: parseCornerRadiusMarker(blockLines),
         zSafetySaw4: parseSwivelParam(blockLines, 'Z_SAFETYSAW4AXIS'),
-        prk: parseSwivelParam(blockLines, 'PRK')
+        prk: parseSwivelParam(blockLines, 'PRK'),
+        g0ScmZ: parseSwivelParam(blockLines, 'G0_SCM_Z')
       });
     }
     return result;
@@ -9199,7 +9202,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 425;
+  const APP_RELEASE_NUMBER = 426;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9208,7 +9211,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '03.12.2026, 07:41 Uhr';
+  const APP_RELEASE_TIMESTAMP = '03.12.2026, 10:22 Uhr';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -9524,6 +9527,7 @@ Z*1
 [/CALCMACHINE]
 IJMODE=absolute
 CORNERRADIUS=GFIL r=
+G0_SCM_Z=200
 [/MACHINETYPE Name="SCM"]
 
 [MACHINETYPE Name="SCM absolut"]
@@ -9553,6 +9557,7 @@ H*1
 [/CALCMACHINE]
 IJMODE=absolute
 CORNERRADIUS=GFIL r=
+G0_SCM_Z=200
 [/MACHINETYPE Name="SCM absolut"]
 
 [MACHINETYPE Name="SCM Movepart"]
@@ -9581,6 +9586,7 @@ Z*1
 [/CALCMACHINE]
 IJMODE=absolute
 CORNERRADIUS=GFIL r=
+G0_SCM_Z=200
 [/MACHINETYPE Name="SCM Movepart"]
 `;
   // SIM_SAVE:MACHINETYPES_DEFAULT:END
@@ -9593,7 +9599,7 @@ CORNERRADIUS=GFIL r=
   function loadPersistedMachineTypesConfig() {
     try {
       const saved = window.localStorage.getItem(LS_KEY_MACHINETYPES_CONFIG);
-      return saved != null ? migrateBiesseNpv416(migrateBiessePrk414(migrateHomagSaw411(migrateScmMovepartO401(migrateScmMovepart400(migrateScmH397(migrateScmC0Rule(migrateScmC1Rule(migrateScmORule(migrateFormat4WRules(migrateFormat4SwivelBlock(migrateBiesseCixBlock(saved)))))))))))) : DEFAULT_MACHINETYPES_TEXT;
+      return saved != null ? migrateScmG0Z426(migrateBiesseNpv416(migrateBiessePrk414(migrateHomagSaw411(migrateScmMovepartO401(migrateScmMovepart400(migrateScmH397(migrateScmC0Rule(migrateScmC1Rule(migrateScmORule(migrateFormat4WRules(migrateFormat4SwivelBlock(migrateBiesseCixBlock(saved))))))))))))) : DEFAULT_MACHINETYPES_TEXT;
     } catch (e) {
       return DEFAULT_MACHINETYPES_TEXT;
     }
@@ -9762,6 +9768,24 @@ CORNERRADIUS=GFIL r=
   const LS_KEY_MIGRATION_BIESSE_CIX = 'cncsim.migration.biesseCix275';
   var LS_KEY_MIGRATION_HOMAG_SAW411 = 'cncsim.migration.homagSaw411';
   var LS_KEY_MIGRATION_BIESSE_PRK414 = 'cncsim.migration.biessePrk414';
+  var LS_KEY_MIGRATION_SCM_G0Z426 = 'cncsim.migration.scmG0z426';
+  function migrateScmG0Z426(text) {
+    try { if (window.localStorage.getItem(LS_KEY_MIGRATION_SCM_G0Z426)) return text; } catch (e) { return text; }
+    let out = text;
+    const nl = out.indexOf('\r\n') !== -1 ? '\r\n' : '\n';
+    const re = /\[MACHINETYPE Name="([^"]*)"\]/g; let m; const names = [];
+    while ((m = re.exec(out))) if (/scm/i.test(m[1])) names.push(m[1]);
+    names.forEach(nm => {
+      const openTag = '[MACHINETYPE Name="' + nm + '"]', endTag = '[/MACHINETYPE Name="' + nm + '"]';
+      const start = out.indexOf(openTag), end = start === -1 ? -1 : out.indexOf(endTag, start);
+      if (start === -1 || end === -1 || /^\s*G0_SCM_Z\s*=/im.test(out.slice(start, end))) return;
+      const before = out.slice(0, end), sep = /\r?\n$/.test(before) ? '' : nl;
+      out = before + sep + 'G0_SCM_Z=200' + nl + out.slice(end);
+    });
+    if (out !== text) { try { window.localStorage.setItem(LS_KEY_MACHINETYPES_CONFIG, out); } catch (e) {  } }
+    try { window.localStorage.setItem(LS_KEY_MIGRATION_SCM_G0Z426, '1'); } catch (e) {  }
+    return out;
+  }
   function migrateBiessePrk414(text) {
     try { if (window.localStorage.getItem(LS_KEY_MIGRATION_BIESSE_PRK414)) return text; } catch (e) { return text; }
     let out = text;
@@ -13856,6 +13880,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 426, date: '03.12.2026', items: [
+      { de: 'SCM: Eilgänge (G0) fahren über die Sicherheitshöhe – neuer Maschinentyp-Parameter „G0_SCM_Z=200“ (über Werkstückoberkante, bei allen SCM-Typen eingetragen). Gezeichnet und geprüft wird hoch – quer – runter, keine falschen Saugerkollisionen mehr bei Eilgängen quer über das Bauteil.',
+        en: 'SCM: rapid moves (G0) go over the safety height – new machine type parameter "G0_SCM_Z=200" (above workpiece top, added to all SCM types). Drawn and checked as up – across – down, no more false vacuum cup collisions for rapid moves across the part.' },
+      { de: '„Rohteil wiederherstellen“ setzt auch bestätigte Kollisionsmeldungen und die Gutteil-Meldung zurück.',
+        en: '"Restore stock" also resets acknowledged collision messages and the good part message.' },
+    ] },
     { release: 425, date: '03.12.2026', items: [
       { de: 'Fräszeitberechnung „Ausnutzung / Abfall“: Stufenkombis (zweite Stufe) und bei SCM Movepart getrennte Teile wie ein Handlauf neben der Wange zählen jetzt zum Gutholz – wie in der Abtragsimulation.',
         en: 'Milling time "Utilisation / waste": step combinations (second step) and, with SCM Movepart, separated parts such as a handrail next to the stringer now count as good wood – as in the removal simulation.' },
@@ -15066,6 +15096,27 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     pts.push(Object.assign({}, last, { z: zSafe, a: 0, b: 0, saw4Safety: true }));
     return pts;
   }
+  function g0ScmSafeZ() {
+    const { activeMt } = resolveActiveMtGeometryParams();
+    if (!activeMt || !/scm/i.test(activeMt.name || '')) return null;
+    const v = activeMt.g0ScmZ;
+    return typeof v === 'number' && isFinite(v) ? materialTopZ() + v : null;
+  }
+  function applyG0ScmSafety(sec, pts) {
+    if (!pts || pts.length < 2) return pts;
+    const zs = g0ScmSafeZ(); if (zs == null) return pts;
+    const out = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i], q = out[out.length - 1];
+      if (p.rapid && !p.uf && !q.uf && Math.hypot(p.x - q.x, p.y - q.y) > 1e-6 && p.z < zs - 1e-9) {
+        if (q.z < zs - 1e-9) out.push(Object.assign({}, q, { z: zs, rapid: true, g0Safe: true }));
+        out.push(Object.assign({}, p, { z: zs, rapid: true, g0Safe: true }));
+      }
+      out.push(p);
+    }
+    return out;
+  }
+  window.__g0ScmSafeZ = () => g0ScmSafeZ();
   function applyUfToPoints(sec, pts) {
     if (!sec || !sec.uf || !pts.length) return pts;
     const uf = sec.uf, info = ufPartInfo(), bottom = info.bottom;
@@ -15786,7 +15837,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         if (opSections.length) {
           opSections.forEach((sec, colorCursor) => {
             const state = newModalState();
-            const pts = applySaw4Safety(sec, applyUfToPoints(sec, extractMotion(sec.lines, sec.startIdx, state, usedAxes, activeIJMode, activeChiralityFlip, activeCornerRadiusMarkerRegex)));
+            const pts = applyG0ScmSafety(sec, applySaw4Safety(sec, applyUfToPoints(sec, extractMotion(sec.lines, sec.startIdx, state, usedAxes, activeIJMode, activeChiralityFlip, activeCornerRadiusMarkerRegex))));
             segments.push({ color: pathColor(colorCursor), colorCursor, title: sec.title, opIndex: sec.index, points: pts, context: false, toolRadius: sec.toolRadius, toolLength: sec.toolLength, toolIsBlade: sec.toolIsBlade, toolMode: sec.toolMode, toolProfileId: sec.toolProfileId, chuckProfileId: sec.chuckProfileId });
           });
         } else if (current.sections.length) {
@@ -15805,7 +15856,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
           const isActive = sec.index === mode.index;
           const state = newModalState();
           const axesSink = isActive ? usedAxes : new Set();
-          const pts = applySaw4Safety(sec, applyUfToPoints(sec, extractMotion(sec.lines, sec.startIdx, state, axesSink, activeIJMode, activeChiralityFlip, activeCornerRadiusMarkerRegex)));
+          const pts = applyG0ScmSafety(sec, applySaw4Safety(sec, applyUfToPoints(sec, extractMotion(sec.lines, sec.startIdx, state, axesSink, activeIJMode, activeChiralityFlip, activeCornerRadiusMarkerRegex))));
           segments.push({
             color: isActive ? pathColor(colorCursor) : cssVar('--ink-faint'),
             colorCursor: isActive ? colorCursor : null,
@@ -19748,6 +19799,9 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function resetAbtragStock() {
     if (!abtragOn) return;
     stopPlayback();
+    if (typeof ufCollisionReset === 'function') ufCollisionReset();
+    if (typeof tableCollisionReset === 'function') tableCollisionReset();
+    if (typeof gutMsgDone !== 'undefined' && gutMsgDone) gutMsgDone.clear();
     abtragDropState(); abtragMesh = null; abtragMeshTarget = -1;
     bakeParams = null;
     requestRender();
