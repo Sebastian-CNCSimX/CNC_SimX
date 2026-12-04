@@ -2173,6 +2173,17 @@
   .op-item .op-3d-btn:hover{border-color:var(--cx-acc);color:var(--cx-acc)}
   .op-item .op-3d-btn.active{background:var(--cx-acc);border-color:var(--cx-acc);color:#fff}
   .op-item .op-eye-btn{color:var(--cx-mute)}
+  
+  .sidebar-head > #btnEditProgramIcon { flex: none; margin-right: 8px; }
+  .sidebar-head > #sidebarTabs { margin-right: auto; }
+  
+  #toolsPanel .tools-foot-save { margin-right: auto; }
+  #toolsPanel .tools-foot-save[hidden] { display: none !important; }
+  
+  .btn.primary { background: var(--menu-active-bg, #0c556e); color: var(--menu-active-ink, #fff); border-color: transparent; }
+  .lang-switch-btn.active { background: var(--menu-active-bg, #0c556e); color: var(--menu-active-ink, #fff); }
+  
+  #infoVersionValue .info-version-rel { display: block; font-size: 10.5px; font-weight: 400; opacity: .7; margin-top: 1px; }
 </style>
 
 <div class="app" id="app">
@@ -2525,13 +2536,13 @@
     <div class="sidebar" id="sidebarCol">
       <div class="sidebar-head">
         
+        <button class="prog-toggle-btn sidebar-edit-btn" id="btnEditProgramIcon" type="button" disabled title="Öffnet den geladenen Programmtext zum direkten Bearbeiten (dasselbe wie „Bearbeiten“ → „CNC“ → „CNC-Programm bearbeiten“)" data-i18n-en-title="Opens the loaded program text for direct editing (same as 'Edit' → 'CNC' → 'Edit CNC-Program')">✎</button>
         <div class="sidebar-tabs" id="sidebarTabs">
           <button class="sidebar-tab active" id="sidebarTabCode" type="button" role="tab" aria-selected="true" disabled data-i18n-en="CNC program code">CNC-Programmcode</button>
           <button class="sidebar-tab" id="sidebarTabDxf" type="button" role="tab" aria-selected="false" hidden disabled data-i18n-en="DXF layers">DXF-Layer</button>
           <button class="sidebar-tab" id="sidebarTabObj" type="button" role="tab" aria-selected="false" hidden disabled data-i18n-en="OBJ groups">OBJ-Gruppen</button>
         </div>
         
-        <button class="prog-toggle-btn sidebar-edit-btn" id="btnEditProgramIcon" type="button" disabled title="Öffnet den geladenen Programmtext zum direkten Bearbeiten (dasselbe wie „Bearbeiten“ → „CNC“ → „CNC-Programm bearbeiten“)" data-i18n-en-title="Opens the loaded program text for direct editing (same as 'Edit' → 'CNC' → 'Edit CNC-Program')">✎</button>
         <div class="sidebar-head-right">
           <span class="op-count" id="opCount"></span>
           
@@ -2738,7 +2749,7 @@
     </div>
   </div>
   <div id="settingsHiddenTriggers" hidden>
-    <button class="menu-item" id="btnMenuColor" type="button" title="Hervorhebungsfarbe der Menüpunkte 'Datei'/'Bearbeiten'/'Einstellungen' bei geöffnetem Menü festlegen (Hintergrund + Schrift, Standard Rot)" data-i18n-en="Button color" data-i18n-en-title="Set the highlight color of the 'File'/'Edit'/'Settings' menu items when the menu is open (background + text, default red)">Buttonfarbe</button>
+    <button class="menu-item" id="btnMenuColor" type="button" title="Hervorhebungsfarbe der Menüpunkte 'Datei'/'Bearbeiten'/'Einstellungen' bei geöffnetem Menü festlegen (Hintergrund + Schrift, Standard Petrol)" data-i18n-en="Button color" data-i18n-en-title="Set the highlight color of the 'File'/'Edit'/'Settings' menu items when the menu is open (background + text, default petrol)">Buttonfarbe</button>
     <button class="menu-item" id="btnEditColors" type="button" title="Farbprofil wählen (Standard/Dark Mode/Benutzerfarben) und bei Benutzerfarben die Hintergründe von Programmcode, Arbeitsgängen und 3D-Simulation per Hexcode festlegen" data-i18n-en="Background color" data-i18n-en-title="Choose a color profile (Default/Dark Mode/Custom colors) and, for custom colors, set the backgrounds of the program code, processing steps, and 3D simulation by hex code">Hintergrundfarbe</button>
     <button class="menu-item" id="btnFontColor" type="button" title="Schriftfarbe einzeln festlegen für: CNC-Programmcode Zeilennummerierung, CNC-Programmcode Code, Arbeitsgänge, Geschwindigkeit, Sprung in Zeile" data-i18n-en="Font color" data-i18n-en-title="Set the font color individually for: CNC program code line numbering, CNC program code, processing steps, speed, jump to line">Schriftfarbe</button>
     <button class="menu-item" id="btnOpColor" type="button" title="Farbe der sechs zyklisch verwendeten Arbeitsgang-/Bahnfarben einzeln festlegen (1. Arbeitsgang, 2. Arbeitsgang, usw.)" data-i18n-en="Processing step color" data-i18n-en-title="Set the color of the six cyclically used processing step/path colors individually (1st processing step, 2nd processing step, etc.)">Arbeitsgangfarbe</button>
@@ -4954,12 +4965,12 @@ IJMODE=absolute
 <div class="paste-panel" id="menuColorPanel">
   <div class="paste-card">
     <h3 data-i18n-en="Button color">Buttonfarbe einstellen</h3>
-    <p class="panel-hint" data-i18n-en-html="Highlight color of the menu items &lt;span class=&quot;k&quot;&gt;File&lt;/span&gt;, &lt;span class=&quot;k&quot;&gt;Edit&lt;/span&gt; and &lt;span class=&quot;k&quot;&gt;Settings&lt;/span&gt;, while their menu is open - a chosen color applies uniformly to all three. Red by default.">Hervorhebungsfarbe der Menüpunkte <span class="k">Datei</span>, <span class="k">Bearbeiten</span> und <span class="k">Einstellungen</span>, solange deren Menü geöffnet ist - eine gewählte Farbe gilt einheitlich für alle drei. Standardmäßig Rot.</p>
+    <p class="panel-hint" data-i18n-en-html="Highlight color of the menu items &lt;span class=&quot;k&quot;&gt;File&lt;/span&gt;, &lt;span class=&quot;k&quot;&gt;Edit&lt;/span&gt; and &lt;span class=&quot;k&quot;&gt;Settings&lt;/span&gt;, while their menu is open, the active language button and all filled buttons (Ok, Apply, Save ...) - a chosen color applies uniformly to all. Petrol by default.">Hervorhebungsfarbe der Menüpunkte <span class="k">Datei</span>, <span class="k">Bearbeiten</span> und <span class="k">Einstellungen</span>, solange deren Menü geöffnet ist, der aktive Sprachknopf und alle gefüllten Knöpfe (Ok, Übernehmen, Speichern …) - eine gewählte Farbe gilt einheitlich für alle. Standardmäßig Petrol.</p>
     <label class="color-field-row">
       <span data-i18n-en="Background color">Hintergrundfarbe</span>
       <span class="color-field-inputs">
         <input type="color" id="menuColorBgPicker" title="Farbe wählen" data-i18n-en-title="Choose color">
-        <input type="text" id="menuColorBgHex" class="filename-input color-hex-input" maxlength="7" spellcheck="false" placeholder="#ad1f2d">
+        <input type="text" id="menuColorBgHex" class="filename-input color-hex-input" maxlength="7" spellcheck="false" placeholder="#0c556e">
       </span>
     </label>
     <label class="color-field-row">
@@ -4971,7 +4982,7 @@ IJMODE=absolute
     </label>
     <p class="panel-hint" id="menuColorWarning" hidden data-i18n-en="Font color and background color must not be identical.">Schrift- und Hintergrundfarbe dürfen nicht identisch sein.</p>
     <div class="paste-actions">
-      <button class="btn ghost" id="btnMenuColorResetDefaults" type="button" style="margin-right:auto" title="Setzt die Buttonfarbe (Hintergrund + Schrift) auf die eingebaute Standardfarbe (Rot) zurück." data-i18n-en="Reset to default values" data-i18n-en-title="Resets the button color (background + font) to the built-in default color (red).">Standardwerte wiederherstellen</button>
+      <button class="btn ghost" id="btnMenuColorResetDefaults" type="button" style="margin-right:auto" title="Setzt die Buttonfarbe (Hintergrund + Schrift) auf die eingebaute Standardfarbe (Petrol) zurück." data-i18n-en="Reset to default values" data-i18n-en-title="Resets the button color (background + font) to the built-in default color (red).">Standardwerte wiederherstellen</button>
       <button class="btn ghost" id="btnMenuColorCancel" type="button" data-i18n-en="Cancel">Abbrechen</button>
       <button class="btn primary" id="btnMenuColorApply" type="button" data-i18n-en="Apply">Übernehmen</button>
     </div>
@@ -9288,7 +9299,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 428;
+  const APP_RELEASE_NUMBER = 429;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9297,7 +9308,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '03.12.2026, 15:33 Uhr';
+  const APP_RELEASE_TIMESTAMP = '04.12.2026, 07:51 Uhr';
+  const APP_VERSION = '26.12.12';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -10783,14 +10795,23 @@ G0_SCM_Z=200
   }
 
   const LS_KEY_MENU_COLOR = 'cncsim.menuHighlightColor';
-  const DEFAULT_MENU_COLOR = { bg: '#ad1f2d', ink: '#ffffff' };
+  const DEFAULT_MENU_COLOR = { bg: '#0c556e', ink: '#ffffff' };
+  const OLD_DEFAULT_MENU_COLOR = { bg: '#ad1f2d', ink: '#ffffff' };
+  const isOldDefaultMenuColor = (bg, ink) => bg === OLD_DEFAULT_MENU_COLOR.bg && ink === OLD_DEFAULT_MENU_COLOR.ink;
+  function resetMenuColorToDefault() {
+    try { window.localStorage.removeItem(LS_KEY_MENU_COLOR); } catch (e) {  }
+    return applyMenuHighlightColor(DEFAULT_MENU_COLOR);
+  }
   function loadPersistedMenuColor() {
     try {
       const raw = window.localStorage.getItem(LS_KEY_MENU_COLOR);
+      const firstRun = !window.localStorage.getItem('cncsim.migration.menuPetrol429');
+      if (firstRun) window.localStorage.setItem('cncsim.migration.menuPetrol429', '1');
       if (!raw) return Object.assign({}, DEFAULT_MENU_COLOR);
       const data = JSON.parse(raw);
       const bg = normalizeHex(data && data.bg);
       const ink = normalizeHex(data && data.ink);
+      if (firstRun && bg && ink && isOldDefaultMenuColor(bg, ink)) { window.localStorage.removeItem(LS_KEY_MENU_COLOR); return Object.assign({}, DEFAULT_MENU_COLOR); }
       if (bg && ink && bg !== ink) return { bg, ink };
     } catch (e) {  }
     return Object.assign({}, DEFAULT_MENU_COLOR);
@@ -11657,9 +11678,11 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   const menuInfo = el('menuInfo');
   const menuInfoTrigger = el('menuInfoTrigger');
   const menuInfoDropdown = el('menuInfoDropdown');
-  el('infoVersionValue').textContent = 'Release ' + APP_RELEASE_NUMBER;
+  el('infoVersionValue').innerHTML = '';
+  el('infoVersionValue').append(APP_VERSION, Object.assign(document.createElement('span'), { className: 'info-version-rel', textContent: '(R' + APP_RELEASE_NUMBER + ')' }));
   el('infoReleaseTimeValue').textContent = APP_RELEASE_TIMESTAMP;
-  el('brandReleaseTag').textContent = ' r' + APP_RELEASE_NUMBER;
+  el('brandReleaseTag').textContent = ' ' + APP_VERSION;
+  el('brandReleaseTag').dataset.release = 'r' + APP_RELEASE_NUMBER;
 
   let machineTypesConfigText = loadPersistedMachineTypesConfig();
   let machineTypes = CNCSwap.parseMachineTypes(machineTypesConfigText);
@@ -13980,6 +14003,20 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 429, version: '26.12.12', date: '04.12.2026', items: [
+      { de: 'Neue Versionsanzeige Jahr.Monat.Nummer (z. B. 26.12.12) oben rechts, im Menü „?“ und in den Update-Meldungen.',
+        en: 'New version display year.month.number (e.g. 26.12.12) at the top right, in the "?" menu and in the update messages.' },
+      { de: 'Menüs, Sprachknopf und Ok-/Übernehmen-Knöpfe standardmäßig in Petrol (unter „Buttonfarbe“ weiter einstellbar).',
+        en: 'Menus, language button and Ok/Apply buttons in petrol by default (still adjustable under "Button color").' },
+      { de: 'Der Bearbeiten-Knopf ✎ steht links vom Reiter „CNC-Programmcode“ und ist bei DXF-Layer/OBJ-Gruppen ausgegraut.',
+        en: 'The edit button ✎ is now left of the "CNC program code" tab and greyed out for DXF layers/OBJ groups.' },
+      { de: '„Werkzeugprofil speichern“ und „Spannfutter speichern“ stehen unten in der Fußleiste – kein Scrollen mehr nötig.',
+        en: '"Save tool profile" and "Save chuck" are now in the footer – no more scrolling.' },
+      { de: 'Programme mit Profilwerkzeug (Werkzeugprofil) laden und rechnen deutlich schneller, die Seite hängt nicht mehr.',
+        en: 'Programs with a profile tool (tool profile) load and compute much faster; the page no longer freezes.' },
+      { de: 'Maschinentisch: Ein Fräser, der nur auf einem Sauger aufsitzt, meldet keine Kollision mehr.',
+        en: 'Machine table: a cutter that only rests on a vacuum cup no longer reports a collision.' },
+    ] },
     { release: 428, date: '03.12.2026', items: [
       { de: 'Beim Ändern der Spaltenbreite springt das Bild nicht mehr hin und her (z. B. bei 125 % Skalierung mit Maschinentisch).',
         en: 'Changing the column width no longer makes the view jump back and forth (e.g. at 125 % scaling with the machine table).' },
@@ -14472,7 +14509,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (!CHANGELOG_ENTRIES.length) { const p = document.createElement('p'); p.className = 'changelog-empty'; p.textContent = T('Noch keine Einträge.', 'No entries yet.'); body.appendChild(p); return; }
     CHANGELOG_ENTRIES.slice().sort((a, b) => b.release - a.release).forEach(en => {
       const sec = document.createElement('section'); sec.className = 'changelog-release';
-      const h = document.createElement('h4'); h.textContent = 'Release ' + en.release + ' (' + en.date + ')';
+      const h = document.createElement('h4'); h.textContent = en.version ? en.version + ' (R' + en.release + ') – ' + en.date : 'Release ' + en.release + ' (' + en.date + ')';
       const ul = document.createElement('ul');
       en.items.forEach(it => { const li = document.createElement('li'); li.textContent = currentLang === 'en' && it.en ? it.en : it.de; ul.appendChild(li); });
       sec.append(h, ul); body.appendChild(sec);
@@ -18921,7 +18958,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       let rMin = abtragProfileR(rp, Math.min(dTop, dMax));
       if (!(rMin >= 0)) rMin = Infinity;
       for (let k = hs.length - 1; k >= 0; k--) { const r = abtragProfileR(rp, hs[k]); if (r < 0) rMin = -1; else rMin = Math.min(rMin, r); if (rMin > 0) out.push({ r: rMin, depth: zTop - (zTip + hs[k]) }); }
-      return out;
+      return out.filter((sl, i) => !(i + 1 < out.length && out[i + 1].r >= sl.r - 1e-3));
     };
     const sweeps = [];
     const dirOfP = q => { const ax = toolAxisDirection(q); const L = Math.hypot(ax.x, ax.y) || 1; return [-ax.x / L, -ax.y / L]; };
@@ -23026,6 +23063,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (!near.length) return null;
     for (let s = 1; s <= nPath; s++) {
       const t = s / nPath, x = q.x + (p.x - q.x) * t, y = q.y + (p.y - q.y) * t, z = q.z + (p.z - q.z) * t;
+      if (ax.z > 0.999) {
+        for (const b of near) { if (z < b.z1 - 1e-6 && z + L > b.z0 + 1e-6 && mtPointBoxDist(x, y, Math.min(Math.max(z, b.z0), b.z1), b) < r - 1e-6) return b; }
+        continue;
+      }
       for (const b of near) {
         for (let k = 0; k <= nTool; k++) {
           const u = (k / nTool) * L;
@@ -24035,11 +24076,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       const body = document.createElement('div'); body.className = 'settings-sec-body';
       Array.from(card.children).forEach(c => { if (c.tagName !== 'H3' && c !== actions) body.appendChild(c); });
       if (actions && s.save) {
-        const row = document.createElement('div'); row.className = 'settings-sec-actions';
         const sv = actions.querySelector('#' + s.save);
         sv.classList.remove('primary'); sv.classList.add('ghost');
         sv.textContent = s.saveDe; sv.dataset.i18nDe = s.saveDe; sv.setAttribute('data-i18n-en', s.saveEn);
-        row.appendChild(sv); body.appendChild(row);
+        sv.classList.add('tools-foot-save'); sv.dataset.tab = s.tab; sv.hidden = true;
+        const foot = toolsPanel.querySelector(':scope > .paste-card > .paste-actions');
+        foot.insertBefore(sv, foot.firstChild);
         body.addEventListener('keydown', e => {
           if (e.key !== 'Enter' || e.defaultPrevented || (e.target && e.target.tagName === 'TEXTAREA')) return;
           e.preventDefault(); if (!sv.disabled) sv.click();
@@ -24073,6 +24115,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     toolsTab = tab;
     toolsPanel.querySelectorAll('.settings-tab').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     toolsPanel.querySelectorAll('.settings-pane').forEach(p => { p.hidden = p.dataset.pane !== tab; });
+    toolsPanel.querySelectorAll('.tools-foot-save').forEach(b => { b.hidden = b.dataset.tab !== tab; });
     el('toolsBody').scrollTop = 0;
   }
   function showToolsLookKind(kind) {
@@ -24461,8 +24504,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (!updated) return;
     const p = el('updateInfoPanel');
     const fill = () => {
-      el('updateInfoText').textContent = T('CNC SimX wurde auf Release ' + APP_RELEASE_NUMBER + ' aktualisiert.\n\nWas sich geändert hat, steht unter „?“ → „Changelog“.',
-        'CNC SimX has been updated to Release ' + APP_RELEASE_NUMBER + '.\n\nTo see what has changed, open "?" → "Changelog".');
+      el('updateInfoText').textContent = T('CNC SimX wurde auf Version ' + APP_VERSION + ' (R' + APP_RELEASE_NUMBER + ') aktualisiert.\n\nWas sich geändert hat, steht unter „?“ → „Changelog“.',
+        'CNC SimX has been updated to version ' + APP_VERSION + ' (R' + APP_RELEASE_NUMBER + ').\n\nTo see what has changed, open "?" → "Changelog".');
     };
     ['langBtnDe', 'langBtnEn'].forEach(id => { const b = el(id); if (b) b.addEventListener('click', () => setTimeout(fill, 0)); });
     el('btnUpdateInfoClose').addEventListener('click', () => p.classList.remove('open'));
@@ -24740,7 +24783,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     return !!(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
   }
 
-  function installUpdate(htmlText, latestRelease) {
+  function updateVersionLabel(manifest, rel) {
+    const v = manifest && typeof manifest.version === 'string' ? manifest.version.trim() : '';
+    return /^\d{2}\.\d{2}\.\d{1,3}$/.test(v) ? v + ' (R' + rel + ')' : 'Release ' + rel;
+  }
+  function installUpdate(htmlText, latestRelease, latestLabel) {
+    latestLabel = latestLabel || ('Release ' + latestRelease);
     if (isRunningInHostWebView()) {
       alert(T('Update wird installiert. Die Simulation lädt sich nach „OK“ automatisch neu.',
         'Update is being installed. The simulation will reload automatically after "OK".'));
@@ -24757,8 +24805,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     alert(T(
-      'Release ' + latestRelease + ' wurde heruntergeladen.\n\nBitte die heruntergeladene Datei „CNC_Simulation.html" jetzt manuell an derselben Stelle wie bisher ablegen (vorhandene Datei ersetzen) - Ihre Einstellungen (Maschinentypen, Farben, Arbeitsgangnamen usw.) bleiben dabei automatisch erhalten.',
-      'Release ' + latestRelease + ' has been downloaded.\n\nPlease place the downloaded file "CNC_Simulation.html" manually in the same location as before (replacing the existing file) - your settings (machine types, colors, processing step names, etc.) will be kept automatically.'
+      latestLabel + ' wurde heruntergeladen.\n\nBitte die heruntergeladene Datei „CNC_Simulation.html" jetzt manuell an derselben Stelle wie bisher ablegen (vorhandene Datei ersetzen) - Ihre Einstellungen (Maschinentypen, Farben, Arbeitsgangnamen usw.) bleiben dabei automatisch erhalten.',
+      latestLabel + ' has been downloaded.\n\nPlease place the downloaded file "CNC_Simulation.html" manually in the same location as before (replacing the existing file) - your settings (machine types, colors, processing step names, etc.) will be kept automatically.'
     ));
   }
 
@@ -24779,8 +24827,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         if (!Number.isFinite(latestRelease)) throw new Error(T('Ungültige Versionsangabe im Update-Manifest.', 'Invalid version number in the update manifest.'));
         if (latestRelease <= APP_RELEASE_NUMBER) {
           if (auto) return;
-          alert(T('Sie verwenden bereits die aktuellste Version (Release ' + APP_RELEASE_NUMBER + ').',
-            'You are already using the latest version (Release ' + APP_RELEASE_NUMBER + ').'));
+          alert(T('Sie verwenden bereits die aktuellste Version (' + APP_VERSION + ', R' + APP_RELEASE_NUMBER + ').',
+            'You are already using the latest version (' + APP_VERSION + ', R' + APP_RELEASE_NUMBER + ').'));
           return;
         }
         if (!manifest.htmlUrl) throw new Error(T('Keine Download-Adresse im Update-Manifest.', 'No download address in the update manifest.'));
@@ -24788,12 +24836,13 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         const expectedSha = String(manifest.sha256 || '').trim().toLowerCase();
         if (!/^[0-9a-f]{64}$/.test(expectedSha)) throw updateSecurityError('Im Update-Manifest fehlt die Prüfsumme (sha256).', 'The update manifest has no checksum (sha256).');
         const timestampInfo = manifest.timestamp ? (' (' + formatAppTimestampForLang(manifest.timestamp, currentLang) + ')') : '';
+        const latestLabel = updateVersionLabel(manifest, latestRelease);
         const wantsUpdate = confirm(auto ? T(
-          'Eine neuere Version ist verfügbar: Release ' + latestRelease + timestampInfo + '.\n\nMöchten Sie diese herunterladen?',
-          'A newer version is available: Release ' + latestRelease + timestampInfo + '.\n\nDo you want to download it?'
+          'Eine neuere Version ist verfügbar: ' + latestLabel + timestampInfo + '.\n\nMöchten Sie diese herunterladen?',
+          'A newer version is available: ' + latestLabel + timestampInfo + '.\n\nDo you want to download it?'
         ) : T(
-          'Eine neuere Version ist verfügbar: Release ' + latestRelease + timestampInfo + '.\n\nJetzt aktualisieren?',
-          'A newer version is available: Release ' + latestRelease + timestampInfo + '.\n\nUpdate now?'
+          'Eine neuere Version ist verfügbar: ' + latestLabel + timestampInfo + '.\n\nJetzt aktualisieren?',
+          'A newer version is available: ' + latestLabel + timestampInfo + '.\n\nUpdate now?'
         ));
         if (!wantsUpdate) return;
         return fetch(manifest.htmlUrl, { cache: 'no-store' })
@@ -24803,7 +24852,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
           })
           .then(buf => sha256Hex(buf).then(actualSha => {
             if (actualSha !== expectedSha) throw updateSecurityError('Die Prüfsumme der heruntergeladenen Datei stimmt nicht mit dem Update-Manifest überein - das Update wird nicht installiert.', 'The checksum of the downloaded file does not match the update manifest - the update is not installed.');
-            return installUpdate(new TextDecoder('utf-8').decode(buf), latestRelease);
+            return installUpdate(new TextDecoder('utf-8').decode(buf), latestRelease, latestLabel);
           }));
       })
       .catch(err => {
@@ -25285,7 +25334,8 @@ Max Mustermann (Anschrift wie oben)`,
           bg: typeof data.menuHighlightBg === 'string' ? data.menuHighlightBg : activeMenuColor.bg,
           ink: typeof data.menuHighlightInk === 'string' ? data.menuHighlightInk : activeMenuColor.ink
         });
-        persistMenuColor(activeMenuColor);
+        if (isOldDefaultMenuColor(activeMenuColor.bg, activeMenuColor.ink)) activeMenuColor = resetMenuColorToDefault();
+        else persistMenuColor(activeMenuColor);
       }
       if (data.fontColors && typeof data.fontColors === 'object') {
         activeFontColors = applyFontColors(data.fontColors);
@@ -27269,8 +27319,7 @@ Max Mustermann (Anschrift wie oben)`,
     try { window.localStorage.removeItem(LS_KEY_COLOR_PROFILE); } catch (e) {  }
     activeColorProfile = applyColorProfile(null);
     syncColorProfilePanelFromActive();
-    activeMenuColor = applyMenuHighlightColor(DEFAULT_MENU_COLOR);
-    persistMenuColor(activeMenuColor);
+    activeMenuColor = resetMenuColorToDefault();
     activeFontColors = applyFontColors({});
     persistFontColors(activeFontColors);
     syncFontColorPanelFromActive();
@@ -27493,8 +27542,7 @@ Max Mustermann (Anschrift wie oben)`,
   });
   el('btnMenuColorResetDefaults').addEventListener('click', () => {
     if (!window.confirm('Die Buttonfarbe wird auf die Standardfarbe zurückgesetzt. Fortführen?')) return;
-    activeMenuColor = applyMenuHighlightColor(DEFAULT_MENU_COLOR);
-    persistMenuColor(activeMenuColor);
+    activeMenuColor = resetMenuColorToDefault();
     syncMenuColorPanelFromActive();
     menuColorPanel.classList.remove('open');
   });
@@ -27891,6 +27939,16 @@ Max Mustermann (Anschrift wie oben)`,
     if (btnEditProgram.disabled) return;
     openProgramEditPanel();
   });
+  function updateEditIconState() {
+    const want = btnEditProgram.disabled || !el('sidebarTabCode').classList.contains('active') || el('sidebarTabCode').hidden;
+    if (btnEditProgramIcon.disabled !== want) btnEditProgramIcon.disabled = want;
+  }
+  {
+    const moEdit = new MutationObserver(updateEditIconState);
+    [btnEditProgram, btnEditProgramIcon].forEach(b => moEdit.observe(b, { attributes: true, attributeFilter: ['disabled'] }));
+    ['sidebarTabCode', 'sidebarTabDxf', 'sidebarTabObj'].forEach(id => moEdit.observe(el(id), { attributes: true, attributeFilter: ['class', 'hidden'] }));
+    window.__editIconState = () => { updateEditIconState(); return { disabled: btnEditProgramIcon.disabled }; };
+  }
   btnEditProgramIcon.addEventListener('click', () => {
     if (btnEditProgramIcon.disabled) return;
     openProgramEditPanel();
