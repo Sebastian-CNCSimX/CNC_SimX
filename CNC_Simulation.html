@@ -1231,6 +1231,8 @@
     background: var(--viewer-bg, var(--panel-2));
   }
   .viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  
+  .viewer canvas { position: absolute; left: 0; top: 0; }
   .viewer canvas:active { cursor: grabbing; }
 
   .viewer-overlay-top {
@@ -9286,7 +9288,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 427;
+  const APP_RELEASE_NUMBER = 428;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9295,7 +9297,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '03.12.2026, 13:44 Uhr';
+  const APP_RELEASE_TIMESTAMP = '03.12.2026, 15:33 Uhr';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -13978,6 +13980,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 428, date: '03.12.2026', items: [
+      { de: 'Beim Ändern der Spaltenbreite springt das Bild nicht mehr hin und her (z. B. bei 125 % Skalierung mit Maschinentisch).',
+        en: 'Changing the column width no longer makes the view jump back and forth (e.g. at 125 % scaling with the machine table).' },
+      { de: 'Sprachwechsel: Der Titel „Arbeitsgänge“ wird sofort übersetzt.',
+        en: 'Language switch: the "Processing steps" title is translated immediately.' },
+    ] },
     { release: 427, date: '03.12.2026', items: [
       { de: 'Neue Optik: Schrift PT Sans in der ganzen App (CNC-Code weiter in der technischen Schrift); Ablaufleiste, Programmcode und Arbeitsgänge im Compass-Stil (hell und dunkel). „G0 (Eilgang)“ steht jetzt rechts neben den Maschinentisch-Knöpfen, „Alle AG ausblenden“ neben dem Titel der Arbeitsgänge.',
         en: 'New look: PT Sans font throughout the app (CNC code keeps the technical font); playback bar, program code and processing steps in Compass style (light and dark). "G0 (rapid)" now sits right of the machine table buttons, "Hide all processings" next to the processing steps title.' },
@@ -15744,6 +15752,17 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     requestRender();
   }
 
+  document.addEventListener('cncsim:lang-changed', () => {
+    if (!current || !current.sections) return;
+    const n = current.sections.filter(s => s.type === 'arbeitsgang').length;
+    if (!n) return;
+    opsColTitleEl.textContent = T('Arbeitsgänge', 'Processing steps') + ' (' + n + ')';
+    updateShowAllOpsButton();
+    if (!opsCollapsed) {
+      const need = computeOpsContentWidth(current.sections);
+      if (need > opsColEl.getBoundingClientRect().width + 0.5) setOpsWidth(need);
+    }
+  });
   function updateShowAllOpsButton() {
     const allHidden = hiddenOpIndexes.size > 0;
     btnShowAllOps.classList.toggle('some-hidden', allHidden);
@@ -16264,8 +16283,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function fitCanvas() {
     const dpr = window.devicePixelRatio || 1;
     const rect = viewerEl.getBoundingClientRect();
-    const w = Math.max(1, Math.round(rect.width));
-    const h = Math.max(1, Math.round(rect.height));
+    const w = Math.max(1, Math.floor(rect.width));
+    const h = Math.max(1, Math.floor(rect.height));
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     canvas.style.width = w + 'px';
