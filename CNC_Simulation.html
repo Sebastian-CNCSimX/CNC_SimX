@@ -2184,6 +2184,10 @@
   .lang-switch-btn.active { background: var(--menu-active-bg, #0c556e); color: var(--menu-active-ink, #fff); }
   
   #infoVersionValue .info-version-rel { display: block; font-size: 10.5px; font-weight: 400; opacity: .7; margin-top: 1px; }
+  
+  .part-create-post-row { align-items: flex-end; }
+  .part-create-post-name { min-width: 78px; font-weight: 600; padding-bottom: 7px; }
+  .part-create-post-row input[readonly] { opacity: .6; }
 </style>
 
 <div class="app" id="app">
@@ -2936,6 +2940,8 @@
           <div class="color-field-row"><span><span data-i18n-en="Base X">Sockel X</span><span class="uf-tag" data-i18n-en="Centre = program position">Mitte = Programmposition</span></span><span class="color-field-inputs"><input type="text" id="mtSetSockX" class="filename-input" inputmode="decimal" spellcheck="false"><span class="uf-unit">mm</span></span></div>
           <div class="color-field-row"><span data-i18n-en="Base Y">Sockel Y</span><span class="color-field-inputs"><input type="text" id="mtSetSockY" class="filename-input" inputmode="decimal" spellcheck="false"><span class="uf-unit">mm</span></span></div>
           <div class="color-field-row"><span data-i18n-en="Base Z">Sockel Z</span><span class="color-field-inputs"><input type="text" id="mtSetSockZ" class="filename-input" inputmode="decimal" spellcheck="false"><span class="uf-unit">mm</span></span></div>
+          
+          <div class="color-field-row"><span><span data-i18n-en="Base offset X">Sockel-Versatz X</span><span class="uf-tag" data-i18n-en="Base centre = console centre + offset">Sockelmitte = Balkenmitte + Versatz</span></span><span class="color-field-inputs"><input type="text" id="mtSetSockOX" class="filename-input" inputmode="decimal" spellcheck="false"><span class="uf-unit">mm</span></span></div>
           <div class="mt-set-warn" id="mtBeamWarn" hidden></div>
           <div class="mt-cup-save"><button class="btn ghost" id="btnMtBeamSave" type="button" data-i18n-en="Save console">Balken speichern</button><span class="mt-cup-msg" id="mtBeamMsg"></span></div>
         </div>
@@ -3396,18 +3402,21 @@ IJMODE=absolute
     <h3 data-i18n-en="Create part">Bauteil erstellen</h3>
     <p class="panel-hint" id="partCreateNoDimsHint" hidden></p>   
     <p class="panel-hint" data-i18n-en="Creates a rectangular part (X = length, Y = width, Z = thickness - negative values go into negative Z, as with &quot;DXF drawing settings&quot;). It is treated like an imported DXF. Optionally a top view can be inserted: its width must match X (to the first decimal place), the thickness is then taken from the height of the top view.">Legt ein rechteckiges Bauteil an (X = Länge, Y = Breite, Z = Stärke - negativ geht ins negative Z, wie bei „DXF-Bauteil definieren“). Es wird wie eine importierte DXF behandelt. Optional kann eine Draufsicht eingefügt werden: ihre Breite muss zu X passen (bis auf die erste Nachkommastelle), die Stärke kommt dann aus der Höhe der Draufsicht.</p>
-    <div class="tool-data-row">
+    <div class="tool-data-row" id="partCreateDimRow">
       <label class="tool-data-field">X (mm)<input type="text" id="partCreateX" class="filename-input" inputmode="decimal" spellcheck="false" value="1000"></label>
       <label class="tool-data-field">Y (mm)<input type="text" id="partCreateY" class="filename-input" inputmode="decimal" spellcheck="false" value="200"></label>
       <label class="tool-data-field">Z (mm)<input type="text" id="partCreateZ" class="filename-input" inputmode="decimal" spellcheck="false" value="40"></label>
     </div>
     
-    <div class="tool-data-row">
+    <p class="panel-hint" id="partCreatePostHint" hidden></p>
+    <div id="partCreatePostRows" hidden></div>
+    
+    <div class="tool-data-row" id="partCreateOffRow">
       <label class="tool-data-field"><span data-i18n-en="Offset X (mm)">Verschiebung X (mm)</span><input type="text" id="partCreateOffX" class="filename-input" inputmode="decimal" spellcheck="false" value="0"></label>
       <label class="tool-data-field"><span data-i18n-en="Offset Y (mm)">Verschiebung Y (mm)</span><input type="text" id="partCreateOffY" class="filename-input" inputmode="decimal" spellcheck="false" value="0"></label>
       <label class="tool-data-field"><span data-i18n-en="Offset Z (mm)">Verschiebung Z (mm)</span><input type="text" id="partCreateOffZ" class="filename-input" inputmode="decimal" spellcheck="false" value="0"></label>
     </div>
-    <p class="panel-hint" data-i18n-en="Moves the part (not the milling paths). Pre-filled from BX/BY/BZ in the program header (SCM); a missing value counts as 0.">Verschiebt das Bauteil (nicht die Fräsbahnen). Vorbelegt aus BX/BY/BZ im Programmkopf (SCM); fehlt ein Wert, gilt 0.</p>
+    <p class="panel-hint" id="partCreateOffHint" data-i18n-en="Moves the part (not the milling paths). Pre-filled from BX/BY/BZ in the program header (SCM); a missing value counts as 0.">Verschiebt das Bauteil (nicht die Fräsbahnen). Vorbelegt aus BX/BY/BZ im Programmkopf (SCM); fehlt ein Wert, gilt 0.</p>
     
     <div class="tool-data-row part-create-abtrag-row">
       <label class="layer-toggle abtrag-toggle" id="partCreateAbtragToggle" title="Abtragsimulation mit diesem Rohteil (setzt beim Erstellen den Haken „Abtragsimulation“). Automatisch angehakt, wenn die Bauteilmaße aus dem Programmkopf erkannt wurden." data-i18n-en-title="Material removal simulation with this stock (sets &quot;Material removal simulation&quot; when creating). Checked automatically when the part dimensions were read from the program header.">
@@ -9093,6 +9102,10 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
   const topZ = thickness > 0 ? thickness : 0, botZ = thickness > 0 ? 0 : thickness;
   const closeRing = pts => { const r = pts.map(p => [p.x, p.y]); const f = r[0], l = r[r.length - 1]; if (f[0] !== l[0] || f[1] !== l[1]) r.push([f[0], f[1]]); return r; };
   const bottomMP = [[closeRing(contour)]];
+  const seamKey = (a, b) => a[0].toFixed(5) + ',' + a[1].toFixed(5) + '>' + b[0].toFixed(5) + ',' + b[1].toFixed(5);
+  const seamSet = new Set();
+  { const cr = bottomMP[0][0], ks = new Set(); for (let i = 0; i + 1 < cr.length; i++) ks.add(seamKey(cr[i], cr[i + 1])); for (let i = 0; i + 1 < cr.length; i++) if ((cr[i][0] !== cr[i + 1][0] || cr[i][1] !== cr[i + 1][1]) && ks.has(seamKey(cr[i + 1], cr[i]))) seamSet.add(seamKey(cr[i], cr[i + 1])); }
+  const isSeam = (a, b) => seamSet.size > 0 && seamSet.has(seamKey(a, b));
   const topMP = sloped ? [[closeRing(topPts)]] : bottomMP;
   const snapG = (a, g) => (typeof a[0] === 'number' ? [Math.round(a[0] * g) / g, Math.round(a[1] * g) / g] : a.map(q => snapG(q, g)));
   const pcRobust = (op, ...gs) => {
@@ -9203,12 +9216,12 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
   }
   function pushRing(ring, z, kind, skipBoundary) {
     const pts = ring.slice(0, ring.length - 1);
-    if (!skipBoundary) { mesh.rings.push({ pts, z, kind }); return; }
+    if (!skipBoundary && !seamSet.size) { mesh.rings.push({ pts, z, kind }); return; }
     let run = [];
     const flush = () => { if (run.length >= 2) mesh.rings.push({ pts: run, z, kind, open: true }); run = []; };
     for (let i = 0; i < pts.length; i++) {
       const a = pts[i], b = pts[(i + 1) % pts.length];
-      if (onBoundary((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) { flush(); continue; }
+      if ((skipBoundary && onBoundary((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) || isSeam(a, b)) { flush(); continue; }
       if (!run.length) run.push(a);
       run.push(b);
     }
@@ -9226,6 +9239,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
       const dx = tB[0] - tA[0], dy = tB[1] - tA[1], len = Math.hypot(dx, dy);
       const dbx = bB[0] - bA[0], dby = bB[1] - bA[1];
       if (len < 1e-9 && Math.hypot(dbx, dby) < 1e-9) continue;
+      if (isSeam(bA, bB)) continue;
       const lenB = Math.hypot(dbx, dby);
       const nrm = len > 1e-9 ? (ccw ? [dy / len, -dx / len] : [-dy / len, dx / len]) : (lenB > 1e-9 ? (ccw ? [dby / lenB, -dbx / lenB] : [-dby / lenB, dbx / lenB]) : [0, 0]);
       const ts = [0, 1];
@@ -9299,7 +9313,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 429;
+  const APP_RELEASE_NUMBER = 430;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9308,8 +9322,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '04.12.2026, 07:51 Uhr';
-  const APP_VERSION = '26.12.12';
+  const APP_RELEASE_TIMESTAMP = '05.12.2026, 13:50 Uhr';
+  const APP_VERSION = '26.12.13';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -9483,6 +9497,23 @@ Y*1
 Z*1
 [/CALCMACHINE]
 [/MACHINETYPE Name="HolzHer"]
+
+[MACHINETYPE Name="HolzHer Saugertisch"]
+[SWITCHCASEMACHINE]
+CALL _DINISO ( VAL CODE:='->/
+')->/
+; ___->;
+!___->/
+G03->G3
+G02->G2
+R=->R
+[/SWITCHCASEMACHINE]
+[CALCMACHINE]
+X*1
+Y*1
+Z*1
+[/CALCMACHINE]
+[/MACHINETYPE Name="HolzHer Saugertisch"]
 
 [MACHINETYPE Name="HolzHer A/C Versatz"]
 [SWITCHCASEMACHINE]
@@ -9697,7 +9728,7 @@ G0_SCM_Z=200
   function loadPersistedMachineTypesConfig() {
     try {
       const saved = window.localStorage.getItem(LS_KEY_MACHINETYPES_CONFIG);
-      return saved != null ? migrateScmG0Z426(migrateBiesseNpv416(migrateBiessePrk414(migrateHomagSaw411(migrateScmMovepartO401(migrateScmMovepart400(migrateScmH397(migrateScmC0Rule(migrateScmC1Rule(migrateScmORule(migrateFormat4WRules(migrateFormat4SwivelBlock(migrateBiesseCixBlock(saved))))))))))))) : DEFAULT_MACHINETYPES_TEXT;
+      return saved != null ? migrateHolzHerTable430(migrateScmG0Z426(migrateBiesseNpv416(migrateBiessePrk414(migrateHomagSaw411(migrateScmMovepartO401(migrateScmMovepart400(migrateScmH397(migrateScmC0Rule(migrateScmC1Rule(migrateScmORule(migrateFormat4WRules(migrateFormat4SwivelBlock(migrateBiesseCixBlock(saved)))))))))))))) : DEFAULT_MACHINETYPES_TEXT;
     } catch (e) {
       return DEFAULT_MACHINETYPES_TEXT;
     }
@@ -9931,6 +9962,24 @@ G0_SCM_Z=200
       try { window.localStorage.setItem(LS_KEY_MACHINETYPES_CONFIG, out); } catch (e) {  }
     }
     try { window.localStorage.setItem(LS_KEY_MIGRATION_HOMAG_SAW411, '1'); } catch (e) {  }
+    return out;
+  }
+  var LS_KEY_MIGRATION_HOLZHER_TABLE430 = 'cncsim.migration.holzherTable430';
+  function migrateHolzHerTable430(text) {
+    try { if (window.localStorage.getItem(LS_KEY_MIGRATION_HOLZHER_TABLE430)) return text; } catch (e) { return text; }
+    let out = text;
+    if (out.indexOf('[MACHINETYPE Name="HolzHer Saugertisch"]') === -1) {
+      const openTag = '[MACHINETYPE Name="HolzHer"]', endTag = '[/MACHINETYPE Name="HolzHer"]';
+      const start = out.indexOf(openTag), end = start === -1 ? -1 : out.indexOf(endTag, start);
+      if (start !== -1 && end !== -1) {
+        const blk = out.slice(start, end + endTag.length);
+        const copy = blk.split(openTag).join('[MACHINETYPE Name="HolzHer Saugertisch"]').split(endTag).join('[/MACHINETYPE Name="HolzHer Saugertisch"]');
+        const nl = out.indexOf('\r\n') !== -1 ? '\r\n' : '\n';
+        out = out.slice(0, end + endTag.length) + nl + nl + copy + out.slice(end + endTag.length);
+        try { window.localStorage.setItem(LS_KEY_MACHINETYPES_CONFIG, out); } catch (e) {  }
+      }
+    }
+    try { window.localStorage.setItem(LS_KEY_MIGRATION_HOLZHER_TABLE430, '1'); } catch (e) {  }
     return out;
   }
   function migrateBiesseCixBlock(text) {
@@ -12242,6 +12291,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       const mp = configuredNames.find(n => /^scm\s+movepart$/i.test(String(n || '').trim()));
       if (mp) return mp;
     }
+    if (lines.some(l => holzherSetposNumeric(l))) {
+      const hh = configuredNames.find(n => isHolzHerTableName(n));
+      if (hh) return hh;
+    }
     if (key) {
       const match = configuredNames.find(n => n.toLowerCase() === key || n.toLowerCase().startsWith(key));
       if (match) return match;
@@ -12513,6 +12566,54 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     return postSideCache.lines;
   }
   function isPostProgram() { return postSideLines().length > 0; }
+  let tablePostCache = { text: null, info: null };
+  function tablePostInfo() {
+    if (tablePostCache.text !== rawProgramText) {
+      let info = null;
+      if (typeof rawProgramText === 'string') {
+        const all = rawProgramText.split(/\r?\n/);
+        const head = all.slice(0, 80).join('\n');
+        const dm = /^\s*;\s*TABLEPOSITION\s+POST\s+DIMENSION\s+Y\s*(-?\d+(?:\.\d*)?)\s+Z\s*(-?\d+(?:\.\d*)?)/im.exec(head);
+        if (dm) {
+          const lm = /^\s*;\s*TABLEPOSITION\s+POST\s+LENGTH\s+X\s*(-?\d+(?:\.\d*)?)/im.exec(head);
+          const posts = [], lineOrigin = new Int32Array(all.length).fill(-1);
+          let cx = 0, cy = 0, cur = -1;
+          all.forEach((l, i) => {
+            const m = /^\s*O(?=[\s=]|$)(.*)$/i.exec(l);
+            if (m) {
+              const mx = /X\s*=\s*(-?\d+(?:\.\d*)?)/i.exec(m[1]), my = /Y\s*=\s*(-?\d+(?:\.\d*)?)/i.exec(m[1]);
+              if (mx || my) {
+                if (mx) cx = parseFloat(mx[1]);
+                if (my) cy = parseFloat(my[1]);
+                let k = posts.findIndex(q => Math.abs(q.x - cx) < 1e-6 && Math.abs(q.y - cy) < 1e-6);
+                if (k < 0) { posts.push({ x: cx, y: cy }); k = posts.length - 1; }
+                cur = k;
+              }
+            }
+            lineOrigin[i] = cur;
+          });
+          const len = lm ? parseFloat(lm[1]) : NaN;
+          if (posts.length) info = { w: Math.abs(parseFloat(dm[1])), h: Math.abs(parseFloat(dm[2])), len: len > 0 ? len : null, posts, lineOrigin };
+        }
+      }
+      tablePostCache = { text: rawProgramText, info };
+    }
+    return tablePostCache.info;
+  }
+  function isTablePostProgram() { return !!tablePostInfo(); }
+  function tablePostOfLine(L) { const t = tablePostInfo(); return t && L != null && L >= 0 && L < t.lineOrigin.length ? t.lineOrigin[L] : -1; }
+  function applyTablePostOffsets(pts) {
+    const t = tablePostInfo();
+    if (!t) return pts;
+    return pts.map(p => { const k = tablePostOfLine(p.lineIdx); if (k < 0) return p; const o = t.posts[k]; return Object.assign({}, p, { x: p.x + o.x, y: p.y + o.y }); });
+  }
+  function tablePostPivotY(L, def) {
+    const tb = dxfCreatedPart && dxfCreatedPart.table;
+    if (!tb) return def;
+    const q = tb.posts[tablePostOfLine(L)];
+    return q ? dxfTransformPoint({ x: 0, y: q.y + q.w / 2, z: 0 }).y : def;
+  }
+  window.__tablePost = () => { const t = tablePostInfo(); return t ? { w: t.w, h: t.h, len: t.len, posts: t.posts.map(q => Object.assign({}, q)), part: dxfCreatedPart && dxfCreatedPart.table ? dxfCreatedPart.table.posts.map(q => Object.assign({}, q)) : null } : null; };
   function postQuarterOfLine(L) {
     const sl = postSideLines();
     let n = 0;
@@ -12560,23 +12661,46 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (!postDisp || p.lineIdx == null) return p;
     const d = postTurns((((postDisp.q - postQuarterOfLine(p.lineIdx)) % 4) + 4) % 4);
     if (!d) return p;
-    let py = p.y - postDisp.yM, pz = p.z - postDisp.zM;
+    const yM = tablePostPivotY(p.lineIdx, postDisp.yM);
+    let py = p.y - yM, pz = p.z - postDisp.zM;
     for (let k = 0; k < d; k++) { const t = py; py = pz; pz = -t; }
-    return { x: p.x, y: postDisp.yM + py, z: postDisp.zM + pz };
+    return { x: p.x, y: yM + py, z: postDisp.zM + pz };
   }
   function abtragPostSteps(S, list, qCur, pv) {
     const v = Float64Array.from(S.steps);
+    const table = !!(dxfCreatedPart && dxfCreatedPart.table);
+    const tools = table ? S.tools.slice() : S.tools, tool = table ? Int32Array.from(S.tool) : S.tool, capKey = new Map();
+    const zTopOwn = pv.zM + Math.abs(dxfThickness || 0) / 2;
+    const capTool = (t, cap) => {
+      const key = t + '|' + cap;
+      let k = capKey.get(key);
+      if (k !== undefined) return k;
+      const src = tools[t], out = [];
+      for (let m = 0; m + 3 < src.length; m += 4) {
+        const d0 = src[m], d1 = src[m + 1], r0 = src[m + 2], r1 = src[m + 3];
+        if (d0 >= cap) break;
+        if (d1 <= cap) { out.push(d0, d1, r0, r1); continue; }
+        out.push(d0, cap, r0, r0 + (r1 - r0) * (cap - d0) / ((d1 - d0) || 1));
+      }
+      k = tools.length; tools.push(Float64Array.from(out.length ? out : [0, cap, src[2] || 0, src[2] || 0])); capKey.set(key, k);
+      return k;
+    };
     for (let n = 0; n < S.tool.length; n++) {
       const i = S.idx[n];
       if (i < 0 || !list[i] || list[i].lineIdx == null) continue;
       const d = postTurns((((qCur - postQuarterOfLine(list[i].lineIdx)) % 4) + 4) % 4);
       if (!d) continue;
       const o = n * 9;
-      let py = v[o + 1] - pv.yM, pz = v[o + 2] - pv.zM, ay = v[o + 4], az = v[o + 5], my = v[o + 7], mz = v[o + 8];
+      if (table && Math.abs(v[o + 3]) < 1e-9 && Math.abs(v[o + 4]) < 1e-9 && v[o + 5] > 0.99999 && tools[tool[n]] && tools[tool[n]][0] >= 0) {
+        const zLow = Math.min(v[o + 2], v[o + 2] + v[o + 8]);
+        tool[n] = capTool(tool[n], Math.max(0.01, Math.ceil(zTopOwn - zLow + 0.5)));
+      }
+      const yM = tablePostPivotY(list[i].lineIdx, pv.yM);
+      let py = v[o + 1] - yM, pz = v[o + 2] - pv.zM, ay = v[o + 4], az = v[o + 5], my = v[o + 7], mz = v[o + 8];
       for (let k = 0; k < d; k++) { let t = py; py = pz; pz = -t; t = ay; ay = az; az = -t; t = my; my = mz; mz = -t; }
-      v[o + 1] = pv.yM + py; v[o + 2] = pv.zM + pz; v[o + 4] = ay; v[o + 5] = az; v[o + 7] = my; v[o + 8] = mz;
+      v[o + 1] = yM + py; v[o + 2] = pv.zM + pz; v[o + 4] = ay; v[o + 5] = az; v[o + 7] = my; v[o + 8] = mz;
     }
-    return { steps: v, tool: S.tool, idx: S.idx, tools: S.tools };
+    return { steps: v, tool, idx: S.idx, tools };
   }
   window.__debug_postInfo = () => ({ sides: postSideLines().slice(), isPost: isPostProgram(), active: postRotationActive(), q: postCurrentQuarter(), partType: dxfPartType, offset: Object.assign({}, dxfOffset), part: dxfCreatedPart ? Object.assign({}, dxfCreatedPart) : null });
 
@@ -14003,6 +14127,14 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 430, version: '26.12.13', date: '04.12.2026', items: [
+      { de: 'Tischbelegung mit mehreren Pfosten (Kopfzeile „; TABLEPOSITION POST DIMENSION …“): jeder Pfosten liegt an seiner O-Zeile, dreht beim Seitenwechsel auf der Stelle; „Bauteil erstellen“ fragt die Maße je Pfosten ab.',
+        en: 'Table layout with several posts (header line "; TABLEPOSITION POST DIMENSION …"): each post sits at its O line and turns in place on a side change; "Create part" asks for the dimensions of each post.' },
+      { de: 'Bei der Tischbelegung werden die Sauger „SCM_55x145 unten“ vorgeschlagen.',
+        en: 'For a table layout the suction cups "SCM_55x145 unten" are suggested.' },
+      { de: 'HolzHer-Saugertisch: Balken und Sauger werden aus SETPOS_SD gelesen und dargestellt (neuer Maschinentyp „HolzHer Saugertisch“).',
+        en: 'HolzHer suction table: beams and cups are read from SETPOS_SD and displayed (new machine type "HolzHer Saugertisch").' }
+    ] },
     { release: 429, version: '26.12.12', date: '04.12.2026', items: [
       { de: 'Neue Versionsanzeige Jahr.Monat.Nummer (z. B. 26.12.12) oben rechts, im Menü „?“ und in den Update-Meldungen.',
         en: 'New version display year.month.number (e.g. 26.12.12) at the top right, in the "?" menu and in the update messages.' },
@@ -14838,7 +14970,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (!dxfKonturLoop) return;
     const railProf = dxfPartType === 'handrail' && dxfRailProfileId && dxfThickness ? getPartProfileById(dxfRailProfileId) : null;
     const topV = dxfTopView && dxfThickness && dxfKonturLoop ? dxfTopView : null;
-    const wantTex = (isDxfTextureActive() && !!dxfThickness) || !!railProf || !!topV;
+    const wantTex = (isDxfTextureActive() && !!dxfThickness) || !!railProf || !!topV || !!(dxfCreatedPart && dxfCreatedPart.table);
     if (dxfPartType === 'undefined' || dxfPartType === 'post') {
       if (wantTex) { try { dxfMortiseMesh = buildMortiseMesh(dxfKonturLoop, [], dxfThickness, null, { allowPlain: true }); } catch (e) { dxfMortiseMesh = null; } if (dxfMortiseMesh) { if (topV) applyTopViewToMesh(dxfMortiseMesh, topV, false); dxfMortiseMesh.info.boreCount = 0; window.__lastMortiseInfo = dxfMortiseMesh.info; } }
       return;
@@ -15991,7 +16123,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         if (opSections.length) {
           opSections.forEach((sec, colorCursor) => {
             const state = newModalState();
-            const pts = applyG0ScmSafety(sec, applySaw4Safety(sec, applyUfToPoints(sec, extractMotion(sec.lines, sec.startIdx, state, usedAxes, activeIJMode, activeChiralityFlip, activeCornerRadiusMarkerRegex))));
+            const pts = applyTablePostOffsets(applyG0ScmSafety(sec, applySaw4Safety(sec, applyUfToPoints(sec, extractMotion(sec.lines, sec.startIdx, state, usedAxes, activeIJMode, activeChiralityFlip, activeCornerRadiusMarkerRegex)))));
             segments.push({ color: pathColor(colorCursor), colorCursor, title: sec.title, opIndex: sec.index, points: pts, context: false, toolRadius: sec.toolRadius, toolLength: sec.toolLength, toolIsBlade: sec.toolIsBlade, toolMode: sec.toolMode, toolProfileId: sec.toolProfileId, chuckProfileId: sec.chuckProfileId });
           });
         } else if (current.sections.length) {
@@ -16010,7 +16142,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
           const isActive = sec.index === mode.index;
           const state = newModalState();
           const axesSink = isActive ? usedAxes : new Set();
-          const pts = applyG0ScmSafety(sec, applySaw4Safety(sec, applyUfToPoints(sec, extractMotion(sec.lines, sec.startIdx, state, axesSink, activeIJMode, activeChiralityFlip, activeCornerRadiusMarkerRegex))));
+          const pts = applyTablePostOffsets(applyG0ScmSafety(sec, applySaw4Safety(sec, applyUfToPoints(sec, extractMotion(sec.lines, sec.startIdx, state, axesSink, activeIJMode, activeChiralityFlip, activeCornerRadiusMarkerRegex)))));
           segments.push({
             color: isActive ? pathColor(colorCursor) : cssVar('--ink-faint'),
             colorCursor: isActive ? colorCursor : null,
@@ -17774,6 +17906,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   window.__readProgramPartDims = readProgramPartDims;
   function programPartPrefill() {
     if (rawProgramText == null) return null;
+    const tpi = tablePostInfo();
+    if (tpi) { const r = v => Math.round(v * 1000) / 1000; return { x: tpi.len ? r(tpi.len) : 0, y: r(tpi.w), z: r(tpi.h), read: !!tpi.len, post: true, table: true, bx: 0, by: 0, bz: 0 }; }
     const d = readProgramPartDims(rawProgramText, activeMachineTypeName);
     const r3 = v => Math.round(v * 1000) / 1000;
     const off = d ? { bx: d.bx || 0, by: d.by || 0, bz: d.bz || 0 } : { bx: 0, by: 0, bz: 0 };
@@ -17847,6 +17981,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
           if ((pa > c) !== (pb > c)) { const f = (c - pa) / (pb - pa); t.push(horiz ? a[0] + (b[0] - a[0]) * f : a[1] + (b[1] - a[1]) * f); }
         }
         t.sort((p, q) => p - q);
+        for (let m = t.length - 2; m >= 0; m -= 2) if (Math.abs(t[m + 1] - t[m]) < 1e-9) t.splice(m, 2);
         return t;
       };
       const inside = (x, y) => { let c = false; for (let m = 0, n = poly.length - 1; m < poly.length; n = m++) { const a = poly[m], b = poly[n]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -18915,7 +19050,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       const onlyMode = modeDex && !(n5 >= 10 || chain || post || tiltDex);
       if (n5 >= 10 || chain || post || tiltDex || modeDex) {
         const poly = dxfKonturLoop.map(p => { const t = dxfTransformPoint({ x: p.x, y: p.y, z: 0 }); return [t.x, t.y]; });
-        const st = { key: abtragKey(), dexel: true, list, offset, toRaw, rScale, zBase, zTop, T, tilted: 0, chain: chain ? chain.prev.length : 0, tiltDex, onlyMode, rays: onlyMode ? 400000 : tiltDex && n5 < 10 ? (nTilt >= 2 ? 600000 : (post || chain ? 150000 : 400000)) : 150000 };
+        const st = { key: abtragKey(), dexel: true, list, offset, toRaw, rScale, zBase, zTop, T, tilted: 0, chain: chain ? chain.prev.length : 0, tiltDex, onlyMode, rays: post && dxfCreatedPart && dxfCreatedPart.table ? 400000  : onlyMode ? 400000 : tiltDex && n5 < 10 ? (nTilt >= 2 ? 600000 : (post || chain ? 150000 : 400000)) : 150000 };
         st.dexSteps = abdexBuildSteps(list, hidden, profileOf);
         if (onlyMode) {
           try {
@@ -21829,22 +21964,27 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     { id: 'homag150', de: 'HOMAG Balken 150mm', en: 'HOMAG console 150mm', beamX: 150, beamZ: 100, sockX: 130, sockY: 170, sockZ: 20 },
     { id: 'homag120', de: 'HOMAG Balken 120mm', en: 'HOMAG console 120mm', beamX: 120, beamZ: 100, sockX: 130, sockY: 170, sockZ: 20 },
     { id: 'biesse132', de: 'Biesse Balken 132mm', en: 'Biesse console 132mm', beamX: 132, beamZ: 100, sockX: 132, sockY: 132, sockZ: 20 },
+    { id: 'holzher133', de: 'HolzHer Balken 133mm', en: 'HolzHer console 133mm', beamX: 133, beamZ: 100, sockX: 205, sockY: 103, sockZ: 20, sockOX: -30, rotCup: true },
   ];
+  function beamExtra(b) { return { sockOX: b && typeof b.sockOX === 'number' && isFinite(b.sockOX) ? b.sockOX : 0, rotCup: !!(b && b.rotCup) }; }
+  function beamPersist(b) { return Object.assign({ id: b.id, name: b.name }, ...BEAM_KEYS.map(k => ({ [k]: b[k] })), beamExtra(b)); }
+  function mtSockX0(bx, S) { return bx + (S.sockOX || 0) - S.sockX / 2; }
   function beamFixedNames() { const n = new Set(); BEAM_FIXED.forEach(b => { n.add(b.de.toLowerCase()); n.add(b.en.toLowerCase()); }); return n; }
   function normBeamSets(arr) {
     const fixedIds = new Set(BEAM_FIXED.map(b => b.id)), names = beamFixedNames(), ids = new Set(fixedIds);
-    const out = BEAM_FIXED.map(b => Object.assign({ fixed: true, name: b.de }, b));
+    const out = BEAM_FIXED.map(b => Object.assign({ fixed: true, name: b.de }, b, beamExtra(b)));
     (Array.isArray(arr) ? arr : []).forEach(b => {
       if (!b || typeof b !== 'object' || b.fixed || typeof b.name !== 'string' || !b.name.trim()) return;
       const o = { id: typeof b.id === 'string' && b.id ? b.id : 'b' + Math.random().toString(36).slice(2, 9), name: b.name.trim().slice(0, 60) };
       if (ids.has(o.id) || !BEAM_KEYS.every(k => typeof b[k] === 'number' && isFinite(b[k]) && b[k] > 0)) return;
       BEAM_KEYS.forEach(k => { o[k] = b[k]; });
+      Object.assign(o, beamExtra(b));
       while (names.has(o.name.toLowerCase())) o.name = o.name + ' (eigen)';
       ids.add(o.id); names.add(o.name.toLowerCase()); out.push(o);
     });
     return out;
   }
-  function saveBeamSets() { try { window.localStorage.setItem(BEAM_LS_KEY, JSON.stringify(beamSets.filter(b => !b.fixed).map(b => Object.assign({ id: b.id, name: b.name }, ...BEAM_KEYS.map(k => ({ [k]: b[k] })))))); } catch (e) {  } }
+  function saveBeamSets() { try { window.localStorage.setItem(BEAM_LS_KEY, JSON.stringify(beamSets.filter(b => !b.fixed).map(beamPersist))); } catch (e) {  } }
   var beamSets = (() => {
     let raw = null, had = false;
     try { const t = window.localStorage.getItem(BEAM_LS_KEY); had = t != null; raw = JSON.parse(t || 'null'); } catch (e) { raw = null; }
@@ -21852,7 +21992,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       const own = normMtSettings(mtSetRaw); raw = [Object.assign({ id: 'own', name: 'Eigener Balken' }, ...BEAM_KEYS.map(k => ({ [k]: own[k] })))];
     }
     const out = normBeamSets(raw);
-    if (!had) { try { window.localStorage.setItem(BEAM_LS_KEY, JSON.stringify(out.filter(b => !b.fixed).map(b => Object.assign({ id: b.id, name: b.name }, ...BEAM_KEYS.map(k => ({ [k]: b[k] })))))); } catch (e) {  } }
+    if (!had) { try { window.localStorage.setItem(BEAM_LS_KEY, JSON.stringify(out.filter(b => !b.fixed).map(beamPersist))); } catch (e) {  } }
     return out;
   })();
   function beamLocalize() { beamSets.forEach(b => { if (b.fixed) b.name = T(b.de, b.en); }); }
@@ -21860,12 +22000,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   var beamSelProg = null;
   function isHomagName(name) { return /homag/i.test(String(name || '')); }
   function beamDefaultFor(typeName) {
-    const n = String(typeName || ''), key = isHomagName(n) ? 'homag' : /scm/i.test(n) ? 'scm' : /biesse/i.test(n) ? 'biesse' : null;
+    const n = String(typeName || ''), key = isHomagName(n) ? 'homag' : /scm/i.test(n) ? 'scm' : /biesse/i.test(n) ? 'biesse' : /holzher/i.test(n) ? 'holzher' : null;
     const m = key && beamSets.find(b => b.name.toLowerCase().indexOf(key) !== -1);
     return (m || beamSets[0]).id;
   }
   function beamEffectiveId() { return beamSelProg && beamSets.some(b => b.id === beamSelProg) ? beamSelProg : beamDefaultFor(typeof activeMachineTypeName !== 'undefined' ? activeMachineTypeName : ''); }
-  function mtSyncBeam() { const b = beamSetById(beamEffectiveId()); BEAM_KEYS.forEach(k => { mtSet[k] = b[k]; }); return b; }
+  function mtSyncBeam() { const b = beamSetById(beamEffectiveId()); BEAM_KEYS.forEach(k => { mtSet[k] = b[k]; }); Object.assign(mtSet, beamExtra(b)); return b; }
   var CUP_LS_KEY = 'cncsim.suctionSets';
   var CUP_FIXED = [
     { id: 'std', de: 'SCM_145x145', en: 'SCM_145x145', x: 145, y: 145, z: 90, ox: 0, oy: 0 },
@@ -21878,6 +22018,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     { id: 'ho_115x160_66', de: 'HO_115x160 - 66', en: 'HO_115x160 - 66', x: 115, y: 160, z: 90, ox: 7.5, oy: 5, tyOn: true, ty: '66' },
     { id: 'cup_180x65_u', de: 'SCM_180x65 unten', en: 'SCM_180x65 bottom',    x: 180, y: 65, z: 90, ox: -17.5, oy: 0 },
     { id: 'ho_125x75_u_69', de: 'HO_125x75 unten - 69', en: 'HO_125x75 bottom - 69', x: 125, y: 75, z: 90, ox: 2.5, oy: 3.5, tyOn: true, ty: '69' },
+    { id: 'hh_100x100', de: 'HH_100x100', en: 'HH_100x100', x: 100, y: 100, z: 100, ox: -0.5, oy: 1.5, tyOn: true, ty: '6' },
   ];
   var CUP_STD = CUP_FIXED[0];
   var CUP_COLORS = ['#c8ccc8', '#7cb342', '#ffb300', '#42a5f5', '#ab47bc', '#ef5350', '#26a69a', '#8d6e63', '#ec407a', '#5c6bc0'];
@@ -21934,15 +22075,19 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     for (let i = 0; i < P.length; i++) { const A = P[i], B = P[(i + 1) % P.length]; d = Math.min(d, segSeg(sg.x0, sg.y0, sg.x1, sg.y1, A[0], A[1], B[0], B[1])); }
     return d;
   }
-  function cupFoot(C, sx0, sy0, sw, sh, rot) {
+  function cupFoot(C, sx0, sy0, sw, sh, rot, rotCup) {
     if (C && C.shape === 'round') { const r = C.x / 2, cx = sx0 + sw / 2 + C.ox, cy = sy0 + sh / 2 + C.oy; return { round: true, cx, cy, r, x0: cx - r, y0: cy - r, x1: cx + r, y1: cy + r }; }
     const f = { round: false, x0: sx0 + C.ox, y0: sy0 + C.oy, x1: sx0 + C.ox + C.x, y1: sy0 + C.oy + C.y };
     if (rot && rot % 360) {
-      const a = rot * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), mx = sx0 + sw / 2, my = sy0 + sh / 2;
+      const a = rot * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), mx = rotCup ? (f.x0 + f.x1) / 2 : sx0 + sw / 2, my = rotCup ? (f.y0 + f.y1) / 2 : sy0 + sh / 2;
       const poly = [[f.x0, f.y0], [f.x1, f.y0], [f.x1, f.y1], [f.x0, f.y1]].map(q => { const dx = q[0] - mx, dy = q[1] - my; return [mx + dx * ca - dy * sa, my + dx * sa + dy * ca]; });
       return { round: false, rot, poly, x0: Math.min(...poly.map(q => q[0])), x1: Math.max(...poly.map(q => q[0])), y0: Math.min(...poly.map(q => q[1])), y1: Math.max(...poly.map(q => q[1])) };
     }
     return f;
+  }
+  function mtCupSide(C, b, r, S) {
+    if (!b || !b.side || b.side[r] !== 'R' || !C) return C;
+    return Object.assign({}, C, { ox: C.shape === 'round' ? -C.ox : S.sockX - C.x - C.ox });
   }
   function mtApplyChange() {
     mtSyncBeam();
@@ -21975,7 +22120,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function mtSketch(t, c, topEl, sideEl) {
     if (topEl) {
       const ft = cupFoot(c, 0, 0, t.sockX, t.sockY);
-      const bx0 = t.sockX / 2 - t.beamX / 2, bx1 = t.sockX / 2 + t.beamX / 2;
+      const bx0 = t.sockX / 2 - (t.sockOX || 0) - t.beamX / 2, bx1 = t.sockX / 2 - (t.sockOX || 0) + t.beamX / 2;
       const minX = Math.min(0, ft.x0, bx0), maxX = Math.max(t.sockX, ft.x1, bx1), minY = Math.min(0, ft.y0), maxY = Math.max(t.sockY, ft.y1);
       const k = Math.min(200 / (maxX - minX || 1), 150 / (maxY - minY || 1)), ox = 125 - ((minX + maxX) / 2) * k, oy = 126 + ((minY + maxY) / 2) * k;
       const R = (x, y, w, h) => 'x="' + (ox + x * k).toFixed(1) + '" y="' + (oy - (y + h) * k).toFixed(1) + '" width="' + (w * k).toFixed(1) + '" height="' + (h * k).toFixed(1) + '"';
@@ -22021,7 +22166,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       out.push({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, kind: 'mid', pri, what: who + ' ' + T('Mitte', 'centre') });
     };
     const by0 = Math.min(0, ft.y0), by1 = Math.max(t.sockY, ft.y1);
-    rect(t.sockX / 2 - t.beamX / 2, by0, t.sockX / 2 + t.beamX / 2, by1, T('Balken', 'Console'), 0);
+    rect(t.sockX / 2 - (t.sockOX || 0) - t.beamX / 2, by0, t.sockX / 2 - (t.sockOX || 0) + t.beamX / 2, by1, T('Balken', 'Console'), 0);
     rect(0, 0, t.sockX, t.sockY, T('Sockel', 'Base'), 1);
     if (ft.round) [[ft.cx, ft.cy, T('Mitte', 'centre')], [ft.cx, ft.cy - ft.r, T('Rand ', 'rim ') + side[0]], [ft.cx + ft.r, ft.cy, T('Rand ', 'rim ') + side[1]], [ft.cx, ft.cy + ft.r, T('Rand ', 'rim ') + side[2]], [ft.cx - ft.r, ft.cy, T('Rand ', 'rim ') + side[3]]]
       .forEach(q => out.push({ x: q[0], y: q[1], kind: 'mid', pri: 2, what: T('Sauger ', 'Cup ') + q[2] }));
@@ -22130,6 +22275,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function beamReadForm() {
     const b = Object.assign({}, beamSetById(beamSel)); let ok = true;
     Object.keys(BEAM_FIELDS).forEach(k => { const v = numIn(el(BEAM_FIELDS[k]), true); if (v == null) ok = false; else b[k] = v; });
+    { const e = el('mtSetSockOX'), t = String(e.value).trim().replace(',', '.'), v = t === '' ? 0 : Number(t); const bad = !isFinite(v); e.classList.toggle('invalid', bad); if (bad) ok = false; else b.sockOX = v; }
     const nm = el('mtBeamName'); b.name = nm.value.trim(); const nameOk = !!b.name; nm.classList.toggle('invalid', !nameOk); if (!nameOk) ok = false;
     return { b, ok };
   }
@@ -22137,7 +22283,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (!el('machineTablePanel').classList.contains('open')) return false;
     const base = beamSetById(beamSel); if (base.fixed) return false;
     const f = beamReadForm().b;
-    return ['name'].concat(BEAM_KEYS).some(k => f[k] !== base[k] && !(typeof base[k] === 'number' && String(el(BEAM_FIELDS[k]).value).trim() === ''));
+    return ['name'].concat(BEAM_KEYS).some(k => f[k] !== base[k] && !(typeof base[k] === 'number' && String(el(BEAM_FIELDS[k]).value).trim() === '')) || (isFinite(f.sockOX) && f.sockOX !== (base.sockOX || 0));
   }
   function renderBeamList() {
     const L = el('mtBeamList'); L.textContent = '';
@@ -22150,12 +22296,13 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     cupBeamOptions();
     const fx = !!beamSetById(beamSel).fixed;
     el('btnMtBeamDelete').disabled = fx; el('btnMtBeamSave').disabled = fx;
-    ['mtBeamName'].concat(Object.keys(BEAM_FIELDS).map(k => BEAM_FIELDS[k])).forEach(id => { el(id).disabled = fx; });
+    ['mtBeamName', 'mtSetSockOX'].concat(Object.keys(BEAM_FIELDS).map(k => BEAM_FIELDS[k])).forEach(id => { el(id).disabled = fx; });
   }
   function fillBeamForm() {
     const b = beamSetById(beamSel);
     el('mtBeamName').value = b.name; el('mtBeamName').classList.remove('invalid', 'warn');
     Object.keys(BEAM_FIELDS).forEach(k => { el(BEAM_FIELDS[k]).value = String(b[k]); el(BEAM_FIELDS[k]).classList.remove('invalid'); });
+    el('mtSetSockOX').value = String(b.sockOX || 0); el('mtSetSockOX').classList.remove('invalid');
     el('mtBeamMsg').textContent = b.fixed ? T('Fester Balken – nicht änderbar. Zum Anpassen „Kopieren“.', 'Fixed console – cannot be changed. Use "Copy" to adapt it.') : '';
     mtRefresh();
   }
@@ -22184,7 +22331,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function beamAdd(copy) {
     if (!beamConfirmLeave()) return;
     const src = copy ? beamSetById(beamSel) : beamSets[0];
-    const b = Object.assign({ id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: beamUniqueName(copy ? src.name + T(' (Kopie)', ' (copy)') : T('Neuer Balken', 'New console')) }, ...BEAM_KEYS.map(k => ({ [k]: src[k] })));
+    const b = Object.assign({ id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: beamUniqueName(copy ? src.name + T(' (Kopie)', ' (copy)') : T('Neuer Balken', 'New console')) }, ...BEAM_KEYS.map(k => ({ [k]: src[k] })), copy ? beamExtra(src) : beamExtra(null));
     beamSets.push(b); saveBeamSets(); beamSel = b.id; renderBeamList(); fillBeamForm(); el('mtBeamName').focus(); el('mtBeamName').select();
   }
   function beamDelete() {
@@ -22200,7 +22347,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (beamDirty()) { const p = document.createElement('div'); p.textContent = '⚠ ' + T('Noch nicht gespeichert: „' + (rb.b.name || beamSetById(beamSel).name) + '“.', 'Not saved yet: "' + (rb.b.name || beamSetById(beamSel).name) + '".'); bw.appendChild(p); }
     bw.hidden = !bw.childNodes.length;
     el('mtBeamName').classList.toggle('warn', !bw.hidden && !el('mtBeamName').classList.contains('invalid'));
-    const tb = Object.assign({}, mtWork, ...BEAM_KEYS.map(k => ({ [k]: beamSetById(cupBeamViewId())[k] })));
+    const tb = Object.assign({}, mtWork, ...BEAM_KEYS.map(k => ({ [k]: beamSetById(cupBeamViewId())[k] })), beamExtra(beamSetById(cupBeamViewId())));
     const rc = cupReadForm(), c = rc.c, w = mtWarnings(tb, c);
     ['mtCupOffX', 'mtCupOffY'].forEach(id => el(id).classList.toggle('warn', w.overhang && !el(id).classList.contains('invalid')));
     el('mtCupX').classList.toggle('warn', w.wide && !el('mtCupX').classList.contains('invalid'));
@@ -22413,9 +22560,9 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     mt.beams.forEach((b, bi) => {
       rectPts(b.x - S.beamX / 2, 0, b.x + S.beamX / 2, cupGeo.TY, T('Balken', 'Console') + ' PB' + (bi + 1), false, 1);
       b.y.forEach((y, r) => {
-        const c = cupSetById(get(bi, r)), sx = b.x - S.sockX / 2, sy = y - S.sockY / 2, nm = 'PB' + (bi + 1) + '/Y' + (r + 1);
+        const c = mtCupSide(cupSetById(get(bi, r)), b, r, S), sx = mtSockX0(b.x, S), sy = y - S.sockY / 2, nm = 'PB' + (bi + 1) + '/Y' + (r + 1);
         rectPts(sx, sy, sx + S.sockX, sy + S.sockY, T('Sockel', 'Socket') + ' ' + nm, true, 2);
-        const ft = cupFoot(c, sx, sy, S.sockX, S.sockY, cupRotWork.get(bi + ':' + r) || 0);
+        const ft = cupFoot(c, sx, sy, S.sockX, S.sockY, cupRotWork.get(bi + ':' + r) || 0, S.rotCup);
         if (ft.poly) {
           const P = ft.poly, nmC = T('Sauger', 'Cup') + ' ' + nm;
           P.forEach(q => out.push({ x: q[0], y: q[1], kind: 'end', what: nmC, pri: 3 }));
@@ -22505,7 +22652,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         + '<text x="' + (b.x * kx).toFixed(1) + '" y="' + (H - 4) + '" font-size="10" fill="#fff" text-anchor="middle">PB' + (bi + 1) + '</text>';
       b.y.forEach((y, r) => {
         const rot = cupRotWork.get(bi + ':' + r) || 0;
-        const c = cupSetById(get(bi, r)), sx = b.x - S.sockX / 2, sy = y - S.sockY / 2, ft = cupFoot(c, sx, sy, S.sockX, S.sockY, rot);
+        const c = mtCupSide(cupSetById(get(bi, r)), b, r, S), sx = mtSockX0(b.x, S), sy = y - S.sockY / 2, ft = cupFoot(c, sx, sy, S.sockX, S.sockY, rot, S.rotCup);
         const hit = ops && (ft.round ? ops.deep.some(sg => cupAssignSegPointDist(sg, ft.cx, ft.cy) < ft.r + sg.r - 1e-6) : ft.poly ? ops.deep.some(sg => cupSegPolyDist(sg, ft.poly) < sg.r - 1e-6) : cupAssignCupHit(ops.deep, ft.x0, ft.y0, ft.x1, ft.y1));
         if (ft.poly) rotSvg += '<text class="cup-assign-rot" x="' + (((ft.x0 + ft.x1) / 2) * kx).toFixed(1) + '" y="' + (H - ft.y1 * ky - 3).toFixed(1) + '" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" stroke="#1b1f26" stroke-width="3" paint-order="stroke" pointer-events="none">' + (rot > 0 ? '+' : '') + rot + '°</text>';
         if (hit) hits.push('PB' + (bi + 1) + ':Y' + (r + 1));
@@ -22681,15 +22828,42 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     assign: () => Object.fromEntries(cupAssign), setAssign: o => { cupAssign = new Map(Object.entries(o || {})); mtApplyChange(); }, openAssign: openCupAssign, assignOk: cupAssignOk,
     rot: () => Object.fromEntries(cupRot), setRot: o => { cupRot = new Map(Object.entries(o || {}).map(e => [e[0], +e[1]]).filter(e => e[1])); mtApplyChange(); } };
   var machineTable = null, machineTableWarnedFor = null;
+  function holzherSetposNumeric(l) { const m = /^\s*CALL\s+SETPOS_SD\s*\(\s*(?:VAL\s+)?X1\s*:=\s*([^,)\s]+)/i.exec(l); return !!(m && /^-?\d+(?:\.\d*)?$/.test(m[1])); }
+  function isHolzHerTableName(name) { const n = String(name || ''); return /holzher/i.test(n) && /saugertisch|suction\s*table/i.test(n); }
+  function holzherParseSetpos(l) {
+    const kv = {};
+    for (const m of l.matchAll(/\b(\w+)\s*:=\s*(-?\d+(?:\.\d*)?)(?=\s*[,)])/g)) kv[m[1].toUpperCase()] = +m[2];
+    const beams = [];
+    for (let k = 1; k <= 12; k++) {
+      const x = kv['X' + k];
+      if (!(x > 0)) continue;
+      const b = { n: k, x, y: [], ty: [], side: [], rot: [], slot: [], sockSkip: [] };
+      for (let j = 1; j <= 4; j++) {
+        const n = 4 * (k - 1) + j, y = kv['Y' + n];
+        if (!(y > 0)) continue;
+        let first = true;
+        [1, 2].forEach(sd => {
+          const id = kv['S' + n + '_' + sd];
+          if (id == null || id === 0 || id === 7) return;
+          b.y.push(y); b.ty.push(String(id)); b.side.push(sd === 1 ? 'L' : 'R'); b.rot.push(kv['DW' + n + '_' + sd] || 0); b.slot.push(n); b.sockSkip.push(!first);
+          first = false;
+        });
+      }
+      beams.push(b);
+    }
+    return beams;
+  }
   function parseMachineTable(text) {
     if (typeof text !== 'string') return null;
     const table = {}, beams = [], blocks = [];
     let area = null, dz = null, curBlock = null, homag = false, dxH = null;
     const biesse = { pnox: new Map(), pcr: new Map(), npX: null, npY: null, dz: null };
+    let holzher = null;
     const lines = text.split(/\r?\n/);
     for (let li = 0; li < lines.length; li++) {
       const l = lines[li];
       let m;
+      if (/^\s*CALL\s+SETPOS_SD\b/i.test(l)) { if (!holzher && holzherSetposNumeric(l)) holzher = holzherParseSetpos(l); continue; }
       if (/^\s*<115\s+\\SaugerK\\/.test(l)) {
         const kv = {}; let k = li + 1;
         for (; k < lines.length && !/^\s*[<\[]/.test(lines[k]); k++) { const mm = lines[k].match(/^\s*(\w+)\s*=\s*"?(-?[\d.]+)"?/); if (mm) kv[mm[1].toUpperCase()] = mm[2]; }
@@ -22730,10 +22904,46 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     }
     const biesseRaw = biesse.pnox.size && biesse.pcr.size ? { pnox: biesse.pnox, pcr: biesse.pcr, npX: biesse.npX, npY: biesse.npY, tX: table.X > 0 ? table.X : null, tY: table.Y > 0 ? table.Y : null } : null;
     if (biesseRaw && !beams.length) return { x: table.X > 0 ? table.X : null, y: table.Y > 0 ? table.Y : null, beams: [], area: 'AD', dz: biesse.dz, blocks: [], homag: false, biesse: biesseRaw };
+    if (holzher && !beams.length && !homag) return { x: table.X > 0 ? table.X : null, y: table.Y > 0 ? table.Y : null, beams: holzher, area: 'AD', dz, blocks: [{ line: 0, beams: holzher.map(b => Object.assign({}, b)) }], homag: false, holzher: true };
     if (!(table.X > 0 || table.Y > 0) && !beams.length) return null;
     return { x: table.X > 0 ? table.X : null, y: table.Y > 0 ? table.Y : null, beams, area: area || 'AD', dz, blocks, homag, dx: dxH };
   }
   var homagKennungFor = null;
+  var tablePostCupsFor = null;
+  function tablePostApplyCups(text) {
+    if (tablePostCupsFor === text) return;
+    tablePostCupsFor = text;
+    cupAssign.clear();
+    machineTable.beams.forEach((b, bi) => b.y.forEach((y, r) => cupAssign.set(bi + ':' + r, 'half_bottom')));
+    mpBoxCache = null;
+  }
+  var holzherKennungFor = null;
+  function holzherApply(text) {
+    const unknown = new Set(), cupOf = ty => cupSets.find(c0 => c0.tyOn && c0.ty === String(ty));
+    machineTable.beams = machineTable.beams.map(b => {
+      const keep = b.ty.map((t, r) => { const ok = !!cupOf(t); if (!ok) unknown.add(t); return ok; });
+      const pick = a => a.filter((_, r) => keep[r]);
+      const nb = Object.assign({}, b, { y: pick(b.y), ty: pick(b.ty), side: pick(b.side), rot: pick(b.rot), slot: pick(b.slot) });
+      nb.sockSkip = nb.slot.map((sl, r) => nb.slot.indexOf(sl) < r);
+      return nb;
+    });
+    machineTable.blocks = [{ line: 0, beams: machineTable.beams.map(b => Object.assign({}, b)) }];
+    if (holzherKennungFor === text) return;
+    holzherKennungFor = text;
+    cupAssign.clear(); cupRot.clear();
+    machineTable.beams.forEach((b, bi) => b.ty.forEach((t, r) => {
+      const c = cupOf(t); if (c && c.id !== 'std') cupAssign.set(bi + ':' + r, c.id);
+      const w = Math.round(b.rot[r] || 0); if (w % 360) cupRot.set(bi + ':' + r, Math.max(-360, Math.min(360, w)));
+    }));
+    beamSelProg = null;
+    mpBoxCache = null;
+    window.__holzherUnknown = Array.from(unknown);
+    if (unknown.size && !finishedView) {
+      const list = Array.from(unknown).sort((a, b) => a - b).join(', ');
+      setTimeout(() => alert(T('Kennung ' + list + ' in SETPOS_SD, aber kein Sauger mit dieser Kennung angelegt – diese Sauger werden nicht gezeigt.\n\nKennung eintragen: Einstellungen → Maschinentisch & Sauger → Sauger → „Mit Kennung“.',
+        'ID ' + list + ' in SETPOS_SD, but no vacuum cup with this ID has been created – these vacuum cups are not shown.\n\nEnter the ID: Settings → Machine table & vacuum cups → Vacuum cups → "With ID".')), 0);
+    }
+  }
   function homagApplyKennung(text) {
     if (homagKennungFor === text) return;
     homagKennungFor = text;
@@ -22823,6 +23033,9 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     }
     if (machineTable && machineTable.homag && !isHomagName(activeMachineTypeName)) machineTable = null;
     if (machineTable && machineTable.homag) homagApplyKennung(text);
+    if (machineTable && machineTable.holzher && !isHolzHerTableName(activeMachineTypeName)) machineTable = null;
+    if (machineTable && machineTable.holzher) holzherApply(text);
+    if (machineTable && !machineTable.homag && !machineTable.biesse && !machineTable.holzher && isTablePostProgram()) tablePostApplyCups(text);
     mtSyncBeam();
     if (machineTable && isScmMovepartName(activeMachineTypeName) && machineTable.blocks.length > 1) { machineTable.beamsAll = machineTable.beams; machineTable.beams = machineTable.blocks[0].beams; machineTable.movepart = true; }
   }
@@ -22854,9 +23067,9 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       out.push({ kind: 'beam', beam: b.n, x0: b.x - S.beamX / 2, x1: b.x + S.beamX / 2, y0: Math.min(0, ...b.y.map(v => v - S.sockY / 2)), y1: Math.max(TY, ...b.y.map(v => v + S.sockY / 2)), z0: beamBot, z1: beamTop, color: '#464e5c' });
       b.y.forEach((y, i) => {
         const C = cups[bi][i], padH = Math.min(MT_PAD_H, C.z), top = sockTop + C.z;
-        const sx0 = b.x - S.sockX / 2, sy0 = y - S.sockY / 2, ft = cupFoot(C, sx0, sy0, S.sockX, S.sockY, cupRotFor(bi, i));
+        const sx0 = mtSockX0(b.x, S), sy0 = y - S.sockY / 2, ft = cupFoot(mtCupSide(C, b, i, S), sx0, sy0, S.sockX, S.sockY, cupRotFor(bi, i), S.rotCup);
         const rd = ft.round ? { cx: ft.cx, cy: ft.cy, r: ft.r } : undefined;
-        out.push({ kind: 'sock', beam: b.n, cup: i + 1, set: C.id, x0: sx0, x1: sx0 + S.sockX, y0: sy0, y1: sy0 + S.sockY, z0: beamTop, z1: sockTop, color: '#3a3d44' });
+        if (!(b.sockSkip && b.sockSkip[i])) out.push({ kind: 'sock', beam: b.n, cup: i + 1, set: C.id, x0: sx0, x1: sx0 + S.sockX, y0: sy0, y1: sy0 + S.sockY, z0: beamTop, z1: sockTop, color: '#3a3d44' });
         if (C.z > padH) out.push({ kind: 'body', beam: b.n, cup: i + 1, set: C.id, x0: ft.x0, x1: ft.x1, y0: ft.y0, y1: ft.y1, z0: sockTop, z1: top - padH, color: '#222224', round: rd, poly: ft.poly });
         out.push({ kind: 'pad', beam: b.n, cup: i + 1, set: C.id, x0: ft.x0, x1: ft.x1, y0: ft.y0, y1: ft.y1, z0: top - padH, z1: top, color: '#c8ccc8', round: rd, poly: ft.poly });
       });
@@ -29023,6 +29236,7 @@ Max Mustermann (Anschrift wie oben)`,
     applyViewAngles(v.theta, v.phi);
   }
   window.__debug_viewPreset = k => applyViewPreset(k);
+  window.__abdexD = () => abtragState && abtragState.dex ? abtragState.dex.D : null;
   window.__abdexLodVol = () => {
     const d = abtragState && abtragState.dex; if (!d || !d.lod) return null;
     const vol = cs => { let v = 0; cs.forEach(c => { const P = c.pos, I = c.idx; for (let t = 0; t < c.nT * 3; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, e = I[t + 2] * 3;
@@ -29265,7 +29479,27 @@ Max Mustermann (Anschrift wie oben)`,
   }
   function showPartCreateError(msg) { const e = el('partCreateError'); e.textContent = msg || ''; e.hidden = !msg; }
   let partCreatePrefill = null;
+  function tablePostFillRows() {
+    const t = tablePostInfo(), on = !!t;
+    ['partCreateDimRow', 'partCreateOffRow', 'partCreateOffHint', 'partCreateTopHint'].forEach(id => { const e = el(id); if (e) e.style.display = on ? 'none' : ''; });
+    const tv = document.querySelector('#partCreatePanel .top-view-row'); if (tv) tv.style.display = on ? 'none' : '';
+    el('partCreatePostHint').hidden = !on; el('partCreatePostRows').hidden = !on;
+    if (!on) { el('partCreatePostRows').innerHTML = ''; return; }
+    const f = v => { const x = String(Math.round(v * 1e6) / 1e6); return currentLang === 'en' ? x : x.replace('.', ','); };
+    el('partCreatePostHint').textContent = T('Tischbelegung erkannt (; TABLEPOSITION POST … im Kopf): ' + t.posts.length + ' Pfosten an den Nullpunkten der O-Zeilen. Maße aus dem Kopf vorbelegt' + (t.len ? '' : ' – Länge X bitte eingeben') + '.',
+      'Table layout detected (; TABLEPOSITION POST … in the header): ' + t.posts.length + ' posts at the origins of the O lines. Dimensions pre-filled from the header' + (t.len ? '' : ' – please enter length X') + '.');
+    const zz = t.h;
+    el('partCreatePostRows').innerHTML = t.posts.map((q, k) => '<div class="tool-data-row part-create-post-row" data-k="' + k + '">' +
+      '<div class="part-create-post-name">' + escapeHtml(T('Pfosten ', 'Post ') + (k + 1)) + '</div>' +
+      '<label class="tool-data-field">X (mm)<input type="text" class="filename-input" inputmode="decimal" spellcheck="false" data-ax="x" value="' + (t.len ? f(t.len) : '') + '"></label>' +
+      '<label class="tool-data-field">Y (mm)<input type="text" class="filename-input" inputmode="decimal" spellcheck="false" data-ax="y" value="' + f(t.w) + '"></label>' +
+      '<label class="tool-data-field">Z (mm)<input type="text" class="filename-input" inputmode="decimal" spellcheck="false" data-ax="z" value="' + f(zz) + '"></label>' +
+      '<label class="tool-data-field">' + escapeHtml(T('Lage X / Y (O-Zeile)', 'Position X / Y (O line)')) + '<input type="text" class="filename-input" readonly tabindex="-1" data-ax="pos" value="' + f(q.x) + ' / ' + f(q.y) + '"></label>' +
+      '</div>').join('');
+  }
+  window.__tablePostRows = () => Array.from(document.querySelectorAll('#partCreatePostRows .part-create-post-row')).map(r => ({ x: r.querySelector('[data-ax=x]').value, y: r.querySelector('[data-ax=y]').value, z: r.querySelector('[data-ax=z]').value, pos: r.querySelector('[data-ax=pos]').value }));
   function fillPartCreateFromProgram() {
+    tablePostFillRows();
     const pf = programPartPrefill();
     partCreatePrefill = null;
     if (!pf) return;
@@ -29300,7 +29534,47 @@ Max Mustermann (Anschrift wie oben)`,
     });
   });
   el('btnPartCreateTopRemove').addEventListener('click', () => { partCreateTop = null; refreshPartCreateTopUI(); });
+  function createTablePostPart(opts) {
+    const t = tablePostInfo();
+    const rows = Array.from(document.querySelectorAll('#partCreatePostRows .part-create-post-row'));
+    const num = (r, ax) => { const v = String(r.querySelector('[data-ax=' + ax + ']').value).trim().replace(',', '.'); const n = v === '' ? NaN : Number(v); return isFinite(n) ? n : null; };
+    const P = rows.map((r, k) => ({ o: t.posts[k], x: num(r, 'x'), y: num(r, 'y'), z: num(r, 'z') }));
+    if (!P.length || P.some(q => !q.o)) { showPartCreateError(T('Keine Pfosten gefunden.', 'No posts found.')); return; }
+    if (P.some(q => !(q.x > 0) || !(q.y > 0))) { showPartCreateError(T('X und Y müssen bei allen Pfosten größer 0 sein.', 'X and Y must be greater than 0 for all posts.')); return; }
+    if (P.some(q => q.z === null || !q.z)) { showPartCreateError(T('Bitte für Z bei allen Pfosten eine Zahl ungleich 0 eingeben.', 'Please enter a non-zero number for Z for all posts.')); return; }
+    if (P.some(q => Math.abs(q.z - P[0].z) > 1e-9)) { showPartCreateError(T('Z muss bei allen Pfosten gleich sein.', 'Z must be the same for all posts.')); return; }
+    const zz = P[0].z;
+    const n = v => String(Math.round(v * 1e6) / 1e6);
+    const L = ['0', 'SECTION', '2', 'ENTITIES'];
+    P.forEach(q => { const x0 = q.o.x, y0 = q.o.y, x1 = x0 + q.x, y1 = y0 + q.y; [[x0, y0, x1, y0], [x1, y0, x1, y1], [x1, y1, x0, y1], [x0, y1, x0, y0]].forEach(e => L.push('0', 'LINE', '8', 'Kontur', '10', n(e[0]), '20', n(e[1]), '30', '0', '11', n(e[2]), '21', n(e[3]), '31', '0')); });
+    L.push('0', 'ENDSEC', '0', 'EOF');
+    loadDxfText(L.join('\r\n') + '\r\n', T('Tischbelegung_', 'Table_layout_') + P.length + T('_Pfosten.DXF', '_posts.DXF'));
+    const S = P.map(q => ({ x: q.o.x, y: q.o.y, l: q.x, w: q.y })).sort((a, b) => a.y - b.y || a.x - b.x);
+    const A = q => ({ x: q.x, y: q.y, z: 0 }), B = q => ({ x: q.x + q.l, y: q.y, z: 0 }), C = q => ({ x: q.x + q.l, y: q.y + q.w, z: 0 }), D = q => ({ x: q.x, y: q.y + q.w, z: 0 });
+    const loop = [];
+    S.forEach(q => loop.push(A(q), B(q), C(q), D(q)));
+    for (let k = S.length - 1; k >= 1; k--) loop.push(A(S[k]), D(S[k - 1]));
+    dxfKonturLoop = loop;
+    const xs = S.map(q => q.x).concat(S.map(q => q.x + q.l)), ys = S.map(q => q.y).concat(S.map(q => q.y + q.w));
+    dxfCreatedPart = { x: Math.max(...xs) - Math.min(...xs), y: Math.max(...ys) - Math.min(...ys), z: zz, table: { posts: P.map(q => ({ x: q.o.x, y: q.o.y, l: q.x, w: q.y })) } };
+    dxfOffset = { x: 0, y: 0, z: 0 };
+    if (programDimFamily(activeMachineTypeName) === 'scm' && !isScmAbsolutName(activeMachineTypeName)) dxfOffset = { x: 0, y: 0, z: zz > 0 ? -zz : 0 };
+    dxfPartType = 'post'; applyPartDefaultsToState('post');
+    partCreatePrefill = null;
+    dxfTopView = null; dxfTopFrontDown = false;
+    dxfThickness = zz;
+    const pd = dxfPartDefaults.parts[dxfPartType] || dxfPartDefaults.parts.undefined;
+    dxfThicknessTransparency = pd.transparency;
+    dxfThicknessEverConfirmed = true;
+    recomputeMortise();
+    bakeParams = null;
+    updateDxfUI();
+    requestRender();
+    partCreatePanel.classList.remove('open');
+    if (!(opts && opts.auto)) setAbtragOn(el('partCreateAbtrag').checked);
+  }
   function createRectPart(opts) {
+    if (isTablePostProgram() && !el('partCreatePostRows').hidden) return createTablePostPart(opts);
     const X = partCreateNum('partCreateX'), Y = partCreateNum('partCreateY'), Z = partCreateNum('partCreateZ');
     if (!(X > 0) || !(Y > 0)) { showPartCreateError(T('X und Y müssen größer 0 sein.', 'X and Y must be greater than 0.')); return; }
     if (Z === null) { showPartCreateError(T('Bitte für Z eine Zahl eingeben (auch negativ möglich).', 'Please enter a number for Z (negative is possible).')); return; }
