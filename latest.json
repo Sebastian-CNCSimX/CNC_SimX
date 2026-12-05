@@ -1,7 +1,7 @@
 {
-  "release": 430,
-  "timestamp": "05.12.2026, 13:50 Uhr",
+  "release": 431,
+  "timestamp": "05.12.2026, 15:00 Uhr",
   "htmlUrl": "https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/CNC_Simulation.html",
-  "sha256": "9a82782fa1272f510bb97d01b18bd31e6c54fd5a635b8afb331f5010c34a0f68",
-  "version": "26.12.13"
+  "sha256": "f8b09fde46fa45e612a9a9152d9e81c298845ed062342ae328e4f51a22e039eb",
+  "version": "26.12.14"
 }

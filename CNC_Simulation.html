@@ -1597,6 +1597,9 @@
   .speed-custom-input.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .speed-custom-input.invalid { border-color: #d33; box-shadow: inset 0 0 0 1px #d33; }
   .speed-custom-x { font-size: 11.5px; color: var(--font-speed, var(--ink-muted)); }
+  
+  .feed-scale-cap { font-size: 11.5px; font-weight: 600; color: var(--font-speed, var(--ink-muted)); white-space: nowrap; }
+  .speed-custom-input.feed-scale-input { width: 58px; }
   .jump-group input[type="number"] {
     width: 104px;
     height: 26px;
@@ -2501,7 +2504,7 @@
         <button class="speed-btn" data-speed="10" type="button">10x</button>
         <button class="speed-btn" data-speed="20" type="button">20x</button>
         
-        <span class="speed-custom" id="speedCustomWrap" title="Eigene Geschwindigkeit (0,1 bis 100, eine Nachkommastelle, Komma oder Punkt) - Enter übernimmt" data-i18n-en-title="Custom speed (0.1 to 100, one decimal place, comma or point) - Enter applies"><input type="text" id="speedCustomInput" class="speed-custom-input" inputmode="decimal" spellcheck="false" autocomplete="off" maxlength="8"><span class="speed-custom-x">x</span></span>
+        <span class="speed-custom feed-scale" id="feedScaleWrap" title="Vorschubskalierung (FEED_SCALE des Maschinentyps): F bzw. V aus dem Programm × Faktor = mm/min, 0,01 bis 100000 – gilt nur bei 1x (Echtzeit). Enter übernimmt" data-i18n-en-title="Feed scaling (FEED_SCALE of the machine type): F or V from the program × factor = mm/min, 0.01 to 100000 – only applies at 1x (real time). Enter applies"><span class="feed-scale-cap">F ×</span><input type="text" id="feedScaleInput" class="speed-custom-input feed-scale-input" inputmode="decimal" spellcheck="false" autocomplete="off" maxlength="10"></span>
       </div>
       <div class="jump-group">
         <label for="jumpLineInput" data-i18n-en="Jump to line:">Sprung in Zeile:</label>
@@ -3011,6 +3014,16 @@
   </div>
 </div>
 
+<div class="paste-panel" id="feedMissingPanel">
+  <div class="paste-card">
+    <h3 data-i18n-en="No feed in the program">Kein Vorschub im Programm</h3>
+    <p data-i18n-en="No G-code line of this program contains a feed (F or V). 1x can therefore not run in real time – the simulation runs point by point.">In keiner G-Code-Zeile dieses Programms steht ein Vorschub (F bzw. V). 1x kann deshalb nicht in Echtzeit laufen – die Simulation läuft Punkt für Punkt.</p>
+    <div class="paste-actions">
+      <button class="btn primary" id="btnFeedMissingOk" type="button">Ok</button>
+    </div>
+  </div>
+</div>
+
 <div class="paste-panel" id="mtHelpPanel">
   <div class="paste-card wide">
     <h3 data-i18n-en="Help – machine types">Hilfe – Maschinentypen</h3>
@@ -3054,6 +3067,8 @@ IJMODE=absolute
 <tr><td><code>Z_SAFETYSAW4AXIS=500</code></td><td>4-Achs-Säge (Säge mit „4-Achs“ im Werkzeugkommentar): bis zur ersten Z-Zeile und am Ende auf Materialoberkante + Wert, senkrecht über dem Startpunkt.</td></tr>
 <tr><td><code>PRK=300</code></td><td><code>Z=PRK</code> („so hoch wie möglich“) fährt auf Werkstückoberkante + Wert (Biesse).</td></tr>
 <tr><td><code>G0_SCM_Z=200</code></td><td>Nur Maschinentypen mit „SCM“ im Namen: Jeder Eilgang (G0) fährt erst senkrecht auf Werkstückoberkante + Wert, dann quer, dann senkrecht auf das Ziel – so wird er gezeichnet und auf Kollision geprüft. Ohne die Zeile wird der Eilgang als gerade Linie geprüft.</td></tr>
+<tr><td><code>G0_REAL=40000</code></td><td>Eilgang in mm/min für die Echtzeit-Wiedergabe bei 1x (Release 431). Ohne die Zeile gilt 40000.</td></tr>
+<tr><td><code>FEED_SCALE=1</code></td><td>Faktor für den Vorschub aus dem Programm (F bzw. V × Faktor = mm/min), z. B. 1000, wenn die Maschine in m/min programmiert wird. Gilt nur bei 1x; im Feld „F ×“ neben den Geschwindigkeiten änderbar. Ohne die Zeile gilt 1.</td></tr>
 </table>
 <p class="mt-help-note">Fehlt eine Parameterzeile, gilt der Standard bzw. passiert nichts.</p>
 
@@ -3106,6 +3121,8 @@ IJMODE=absolute
 <tr><td><code>Z_SAFETYSAW4AXIS=500</code></td><td>4-axis saw (saw with "4-Achs" in the tool comment): up to the first Z line and at the end at material top + value, vertically above the start point.</td></tr>
 <tr><td><code>PRK=300</code></td><td><code>Z=PRK</code> ("as high as possible") moves to workpiece top + value (Biesse).</td></tr>
 <tr><td><code>G0_SCM_Z=200</code></td><td>Only machine types with "SCM" in the name: every rapid move (G0) first goes straight up to workpiece top + value, then across, then straight down to the target – drawn and checked for collisions that way. Without the line the rapid move is checked as a straight line.</td></tr>
+<tr><td><code>G0_REAL=40000</code></td><td>Rapid feed in mm/min for real-time playback at 1x (release 431). Without the line 40000 applies.</td></tr>
+<tr><td><code>FEED_SCALE=1</code></td><td>Factor for the feed from the program (F or V × factor = mm/min), e.g. 1000 if the machine is programmed in m/min. Only applies at 1x; can be changed in the "F ×" field next to the speeds. Without the line 1 applies.</td></tr>
 </table>
 <p class="mt-help-note">Without a parameter line the default applies or nothing happens.</p>
 <h4>Special names</h4>
@@ -9024,7 +9041,9 @@ IJMODE=absolute
         cornerRadiusMarker: parseCornerRadiusMarker(blockLines),
         zSafetySaw4: parseSwivelParam(blockLines, 'Z_SAFETYSAW4AXIS'),
         prk: parseSwivelParam(blockLines, 'PRK'),
-        g0ScmZ: parseSwivelParam(blockLines, 'G0_SCM_Z')
+        g0ScmZ: parseSwivelParam(blockLines, 'G0_SCM_Z'),
+        g0Real: parseSwivelParam(blockLines, 'G0_REAL'),
+        feedScale: parseSwivelParam(blockLines, 'FEED_SCALE')
       });
     }
     return result;
@@ -9313,7 +9332,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 430;
+  const APP_RELEASE_NUMBER = 431;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9322,8 +9341,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '05.12.2026, 13:50 Uhr';
-  const APP_VERSION = '26.12.13';
+  const APP_RELEASE_TIMESTAMP = '05.12.2026, 15:00 Uhr';
+  const APP_VERSION = '26.12.14';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -9408,6 +9427,8 @@ C*1
 IJMODE=absolute
 CORNERRADIUS=BR=
 PRK=300
+G0_REAL=40000
+FEED_SCALE=1
 [/MACHINETYPE Name="Biesse"]
 
 [MACHINETYPE Name="Biesse CIX"]
@@ -9433,6 +9454,8 @@ C*-1
 [/CALCMACHINE]
 IJMODE=absolute
 CORNERRADIUS=BR=
+G0_REAL=40000
+FEED_SCALE=1
 [/MACHINETYPE Name="Biesse CIX"]
 
 [MACHINETYPE Name="FORMAT4"]
@@ -9446,6 +9469,8 @@ Y*1
 Z*1
 [/CALCMACHINE]
 CORNERRADIUS=E
+G0_REAL=40000
+FEED_SCALE=1
 [/MACHINETYPE Name="FORMAT4"]
 
 [MACHINETYPE Name="FORMAT4 {}#"]
@@ -9479,6 +9504,8 @@ Z*1
 CORNERRADIUS=R
 SWIVELANGLE=50
 SWIVELZERO=180
+G0_REAL=40000
+FEED_SCALE=1
 [/MACHINETYPE Name="FORMAT4 {}#"]
 
 [MACHINETYPE Name="HolzHer"]
@@ -9496,6 +9523,8 @@ X*1
 Y*1
 Z*1
 [/CALCMACHINE]
+G0_REAL=40000
+FEED_SCALE=1
 [/MACHINETYPE Name="HolzHer"]
 
 [MACHINETYPE Name="HolzHer Saugertisch"]
@@ -9513,6 +9542,8 @@ X*1
 Y*1
 Z*1
 [/CALCMACHINE]
+G0_REAL=40000
+FEED_SCALE=1
 [/MACHINETYPE Name="HolzHer Saugertisch"]
 
 [MACHINETYPE Name="HolzHer A/C Versatz"]
@@ -9532,6 +9563,8 @@ Z*1
 A-44.75
 C-57.05
 [/CALCMACHINE]
+G0_REAL=40000
+FEED_SCALE=1
 [/MACHINETYPE Name="HolzHer A/C Versatz"]
 
 [MACHINETYPE Name="HOMAG"]
@@ -9560,6 +9593,8 @@ Z*1
 [/CALCMACHINE]
 CORNERRADIUS=G302 I
 Z_SAFETYSAW4AXIS=500
+G0_REAL=40000
+FEED_SCALE=1
 [/MACHINETYPE Name="HOMAG"]
 
 [MACHINETYPE Name="Houfek"]
@@ -9575,6 +9610,8 @@ X*1
 Y*1
 Z*1
 [/CALCMACHINE]
+G0_REAL=40000
+FEED_SCALE=1
 [/MACHINETYPE Name="Houfek"]
 
 [MACHINETYPE Name="KRC"]
@@ -9587,6 +9624,8 @@ Z*1
 C*-1
 [/CALCMACHINE]
 IJMODE=incremental
+G0_REAL=40000
+FEED_SCALE=1
 [/MACHINETYPE Name="KRC"]
 
 [MACHINETYPE Name="MAKA"]
@@ -9602,6 +9641,8 @@ Y*1
 Z*1
 [/CALCMACHINE]
 CORNERRADIUS=P71:
+G0_REAL=40000
+FEED_SCALE=1
 [/MACHINETYPE Name="MAKA"]
 
 [MACHINETYPE Name="MKM"]
@@ -9614,6 +9655,8 @@ X*1
 Y*1
 Z*1
 [/CALCMACHINE]
+G0_REAL=40000
+FEED_SCALE=1
 [/MACHINETYPE Name="MKM"]
 
 [MACHINETYPE Name="Reichenbacher"]
@@ -9628,6 +9671,8 @@ Y*1
 Z*1
 [/CALCMACHINE]
 SWIVELANGLE=45
+G0_REAL=40000
+FEED_SCALE=1
 [/MACHINETYPE Name="Reichenbacher"]
 
 [MACHINETYPE Name="SCM"]
@@ -9657,6 +9702,8 @@ Z*1
 IJMODE=absolute
 CORNERRADIUS=GFIL r=
 G0_SCM_Z=200
+G0_REAL=40000
+FEED_SCALE=1
 [/MACHINETYPE Name="SCM"]
 
 [MACHINETYPE Name="SCM absolut"]
@@ -9687,6 +9734,8 @@ H*1
 IJMODE=absolute
 CORNERRADIUS=GFIL r=
 G0_SCM_Z=200
+G0_REAL=40000
+FEED_SCALE=1
 [/MACHINETYPE Name="SCM absolut"]
 
 [MACHINETYPE Name="SCM Movepart"]
@@ -9716,6 +9765,8 @@ Z*1
 IJMODE=absolute
 CORNERRADIUS=GFIL r=
 G0_SCM_Z=200
+G0_REAL=40000
+FEED_SCALE=1
 [/MACHINETYPE Name="SCM Movepart"]
 `;
   // SIM_SAVE:MACHINETYPES_DEFAULT:END
@@ -9728,7 +9779,7 @@ G0_SCM_Z=200
   function loadPersistedMachineTypesConfig() {
     try {
       const saved = window.localStorage.getItem(LS_KEY_MACHINETYPES_CONFIG);
-      return saved != null ? migrateHolzHerTable430(migrateScmG0Z426(migrateBiesseNpv416(migrateBiessePrk414(migrateHomagSaw411(migrateScmMovepartO401(migrateScmMovepart400(migrateScmH397(migrateScmC0Rule(migrateScmC1Rule(migrateScmORule(migrateFormat4WRules(migrateFormat4SwivelBlock(migrateBiesseCixBlock(saved)))))))))))))) : DEFAULT_MACHINETYPES_TEXT;
+      return saved != null ? migrateFeedReal431(migrateHolzHerTable430(migrateScmG0Z426(migrateBiesseNpv416(migrateBiessePrk414(migrateHomagSaw411(migrateScmMovepartO401(migrateScmMovepart400(migrateScmH397(migrateScmC0Rule(migrateScmC1Rule(migrateScmORule(migrateFormat4WRules(migrateFormat4SwivelBlock(migrateBiesseCixBlock(saved))))))))))))))) : DEFAULT_MACHINETYPES_TEXT;
     } catch (e) {
       return DEFAULT_MACHINETYPES_TEXT;
     }
@@ -9965,6 +10016,29 @@ G0_SCM_Z=200
     return out;
   }
   var LS_KEY_MIGRATION_HOLZHER_TABLE430 = 'cncsim.migration.holzherTable430';
+  var LS_KEY_MIGRATION_FEED_REAL431 = 'cncsim.migration.feedReal431';
+  function migrateFeedReal431(text) {
+    try { if (window.localStorage.getItem(LS_KEY_MIGRATION_FEED_REAL431)) return text; } catch (e) { return text; }
+    let out = text;
+    const nl = out.indexOf('\r\n') !== -1 ? '\r\n' : '\n';
+    const re = /\[MACHINETYPE Name="([^"]*)"\]/g; let m; const names = [];
+    while ((m = re.exec(out))) names.push(m[1]);
+    names.forEach(nm => {
+      const openTag = '[MACHINETYPE Name="' + nm + '"]', endTag = '[/MACHINETYPE Name="' + nm + '"]';
+      const start = out.indexOf(openTag), end = start === -1 ? -1 : out.indexOf(endTag, start);
+      if (start === -1 || end === -1) return;
+      const body = out.slice(start, end);
+      let add = '';
+      if (!/^\s*G0_REAL\s*=/im.test(body)) add += 'G0_REAL=40000' + nl;
+      if (!/^\s*FEED_SCALE\s*=/im.test(body)) add += 'FEED_SCALE=1' + nl;
+      if (!add) return;
+      const before = out.slice(0, end), sep = /\r?\n$/.test(before) ? '' : nl;
+      out = before + sep + add + out.slice(end);
+    });
+    if (out !== text) { try { window.localStorage.setItem(LS_KEY_MACHINETYPES_CONFIG, out); } catch (e) {  } }
+    try { window.localStorage.setItem(LS_KEY_MIGRATION_FEED_REAL431, '1'); } catch (e) {  }
+    return out;
+  }
   function migrateHolzHerTable430(text) {
     try { if (window.localStorage.getItem(LS_KEY_MIGRATION_HOLZHER_TABLE430)) return text; } catch (e) { return text; }
     let out = text;
@@ -12313,6 +12387,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       if (typeof renderProgramListUI === 'function') setTimeout(renderProgramListUI, 0);
     }
     persistActiveMachineTypeName(activeMachineTypeName);
+    if (typeof window.__feedScaleFieldRefresh === 'function') window.__feedScaleFieldRefresh();
     setMachineTypePending(false);
     displayCurrentProgram();
   }
@@ -12686,7 +12761,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       return k;
     };
     for (let n = 0; n < S.tool.length; n++) {
-      const i = S.idx[n];
+      const i = Math.ceil(S.idx[n] - 1e-9);
       if (i < 0 || !list[i] || list[i].lineIdx == null) continue;
       const d = postTurns((((qCur - postQuarterOfLine(list[i].lineIdx)) % 4) + 4) % 4);
       if (!d) continue;
@@ -14127,6 +14202,14 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 431, version: '26.12.14', date: '05.12.2026', items: [
+      { de: 'Bei 1x läuft die Simulation in Echtzeit: Das Werkzeug fährt mit dem Vorschub aus dem Programm (F bzw. V), Eilgänge mit „G0_REAL“ (Standard 40000 mm/min).',
+        en: 'At 1x the simulation runs in real time: the tool moves at the feed from the program (F or V), rapid moves at "G0_REAL" (default 40000 mm/min).' },
+      { de: 'Neues Feld „F ×“ (Vorschubskalierung, z. B. 1000 bei m/min) statt der eigenen Geschwindigkeit; der Wert gehört zum Maschinentyp („FEED_SCALE“).',
+        en: 'New field "F ×" (feed scaling, e.g. 1000 for m/min) instead of the custom speed; the value belongs to the machine type ("FEED_SCALE").' },
+      { de: 'Steht im Programm kein Vorschub, kommt beim Abspielen mit 1x ein Hinweis; danach läuft es Punkt für Punkt.',
+        en: 'If the program has no feed, a note appears when playing at 1x; afterwards it runs point by point.' }
+    ] },
     { release: 430, version: '26.12.13', date: '04.12.2026', items: [
       { de: 'Tischbelegung mit mehreren Pfosten (Kopfzeile „; TABLEPOSITION POST DIMENSION …“): jeder Pfosten liegt an seiner O-Zeile, dreht beim Seitenwechsel auf der Stelle; „Bauteil erstellen“ fragt die Maße je Pfosten ab.',
         en: 'Table layout with several posts (header line "; TABLEPOSITION POST DIMENSION …"): each post sits at its O line and turns in place on a side change; "Create part" asks for the dimensions of each post.' },
@@ -18585,6 +18668,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     };
   }
   const ABDEX_STEP_DEG = 1;
+  const ABDEX_RT_SEG = 50;
   function abdexToolSlices(q, rp) {
     const L = q.toolLength > 0 ? q.toolLength : 100, R = q.toolRadius;
     if (!rp) return [0, L, R, R];
@@ -18680,9 +18764,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         }
       }
       segs.forEach((g, k) => {
-        push(g.a, [0, 0, 1], [g.b[0] - g.a[0], g.b[1] - g.a[1], g.b[2] - g.a[2]], g.t, g.idx);
+        const gv = [g.b[0] - g.a[0], g.b[1] - g.a[1], g.b[2] - g.a[2]], gn = Math.max(1, Math.min(400, Math.ceil(Math.hypot(gv[0], gv[1], gv[2]) / ABDEX_RT_SEG - 1e-9)));
+        for (let m = 0; m < gn; m++) push([g.a[0] + gv[0] * m / gn, g.a[1] + gv[1] * m / gn, g.a[2] + gv[2] * m / gn], [0, 0, 1], [gv[0] / gn, gv[1] / gn, gv[2] / gn], g.t, m === gn - 1 ? g.idx : g.idx - 1 + (m + 1) / gn);
         const arc = extra[k];
-        if (arc) for (let m = 0; m + 1 < arc.length; m++) push(arc[m], [0, 0, 1], [arc[m + 1][0] - arc[m][0], arc[m + 1][1] - arc[m][1], 0], g.t, segs[k + 1].idx);
+        if (arc) { const ai = Math.min(segs[k + 1].idx, Math.max(g.idx, segs[k + 1].idx - 1) + 1e-6); for (let m = 0; m + 1 < arc.length; m++) push(arc[m], [0, 0, 1], [arc[m + 1][0] - arc[m][0], arc[m + 1][1] - arc[m][1], 0], g.t, ai); }
       });
       compRun.length = 0;
     };
@@ -18713,17 +18798,18 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       if (vertical && (q.comp === 'left' || q.comp === 'right')) { compRun.push({ p, q, t, idx: i }); continue; }
       flushComp();
       const dot = Math.max(-1, Math.min(1, a0[0] * a1[0] + a0[1] * a1[1] + a0[2] * a1[2]));
-      const n = Math.max(1, Math.min(180, Math.ceil(Math.acos(dot) / (ABDEX_STEP_DEG * Math.PI / 180) - 1e-9)));
+      const segL = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z);
+      const n = Math.max(1, Math.min(180, Math.ceil(Math.acos(dot) / (ABDEX_STEP_DEG * Math.PI / 180) - 1e-9)), Math.min(400, Math.ceil(segL / ABDEX_RT_SEG - 1e-9)));
       const v = [(q.x - p.x) / n, (q.y - p.y) / n, (q.z - p.z) / n];
       for (let m = 0; m < n; m++) {
         const f0 = m / n, fm = (m + 0.5) / n;
         let a = n === 1 ? (dot > 0.99999 ? a1 : [(a0[0] + a1[0]) / 2, (a0[1] + a1[1]) / 2, (a0[2] + a1[2]) / 2]) : [a0[0] + (a1[0] - a0[0]) * fm, a0[1] + (a1[1] - a0[1]) * fm, a0[2] + (a1[2] - a0[2]) * fm];
         const l = Math.hypot(a[0], a[1], a[2]) || 1; a = [a[0] / l, a[1] / l, a[2] / l];
-        push([p.x + (q.x - p.x) * f0, p.y + (q.y - p.y) * f0, p.z + (q.z - p.z) * f0], a, v, t, i);
+        push([p.x + (q.x - p.x) * f0, p.y + (q.y - p.y) * f0, p.z + (q.z - p.z) * f0], a, v, t, m === n - 1 ? i : i - 1 + (m + 1) / n);
       }
     }
     flushComp();
-    return { steps: Float64Array.from(steps), tool: Int32Array.from(tool), idx: Int32Array.from(idxOf), tools };
+    return { steps: Float64Array.from(steps), tool: Int32Array.from(tool), idx: Float64Array.from(idxOf), tools };
   }
   const abdexChainSnaps = new Map();
   function abdexChainSnapPut(key, snap) {
@@ -18763,7 +18849,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const bounds = [];
     chain.prev.forEach(pr => { add(abdexBuildSteps(pr.pts, () => false, profileOf), pr.flip, () => -1); bounds.push(tool.length); });
     add(cur, false, i => i); bounds.push(tool.length);
-    return { steps: Float64Array.from(steps), tool: Int32Array.from(tool), idx: Int32Array.from(idx), tools, bounds };
+    return { steps: Float64Array.from(steps), tool: Int32Array.from(tool), idx: Float64Array.from(idx), tools, bounds };
   }
   function abdexGridH(box, rays) {
     const X = box.x1 - box.x0, Y = box.y1 - box.y0, Z = box.z1 - box.z0;
@@ -20055,7 +20141,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       abtragMesh = null; abtragMeshTarget = -1;
       if (!abtragState) return null;
     }
-    const target = points.length ? abtragState.offset + scrubIdx : -1;
+    const target = points.length ? abtragState.offset + scrubIdx + rtInterp() : -1;
     if (abtragMesh && target === abtragMeshTarget) return abtragMesh;
     const now = performance.now();
     if (abtragMesh && playing && now - abtragLastBuild < 200) {
@@ -21004,7 +21090,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
 
   function drawMarker(proj) {
     if (abtragPathHidden()) return;
-    const p = points[scrubIdx];
+    const p = rtToolPoint();
     if (!p) return;
     const s = proj(toRender(p));
     if (!s) return;
@@ -21261,7 +21347,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const occ = bodyOccluder;
     const tStart = performance.now();
     window.__lastToolOcclusion = null;
-    { const pu = points[scrubIdx]; if (pu && pu.uf && (showTool || showToolHolder)) { drawUfOccluded(pu, camPos, basis, w, h); return; } }
+    { const pu = rtToolPoint(); if (pu && pu.uf && (showTool || showToolHolder)) { drawUfOccluded(pu, camPos, basis, w, h); return; } }
     if (!occ || occ.alpha <= 0.001 || (!showTool && !showToolHolder)) { drawTool(proj); return; }
     const cw = canvas.width, ch = canvas.height;
     if (!toolLayerCanvas) toolLayerCanvas = document.createElement('canvas');
@@ -21655,18 +21741,18 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
 
   function drawTool(proj) {
     toolSnapPoints = []; toolSnapRings = [];
-    const p = points[scrubIdx];
+    const p = rtToolPoint();
     if (!p || p.toolRadius == null || p.toolLength == null || p.toolRadius <= 0 || p.toolLength <= 0) return;
     if (!showTool && !showToolHolder) return;
 
     let tipX = p.x, tipY = p.y;
     if (p.comp === 'left' || p.comp === 'right') {
-      const t = tangentAt(scrubIdx);
+      const t = p.__rt ? rtSegDir() : tangentAt(scrubIdx);
       const leftX = -t.y, leftY = t.x;
       const sign = p.comp === 'left' ? 1 : -1;
       tipX = p.x + sign * leftX * p.toolRadius;
       tipY = p.y + sign * leftY * p.toolRadius;
-      const q0 = points[scrubIdx - 1], q1 = points[scrubIdx + 1];
+      const q0 = p.__rt ? null : points[scrubIdx - 1], q1 = p.__rt ? null : points[scrubIdx + 1];
       if (q0 && q1 && !p.rapid && !q1.rapid && q1.comp === p.comp && q1.toolRadius === p.toolRadius) {
         const d1x = p.x - q0.x, d1y = p.y - q0.y, d2x = q1.x - p.x, d2y = q1.y - p.y, L1 = Math.hypot(d1x, d1y), L2 = Math.hypot(d2x, d2y);
         if (L1 > 1e-6 && L2 > 1e-6) {
@@ -21688,7 +21774,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
 
     let tip, axis, top;
     if (p.toolIsBlade && !hasTiltAngles) {
-      const t = sawCutDirectionAt(scrubIdx);
+      const t = sawCutDirectionAt(rtToolIdx());
       axis = { x: t.y, y: -t.x, z: 0 };
       const center = { x: p.x, y: p.y, z: p.z + p.toolRadius };
       const half = p.toolLength / 2;
@@ -21825,6 +21911,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   };
 
   function updateReadout() {
+    if (typeof window.__feedScaleFieldRefresh === 'function') window.__feedScaleFieldRefresh();
     const p = points[scrubIdx];
     transportIdxEl.textContent = points.length ? `${scrubIdx + 1} / ${points.length}` : '0 / 0';
     if (!p) { readoutEl.innerHTML = ''; return; }
@@ -23770,10 +23857,89 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
 
   function updatePlayIcon() { btnPlay.textContent = playing ? '❚❚' : '▶'; }
 
+  var rt = { last: null, acc: 0, frac: 0, feedPts: null, feedHas: false, millHas: false, msgPts: null, resume: false, isoScale: null };
+  var RT_G0_DEFAULT = 40000, RT_POINT_MS = 130;
+  function rtMt() { return typeof getActiveMachineTypeEntry === 'function' ? getActiveMachineTypeEntry() : null; }
+  function rtG0Real() { const mt = rtMt(), v = mt && mt.g0Real; return v > 0 ? v : RT_G0_DEFAULT; }
+  function rtFeedScale() { const mt = rtMt(); if (mt && mt.feedScale > 0) return mt.feedScale; return rt.isoScale > 0 ? rt.isoScale : 1; }
+  function rtScan() { if (rt.feedPts !== points) { rt.feedPts = points; rt.feedHas = points.some(q => !q.rapid && q.f > 0); rt.millHas = points.some(q => !q.rapid); } }
+  function rtHasFeed() { rtScan(); return rt.feedHas; }
+  function rtActive() { return playing && playSpeed === 1 && points.length > 1 && rtHasFeed(); }
+  function rtSegMs(i) {
+    const p = points[i - 1], q = points[i];
+    if (!p || !q) return 0;
+    const L = Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z);
+    if (!(L > 1e-9)) return 0;
+    if (q.rapid) return L / rtG0Real() * 60000;
+    if (!(q.f > 0)) return null;
+    return L / (q.f * rtFeedScale()) * 60000;
+  }
+  function rtInterp() { return rtActive() && scrubIdx < points.length - 1 ? rt.frac : 0; }
+  function rtToolPoint() {
+    const p = points[scrubIdx], f = rtInterp();
+    if (!p || !(f > 0)) return p;
+    const q = points[scrubIdx + 1];
+    if (!q) return p;
+    const L = (u, v) => (typeof u === 'number' && typeof v === 'number') ? u + (v - u) * f : v;
+    return Object.assign({}, q, { x: L(p.x, q.x), y: L(p.y, q.y), z: L(p.z, q.z), a: L(p.a, q.a), b: L(p.b, q.b), c: L(p.c, q.c), __rt: f });
+  }
+  function rtToolIdx() { return rtInterp() > 0 ? scrubIdx + 1 : scrubIdx; }
+  function rtSegDir() {
+    const p = points[scrubIdx], q = points[scrubIdx + 1];
+    const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
+    return d < 1e-6 ? tangentAt(scrubIdx + 1) : { x: dx / d, y: dy / d };
+  }
+  function rtStep(ts) {
+    if (rt.last == null) rt.last = ts;
+    const dt = Math.max(0, Math.min(250, ts - rt.last));
+    rt.last = ts;
+    if (scrubIdx >= points.length - 1) { rt.frac = 0; rt.acc = 0; return false; }
+    rt.acc += dt;
+    const i0 = scrubIdx;
+    let d = 0;
+    while (scrubIdx < points.length - 1) {
+      const i = scrubIdx + 1;
+      if (typeof mpModel !== 'undefined' && mpModel && points[i].mpState !== points[scrubIdx].mpState) { scrubIdx = i; rt.acc = 0; d = 0; break; }
+      d = rtSegMs(i);
+      const dd = d == null ? RT_POINT_MS : d;
+      if (rt.acc + 1e-9 < dd) break;
+      rt.acc -= dd;
+      scrubIdx = i;
+    }
+    rt.frac = scrubIdx < points.length - 1 && d > 0 ? Math.min(1, rt.acc / d) : 0;
+    if (scrubIdx !== i0) { scrubEl.value = String(scrubIdx); updateReadoutAndHighlight(); }
+    requestRender();
+    return true;
+  }
+  function rtFeedMissingCheck() {
+    if (playSpeed !== 1 || points.length < 2) return false;
+    rtScan();
+    if (rt.feedHas || !rt.millHas || rt.msgPts === points) return false;
+    rt.msgPts = points;
+    rt.resume = true;
+    el('feedMissingPanel').classList.add('open');
+    setTimeout(() => { try { el('btnFeedMissingOk').focus(); } catch (e) {  } }, 0);
+    return true;
+  }
+  function rtFeedMissingClose() {
+    const pn = el('feedMissingPanel');
+    if (!pn.classList.contains('open')) return;
+    pn.classList.remove('open');
+    if (rt.resume && !playing && points.length) { rt.resume = false; btnPlay.click(); }
+    rt.resume = false;
+  }
+  el('btnFeedMissingOk').addEventListener('click', rtFeedMissingClose);
+  el('feedMissingPanel').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); rtFeedMissingClose(); } });
+  window.__rt = { active: () => rtActive(), frac: () => rtInterp(), segMs: i => rtSegMs(i), hasFeed: () => rtHasFeed(), g0: () => rtG0Real(), scale: () => rtFeedScale(),
+    tool: () => { const q = rtToolPoint(); return q ? { x: q.x, y: q.y, z: q.z, idx: scrubIdx, frac: rtInterp() } : null; },
+    pts: () => points.map(q => ({ x: q.x, y: q.y, z: q.z, rapid: !!q.rapid, f: q.f })),
+    missing: () => el('feedMissingPanel').classList.contains('open'), ok: rtFeedMissingClose };
+
   function stepPlayback(ts) {
     if (!playing) return;
-    if (typeof mpAnim !== 'undefined' && (mpAnim || (mpModel && mpShown != null && (mpStateNow() !== mpShown || (scrubIdx >= points.length - 1 && mpEndPending()))))) { stepPlayback._last = ts; requestRender(); requestAnimationFrame(stepPlayback); return; }
-    if (!stepPlayback._last) stepPlayback._last = ts;
+    if (typeof mpAnim !== 'undefined' && (mpAnim || (mpModel && mpShown != null && (mpStateNow() !== mpShown || (scrubIdx >= points.length - 1 && mpEndPending()))))) { stepPlayback._last = ts; rt.last = ts; requestRender(); requestAnimationFrame(stepPlayback); return; }
+    if (!stepPlayback._last) { stepPlayback._last = ts; rt.last = null; rt.acc = 0; rt.frac = 0; }
+    if (playSpeed === 1 && rtHasFeed() && rtStep(ts)) { stepPlayback._last = ts; requestAnimationFrame(stepPlayback); return; }
     if (ts - stepPlayback._last > 130 / Math.min(1, playSpeed)) {
       stepPlayback._last = ts;
       if (scrubIdx < points.length - 1) {
@@ -24923,6 +25089,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     machineTypesConfigText = machineTypeEditArea.value;
     machineTypes = CNCSwap.parseMachineTypes(machineTypesConfigText);
     persistMachineTypesConfig(machineTypesConfigText);
+    setTimeout(() => { if (typeof window.__feedScaleFieldRefresh === 'function') window.__feedScaleFieldRefresh(); }, 0);
     checkMachineTypeDuplicates();
     populateMachineTypeSelect(activeMachineTypeName);
     activeMachineTypeName = machineTypeSelect.value;
@@ -28660,6 +28827,7 @@ Max Mustermann (Anschrift wie oben)`,
   btnPlay.addEventListener('click', () => {
     if (points.length <= 1 && scopeMode.type === 'op') { if (!playing) playFromNextPlayableOp(); else { playing = false; updatePlayIcon(); } return; }
     if (!points.length) return;
+    if (!playing && rtFeedMissingCheck()) return;
     playing = !playing;
     updatePlayIcon();
     if (playing) {
@@ -28992,38 +29160,54 @@ Max Mustermann (Anschrift wie oben)`,
     b.addEventListener('click', () => {
       playSpeed = parseFloat(b.dataset.speed) || 1;
       speedButtons.forEach(x => x.classList.toggle('active', x === b));
-      speedCustomInput.classList.remove('active', 'invalid');
       stepPlayback._acc = 0;
     });
   });
-  const SPEED_MIN = 0.1, SPEED_MAX = 100;
-  function parseSpeedInput(text) {
-    const t = String(text == null ? '' : text).trim().replace(/x$/i, '').trim().replace(',', '.');
-    const m = t.match(/^(\d*)(?:\.(\d*))?$/);
-    if (!m || (!m[1] && !m[2])) return null;
-    const ip = parseInt(m[1] || '0', 10), fr = m[2] || '';
-    let tenths = ip * 10 + (fr.length ? parseInt(fr[0], 10) : 0);
-    if (fr.length > 1 && parseInt(fr[1], 10) >= 5) tenths += 1;
-    const v = tenths / 10;
-    return v >= SPEED_MIN - 1e-9 && v <= SPEED_MAX + 1e-9 ? v : null;
+  const FEED_SCALE_MIN = 0.01, FEED_SCALE_MAX = 100000;
+  function parseFeedScaleInput(text) {
+    const t = String(text == null ? '' : text).trim().replace(/^f\s*[x×]?\s*/i, '').replace(',', '.');
+    if (!/^\d*(?:\.\d*)?$/.test(t) || !/\d/.test(t)) return null;
+    const v = Math.round(parseFloat(t) * 1e6) / 1e6;
+    return v >= FEED_SCALE_MIN - 1e-12 && v <= FEED_SCALE_MAX + 1e-9 ? v : null;
   }
-  window.__parseSpeedInput = parseSpeedInput;
-  const fmtSpeed = v => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', currentLang === 'en' ? '.' : ','));
-  const speedCustomInput = el('speedCustomInput');
-  function applySpeedCustomInput() {
-    const raw = speedCustomInput.value;
-    if (!raw.trim()) { speedCustomInput.classList.remove('invalid'); return; }
-    const v = parseSpeedInput(raw);
-    if (v == null) { speedCustomInput.classList.add('invalid'); return; }
-    speedCustomInput.classList.remove('invalid');
-    speedCustomInput.value = fmtSpeed(v);
-    playSpeed = v;
-    stepPlayback._acc = 0;
-    speedButtons.forEach(x => x.classList.remove('active'));
-    speedCustomInput.classList.add('active');
+  window.__parseFeedScaleInput = parseFeedScaleInput;
+  const fmtFeedScale = v => String(v).replace('.', currentLang === 'en' ? '.' : ',');
+  const feedScaleInput = el('feedScaleInput');
+  function feedScaleFieldRefresh() {
+    if (!feedScaleInput || document.activeElement === feedScaleInput) return;
+    const t = fmtFeedScale(rtFeedScale());
+    if (feedScaleInput.value !== t) feedScaleInput.value = t;
+    feedScaleInput.classList.remove('invalid');
   }
-  speedCustomInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applySpeedCustomInput(); speedCustomInput.blur(); } e.stopPropagation(); });
-  speedCustomInput.addEventListener('change', applySpeedCustomInput);
+  window.__feedScaleFieldRefresh = feedScaleFieldRefresh;
+  function setActiveFeedScale(v) {
+    const mt = getActiveMachineTypeEntry();
+    if (!mt) { rt.isoScale = v; return; }
+    const openTag = '[MACHINETYPE Name="' + mt.name + '"]', endTag = '[/MACHINETYPE Name="' + mt.name + '"]';
+    let txt = machineTypesConfigText;
+    const lo = txt.toLowerCase(), start = lo.indexOf(openTag.toLowerCase()), end = start === -1 ? -1 : lo.indexOf(endTag.toLowerCase(), start);
+    if (start === -1 || end === -1) { rt.isoScale = v; return; }
+    const nl = txt.indexOf('\r\n') !== -1 ? '\r\n' : '\n';
+    let body = txt.slice(start, end);
+    if (/^[ \t]*FEED_SCALE[ \t]*=.*$/im.test(body)) body = body.replace(/^[ \t]*FEED_SCALE[ \t]*=.*$/im, 'FEED_SCALE=' + v);
+    else body += (/\r?\n$/.test(body) ? '' : nl) + 'FEED_SCALE=' + v + nl;
+    txt = txt.slice(0, start) + body + txt.slice(end);
+    machineTypesConfigText = txt;
+    machineTypes = CNCSwap.parseMachineTypes(machineTypesConfigText);
+    persistMachineTypesConfig(machineTypesConfigText);
+  }
+  function applyFeedScaleInput() {
+    const v = parseFeedScaleInput(feedScaleInput.value);
+    if (v == null) { feedScaleInput.classList.add('invalid'); return false; }
+    feedScaleInput.classList.remove('invalid');
+    setActiveFeedScale(v);
+    feedScaleInput.value = fmtFeedScale(rtFeedScale());
+    return true;
+  }
+  feedScaleInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (applyFeedScaleInput()) feedScaleInput.blur(); } e.stopPropagation(); });
+  feedScaleInput.addEventListener('change', applyFeedScaleInput);
+  feedScaleInput.addEventListener('blur', () => setTimeout(feedScaleFieldRefresh, 0));
+  feedScaleFieldRefresh();
   window.__getPlaySpeed = () => playSpeed;
 
   btnJumpLine.addEventListener('click', jumpToLine);
