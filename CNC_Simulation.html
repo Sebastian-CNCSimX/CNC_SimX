@@ -1716,6 +1716,24 @@
   #machineTablePanel .settings-tabs { margin-bottom: 8px; }
   .mt-cup-grid { display: grid; grid-template-columns: 230px minmax(0, 1fr) 270px; gap: 16px; align-items: start; }
   
+  .mt-pin-info { font-size: 13px; line-height: 1.7; margin: 6px 0 10px; }
+  .mt-pin-info b { font-weight: 600; }
+  #mtPinTop { background: var(--panel-2); border-radius: 8px; }
+  #pinEditPanel .paste-card.wide { width: min(1200px, 98vw); }
+  .pin-edit-grid { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 12px; align-items: start; }
+  .pin-hl-wrap { position: relative; border-radius: 8px; background: var(--panel-2); }
+  .pin-hl-wrap #pinEditArea { position: relative; z-index: 1; display: block; width: 100%; height: 440px; box-sizing: border-box; margin: 0; padding: 10px; border: 1px solid #c9ced6; border-radius: 8px;
+    background: transparent; color: transparent; caret-color: var(--ink); white-space: pre; overflow: auto; resize: none;
+    font-family: Consolas, ui-monospace, "Courier New", monospace; font-size: 12.5px; line-height: 18px; }
+  .pin-hl-wrap .mt-hl { font-family: Consolas, ui-monospace, "Courier New", monospace; }   
+  .pin-hl-wrap #pinEditArea[readonly] { caret-color: transparent; }
+  .pin-hl-wrap .mt-hl .pin-err { background: rgba(211, 51, 51, .22); color: #b71c1c; }
+  .pin-hl-wrap .mt-hl .pin-cm { color: var(--ink-faint); }
+  .pin-hl-wrap .mt-hl .pin-key { color: var(--mt-tag-calc); }
+  .pin-hl-wrap .mt-hl .pin-tag { color: var(--mt-tag-other); }
+  .pin-edit-prev svg { width: 100%; height: auto; display: block; background: var(--panel-2); border-radius: 8px; margin-bottom: 8px; }
+  .pin-edit-err { color: #c62828; font-size: 12.5px; max-height: 96px; overflow: auto; margin: 6px 0 4px; }
+  
   .mt-cup-list { border: 1px solid var(--border); border-radius: 8px; padding: 4px; height: 360px; overflow: auto; font-size: 12.5px; }
   .mt-cup-item { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
   .mt-cup-item:hover { background: var(--muted-soft); }
@@ -2956,7 +2974,7 @@
       
       <div class="mt-set-head"><p class="panel-hint" data-i18n-en="Dimensions in mm. If the program contains &quot;TABLE SIZE&quot; (SCM &quot;; TABLE SIZE&quot;, HOMAG KM=&quot;TABLE SIZE&quot;), the table size from the program is used. Create, copy and delete consoles (with base) like the vacuum cups; which console applies is chosen in the vacuum cup assignment (preselected by machine type).">Maße in mm. Steht „TABLE SIZE“ im Programm (SCM „; TABLE SIZE“, HOMAG KM="TABLE SIZE"), gilt die Tischgröße aus dem Programm. Balken (mit Sockel) wie die Sauger anlegen, kopieren, löschen; welcher Balken gilt, wählt man in der Saugerzuordnung (Vorauswahl nach Maschinentyp).</p><button class="btn ghost small" id="btnMtSetDefaults" type="button" data-i18n-en="Defaults">Standardwerte</button></div>
       <div class="mt-set-grid"><div>
-          <div class="mt-set-row"><b data-i18n-en="Machine table">Maschinentisch</b><div><div class="mt-set-fields"><label><span data-i18n-en="X">X</span><input type="text" id="mtSetTX" class="filename-input" inputmode="decimal" spellcheck="false"></label><label><span data-i18n-en="Y">Y</span><input type="text" id="mtSetTY" class="filename-input" inputmode="decimal" spellcheck="false"></label></div></div></div>
+          <div class="mt-set-row"><b data-i18n-en="Machine table">Maschinentisch</b><div><div class="mt-set-fields"><label><span data-i18n-en="X">X</span><input type="text" id="mtSetTX" class="filename-input" inputmode="decimal" spellcheck="false"></label><label><span data-i18n-en="Y">Y</span><input type="text" id="mtSetTY" class="filename-input" inputmode="decimal" spellcheck="false"></label><label><span data-i18n-en="Table type">Tischart</span><select id="mtTableKind" class="filename-input"><option value="beam" data-i18n-en="Console table">Balkentisch</option><option value="pin" data-i18n-en="Pin table Reichenbacher">Pintisch Reichenbacher</option></select></label></div></div></div>
       </div></div>
       <div class="mt-cup-grid" id="mtBeamGrid">
         <div><div class="mt-cup-list" id="mtBeamList"></div>
@@ -2974,6 +2992,17 @@
           <div class="mt-cup-save"><button class="btn ghost" id="btnMtBeamSave" type="button" data-i18n-en="Save console">Balken speichern</button><span class="mt-cup-msg" id="mtBeamMsg"></span></div>
         </div>
         <div class="mt-set-sketch"><svg id="mtSetSideTable" width="260" height="250" viewBox="0 0 260 250"></svg></div>
+      </div>
+      
+      <div class="mt-cup-grid" id="mtPinGrid" style="display:none">
+        <div><div class="mt-cup-list" id="mtPinList"></div>
+          <div class="mt-cup-btns"><button class="btn ghost small" id="btnMtPinNew" type="button" data-i18n-en="New">Neu</button><button class="btn ghost small" id="btnMtPinCopy" type="button" data-i18n-en="Copy">Kopieren</button><button class="btn ghost small" id="btnMtPinDelete" type="button" data-i18n-en="Delete">Löschen</button></div></div>
+        <div class="mt-cup-form">
+          <div class="color-field-row"><span data-i18n-en="Name">Name</span><input type="text" id="mtPinName" class="filename-input" spellcheck="false"></div>
+          <div class="mt-pin-info" id="mtPinInfo"></div>
+          <div class="mt-cup-save"><button class="btn ghost" id="btnMtPinEdit" type="button" data-i18n-en="Edit pins…">Pins bearbeiten…</button><button class="btn ghost" id="btnMtPinSave" type="button" data-i18n-en="Save pin table">Pintisch speichern</button><span class="mt-cup-msg" id="mtPinMsg"></span></div>
+        </div>
+        <div class="mt-set-sketch"><svg id="mtPinTop" width="260" height="250" viewBox="0 0 260 250"></svg></div>
       </div>
     </div>
     <div id="mtPaneCups" hidden>
@@ -3166,6 +3195,20 @@ IJMODE=absolute
 <p><code>;</code> to the end of the line, <code>KM="…"</code> and <code>{…}</code> are comments (no movement). If the replacement rules contain <code>{</code> or <code>}</code>, curly brackets are code (FORMAT4). Text in quotation marks is not read as a coordinate. Tool data from comments: <code>RADIUS 8</code>, <code>LENGTH 150</code>, <code>BLADE 3.5</code> (saw blade thickness).</p>
 </div>
     <div class="paste-actions"><button class="btn primary" id="btnMtHelpClose" type="button" data-i18n-en="Close">Schließen</button></div>
+  </div>
+</div>
+
+<div class="paste-panel" id="pinEditPanel">
+  <div class="paste-card wide">
+    <h3 id="pinEditTitle" data-i18n-en="Edit pins">Pins bearbeiten</h3>
+    <p class="panel-hint" data-i18n-en="One line per pin: No X Y DBD Bit [D] (separated by spaces, tab or &quot;;&quot;; decimal point or comma). Header lines PIN_HEIGHT=, PIN_BASE_HEIGHT=, PIN_DIAMETER=; everything after &quot;;&quot; at the end of a line is a comment. A pin moves when bit &quot;Bit&quot; is set in $A_DBD[DBD]. Faulty lines are shown in red and skipped.">Je Pin eine Zeile: Nr X Y DBD Bit [D] (getrennt durch Leerzeichen, Tab oder „;“; Dezimalpunkt oder Komma). Kopfzeilen PIN_HEIGHT=, PIN_BASE_HEIGHT=, PIN_DIAMETER=; alles nach „;“ am Zeilenende ist Kommentar. Ein Pin fährt, wenn in $A_DBD[DBD] das Bit „Bit“ gesetzt ist. Fehlerhafte Zeilen sind rot und werden übersprungen.</p>
+    <p class="panel-hint" id="pinEditLock" hidden></p>
+    <div class="pin-edit-grid">
+      <div class="pin-hl-wrap"><pre class="mt-hl" id="pinEditHl" aria-hidden="true"></pre><textarea id="pinEditArea" wrap="off" spellcheck="false"></textarea></div>
+      <div class="pin-edit-prev"><svg id="pinEditTop" viewBox="0 0 440 150"></svg><svg id="pinEditSide" viewBox="0 0 440 170"></svg></div>
+    </div>
+    <div class="pin-edit-err" id="pinEditErr"></div>
+    <div class="paste-actions"><button class="btn ghost" id="btnPinEditCancel" type="button" data-i18n-en="Cancel">Abbrechen</button><button class="btn primary" id="btnPinEditOk" type="button" data-i18n-en="Apply">Übernehmen</button></div>
   </div>
 </div>
 <div class="paste-panel" id="machineTypeEditPanel">
@@ -9367,7 +9410,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 437;
+  const APP_RELEASE_NUMBER = 438;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9376,8 +9419,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '07.12.2026, 14:03 Uhr';
-  const APP_VERSION = '26.12.20';
+  const APP_RELEASE_TIMESTAMP = '07.12.2026, 16:13 Uhr';
+  const APP_VERSION = '26.12.21';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -14398,6 +14441,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 438, version: '26.12.21', date: '07.12.2026', items: [
+      { de: 'Reichenbacher Pintisch: Die Pins werden auf dem Tisch dargestellt – unten als Kreis, in Sockelhöhe als flache Scheibe, oben als Zylinder unter der Wange – und fahren mit den Wangen in 10 Schritten (Auswahl aus $A_DBD, M200/M223/M221/M222). Gehobene Pins werden auf Kollision geprüft.',
+        en: 'Reichenbacher pin table: the pins are shown on the table – down as a circle, at base height as a flat disc, up as a cylinder under the side stringer – and move together with the side stringers in 10 steps (selection from $A_DBD, M200/M223/M221/M222). Raised pins are checked for collision.' },
+      { de: 'Maschinentisch & Sauger: neue Auswahl „Tischart“ (Balkentisch / Pintisch Reichenbacher) mit Liste der Pintische (Standard gesperrt, eigene als Kopie) und Texteditor „Pins bearbeiten…“ mit Vorschau und Fehlerprüfung.',
+        en: 'Machine table & vacuum cups: new "Table type" selection (console table / pin table Reichenbacher) with a list of pin tables (standard locked, own ones as a copy) and text editor "Edit pins…" with preview and error check.' }
+    ] },
     { release: 437, version: '26.12.20', date: '07.12.2026', items: [
       { de: 'Neuer Maschinentyp „Reichenbacher Pintisch“: Wangen, die per TRANS höher liegen, fahren zwischen M221 und M222 sichtbar hoch und wieder runter (in 10 Schritten, wie bei SCM Movepart); am Ende fahren alle Wangen hoch. Der Abtrag wird als Volumenkörper gerechnet, die umfrästen Wangen bleiben auf dem Tisch, nur der Abfall verschwindet.',
         en: 'New machine type "Reichenbacher Pintisch": side stringers lying higher via TRANS visibly move up and down again between M221 and M222 (in 10 steps, like SCM Movepart); at the end all side stringers move up. Material removal is calculated as a solid model, the side stringers milled around stay on the table, only the waste disappears.' }
@@ -16900,6 +16949,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         const keep = mpCamShift;
         const keepO = bodyOccluder;
         passes.forEach(ps => { mpCamShift = ps.shift; mpPassPiece = ps.j; mpPassSet = ps.set || null; const cp = cameraPosition(), pj = p => project(p, cp, basis, w, h);
+          if (ps.bodyOnly && typeof pinTableActive === 'function' && pinTableActive()) { try { drawPinTable(camPosRaw, basis, w, h, false, ps.set); } catch (e) {  } }
           if (ps.bodyOnly) { if (gutLastBody) { const o = bodyOccluder; try { drawMortiseBody(pj, gutLastBody.mesh, gutLastBody.baseZ); } catch (e) {  } bodyOccluder = o || keepO; } }
           else drawWork(pj); });
         mpCamShift = keep; mpPassPiece = -1; mpPassSet = null;
@@ -22296,6 +22346,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     return dot(basis.fwd, u) > 0;
   }
   function drawTablePlane(camPos, basis, w, h, fromBelow) {
+    if (typeof pinTableActive === 'function' && pinTableActive()) { drawPinTable(camPos, basis, w, h, fromBelow, null); return; }
     if (machineTableActive()) { drawMachineTable(camPos, basis, w, h, fromBelow); return; }
     const z = tableTopZ(); if (z == null) return;
     const T0 = tablePlane, NEAR = 1, TX = mtSet.tX, TY = mtSet.tY;
@@ -22365,7 +22416,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (!had) { try { window.localStorage.setItem(BEAM_LS_KEY, JSON.stringify(out.filter(b => !b.fixed).map(beamPersist))); } catch (e) {  } }
     return out;
   })();
-  function beamLocalize() { beamSets.forEach(b => { if (b.fixed) b.name = T(b.de, b.en); }); }
+  function beamLocalize() { beamSets.forEach(b => { if (b.fixed) b.name = T(b.de, b.en); }); if (typeof pinLocalize === 'function') pinLocalize(); }
   function beamSetById(id) { return beamSets.find(b => b.id === id) || beamSets[0]; }
   var beamSelProg = null;
   function isHomagName(name) { return /homag/i.test(String(name || '')); }
@@ -22376,6 +22427,82 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   }
   function beamEffectiveId() { return beamSelProg && beamSets.some(b => b.id === beamSelProg) ? beamSelProg : beamDefaultFor(typeof activeMachineTypeName !== 'undefined' ? activeMachineTypeName : ''); }
   function mtSyncBeam() { const b = beamSetById(beamEffectiveId()); BEAM_KEYS.forEach(k => { mtSet[k] = b[k]; }); Object.assign(mtSet, beamExtra(b)); return b; }
+  var PIN_LS_KEY = 'cncsim.pinTables', PIN_SEL_KEY = 'cncsim.pinTableSel';
+  var PIN_FIXED = { id: 'reichenbacher', de: 'Reichenbacher Pintisch', en: 'Reichenbacher pin table', tx: 5000, ty: 1350 };
+  function pinHeadText(name, H, B, D) {
+    return ['[PINS Name="' + name + '"]', 'PIN_HEIGHT=' + H + '       ; Höhe eines gehobenen Pins (M221) in mm, Oberseite = Bauteilunterseite',
+      'PIN_BASE_HEIGHT=' + B + '      ; "Sockel"-Höhe in mm: Pins auf Auflage (M223/M222)', 'PIN_DIAMETER=' + D + '       ; Durchmesser in mm, gilt für jede Zeile ohne eigenes D',
+      '; Nr   X        Y      DBD  Bit  [D]'];
+  }
+  function pinStdText() {
+    const YA = [115, 225, 335, 445, 555, 795, 905, 1015, 1125, 1235], YB = [60, 170, 280, 390, 500, 850, 960, 1070, 1180, 1290], out = pinHeadText('Reichenbacher Pintisch', 157.6, 8, 100);
+    for (let k = 1; k <= 40; k++) {
+      const x = 62.5 + (k - 1) * 125, Y = k % 2 ? YA : YB;
+      for (let c = 0; c < 10; c++) out.push(String((k - 1) * 10 + c + 1).padEnd(6) + String(x).padEnd(9) + String(Y[c]).padEnd(7) + String((k <= 20 ? 40 : 44) + 8 * c).padEnd(5) + ((k - 1) % 20));
+    }
+    out.push('[/PINS Name="Reichenbacher Pintisch"]');
+    return out.join('\n');
+  }
+  function parsePinText(text) {
+    const r = { name: '', H: 157.6, B: 8, D: 100, pins: [], errors: [] }, nrs = new Set(), bits = new Set();
+    String(text || '').split(/\r?\n/).forEach((raw, li) => {
+      const line = raw.trim(), err = (de, en) => r.errors.push({ line: li + 1, de, en });
+      if (!line || line[0] === ';') return;
+      const tag = /^\[(\/?)PINS\s+Name="([^"]*)"\]/i.exec(line); if (tag) { if (!tag[1] && !r.name) r.name = tag[2]; return; }
+      const kv = /^([A-Za-z_]+)\s*=\s*([^;]*)/.exec(line);
+      if (kv) {
+        const key = kv[1].toUpperCase(), v = Number(kv[2].trim().replace(',', '.'));
+        if (['PIN_HEIGHT', 'PIN_BASE_HEIGHT', 'PIN_DIAMETER'].indexOf(key) < 0) return err('Unbekannter Schlüssel „' + kv[1] + '“', 'Unknown key "' + kv[1] + '"');
+        if (!(v > 0)) return err(key + ' muss eine Zahl größer als 0 sein', key + ' must be a number greater than 0');
+        r[key === 'PIN_HEIGHT' ? 'H' : key === 'PIN_BASE_HEIGHT' ? 'B' : 'D'] = v; return;
+      }
+      const nums = [];
+      for (const t of line.split(/[\s;]+/)) { if (!/^-?\d+(?:[.,]\d+)?$/.test(t)) break; nums.push(Number(t.replace(',', '.'))); }
+      if (nums.length < 5) return err('weniger als 5 Zahlen (Nr X Y DBD Bit)', 'fewer than 5 numbers (No X Y DBD Bit)');
+      const nr = nums[0], x = nums[1], y = nums[2], dbd = nums[3], bit = nums[4], d = nums.length > 5 ? nums[5] : null;
+      if (!Number.isInteger(dbd) || dbd < 0 || !Number.isInteger(bit) || bit < 0 || bit > 31) return err('DBD oder Bit ungültig (Bit 0 … 31)', 'DBD or bit invalid (bit 0 … 31)');
+      if (d != null && !(d > 0)) return err('Durchmesser muss größer als 0 sein', 'Diameter must be greater than 0');
+      if (nrs.has(nr)) return err('Pin ' + nr + ' doppelt', 'Pin ' + nr + ' duplicated');
+      if (bits.has(dbd + ':' + bit)) return err('DBD ' + dbd + ' / Bit ' + bit + ' doppelt', 'DBD ' + dbd + ' / bit ' + bit + ' duplicated');
+      nrs.add(nr); bits.add(dbd + ':' + bit);
+      r.pins.push({ nr, x, y, dbd, bit, d, line: li + 1 });
+    });
+    return r;
+  }
+  function pinCheckTable(r, tx, ty) {
+    const errors = r.errors.slice(), pins = [];
+    r.pins.forEach(p => { if (p.x < 0 || p.y < 0 || p.x > tx || p.y > ty) errors.push({ line: p.line, de: 'Pin ' + p.nr + ' liegt außerhalb des Tisches', en: 'Pin ' + p.nr + ' lies outside the table' }); else pins.push(p); });
+    errors.sort((a, b) => a.line - b.line);
+    return { name: r.name, H: r.H, B: r.B, D: r.D, pins, errors };
+  }
+  function normPinTables(arr) {
+    const out = [{ id: PIN_FIXED.id, fixed: true, name: PIN_FIXED.de, tx: PIN_FIXED.tx, ty: PIN_FIXED.ty, text: pinStdText() }];
+    const ids = new Set([PIN_FIXED.id]), names = new Set([PIN_FIXED.de.toLowerCase(), PIN_FIXED.en.toLowerCase()]);
+    (Array.isArray(arr) ? arr : []).forEach(t => {
+      if (!t || typeof t !== 'object' || t.fixed || typeof t.name !== 'string' || !t.name.trim() || typeof t.text !== 'string') return;
+      const o = { id: typeof t.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(t.id) ? t.id : 'p' + Math.random().toString(36).slice(2, 9), name: t.name.trim().slice(0, 60),
+        text: t.text.slice(0, 300000), tx: +t.tx > 0 ? +t.tx : PIN_FIXED.tx, ty: +t.ty > 0 ? +t.ty : PIN_FIXED.ty };
+      if (ids.has(o.id)) return;
+      while (names.has(o.name.toLowerCase())) o.name = o.name + ' (eigen)';
+      ids.add(o.id); names.add(o.name.toLowerCase()); out.push(o);
+    });
+    return out;
+  }
+  var pinTables = (() => { let raw = null; try { raw = JSON.parse(window.localStorage.getItem(PIN_LS_KEY) || 'null'); } catch (e) { raw = null; } return normPinTables(raw); })();
+  var pinTableSel = (() => { try { return window.localStorage.getItem(PIN_SEL_KEY) || PIN_FIXED.id; } catch (e) { return PIN_FIXED.id; } })();
+  function savePinTables() {
+    try { window.localStorage.setItem(PIN_LS_KEY, JSON.stringify(pinTables.filter(t => !t.fixed).map(t => ({ id: t.id, name: t.name, text: t.text, tx: t.tx, ty: t.ty })))); window.localStorage.setItem(PIN_SEL_KEY, pinTableSel); } catch (e) {  }
+  }
+  function pinTableById(id) { return pinTables.find(t => t.id === id) || pinTables[0]; }
+  function pinLocalize() { pinTables[0].name = T(PIN_FIXED.de, PIN_FIXED.en); }
+  function pinTableEffective() {
+    const t = pinTableById(pinTableSel), src = typeof rawProgramText === 'string' ? rawProgramText : '';
+    const mx = /;\s*TABLE\s+SIZE\s+X\s*=?\s*(\d+(?:\.\d+)?)/i.exec(src), my = /;\s*TABLE\s+SIZE\s+Y\s*=?\s*(\d+(?:\.\d+)?)/i.exec(src);
+    const tx = mx ? +mx[1] : t.tx, ty = my ? +my[1] : t.ty;
+    return Object.assign(pinCheckTable(parsePinText(t.text), tx, ty), { id: t.id, tx, ty, fromProgram: !!(mx || my) });
+  }
+  window.__pinParse = (t, tx, ty) => pinCheckTable(parsePinText(t), tx || 5000, ty || 1350);
+  window.__pinStdText = () => pinStdText();
   var CUP_LS_KEY = 'cncsim.suctionSets';
   var CUP_FIXED = [
     { id: 'std', de: 'SCM_145x145', en: 'SCM_145x145', x: 145, y: 145, z: 90, ox: 0, oy: 0 },
@@ -22593,7 +22720,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   const numIn = (i, positive) => { const v = parseFloat(String(i.value).replace(',', '.').trim()); const good = String(i.value).trim() !== '' && isFinite(v) && (!positive || v > 0); i.classList.toggle('invalid', !good); return good ? v : null; };
   function mtReadTable() {
     const s = Object.assign({}, mtWork); let ok = true;
-    Object.keys(MT_FIELDS).forEach(k => { const v = numIn(el(MT_FIELDS[k]), true); if (v == null) ok = false; else s[k] = v; });
+    if (mtKind !== 'pin') Object.keys(MT_FIELDS).forEach(k => { const v = numIn(el(MT_FIELDS[k]), true); if (v == null) ok = false; else s[k] = v; });
     return { s, ok };
   }
   function cupReadForm() {
@@ -22777,16 +22904,194 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     renderBeamList(); fillBeamForm();
     cupBeamOptions();
     renderCupList(); fillCupForm(); showMtTab(tab === 'cups' ? 'cups' : 'table');
+    mtKind = 'beam'; mtBeamTXY = null; el('mtTableKind').value = 'beam'; el('mtBeamGrid').style.display = ''; el('mtPinGrid').style.display = 'none'; ['mtSetTX', 'mtSetTY'].forEach(id => { el(id).disabled = false; });
+    mtPinSel = pinTableById(pinTableSel).id;
+    if (typeof pinActive === 'function' && pinActive()) mtSetKind('pin');
     setTimeout(() => { try { el(mtTab === 'cups' ? 'mtCupName' : 'mtSetTX').focus(); } catch (e) {  } }, 0);
   }
   function machineTableSettingsOk() {
     if (!mtRefresh()) { showMtTab('table'); const bad = el('mtPaneTable').querySelector('input.invalid'); if (bad) bad.focus(); return false; }
-    if (!cupConfirmLeave() || !beamConfirmLeave()) return false;
+    if (!cupConfirmLeave() || !beamConfirmLeave() || !pinConfirmLeave()) return false;
+    if (mtKind === 'pin' && mtPinSel && mtPinSel !== pinTableSel) { pinTableSel = mtPinSel; savePinTables(); pinRebuild(); }
+    if (mtBeamTXY) { el('mtSetTX').value = mtBeamTXY.tX; el('mtSetTY').value = mtBeamTXY.tY; }
     setMtSettings(mtWork, true);
     el('machineTablePanel').classList.remove('open');
     return true;
   }
-  function machineTableSettingsCancel() { if (!cupConfirmLeave() || !beamConfirmLeave()) return; el('machineTablePanel').classList.remove('open'); }
+  function machineTableSettingsCancel() { if (!cupConfirmLeave() || !beamConfirmLeave() || !pinConfirmLeave()) return; el('machineTablePanel').classList.remove('open'); }
+  var mtKind = 'beam', mtPinSel = null, mtBeamTXY = null;
+  function pinUniqueName(base, exceptId) {
+    const taken = n => n.toLowerCase() === PIN_FIXED.de.toLowerCase() || n.toLowerCase() === PIN_FIXED.en.toLowerCase() || pinTables.some(t => t.id !== exceptId && t.name.toLowerCase() === n.toLowerCase());
+    if (!taken(base)) return base;
+    for (let i = 2; ; i++) if (!taken(base + ' ' + i)) return base + ' ' + i;
+  }
+  function pinRenameText(text, name) { return String(text).replace(/\[(\/?)PINS\s+Name="[^"]*"\]/gi, (m0, sl) => '[' + sl + 'PINS Name="' + name.replace(/"/g, "'") + '"]'); }
+  function mtSetKind(k) {
+    k = k === 'pin' ? 'pin' : 'beam';
+    if (k === mtKind) { el('mtTableKind').value = k; return; }
+    if (k === 'pin' && !pinConfirmLeaveBeam()) { el('mtTableKind').value = mtKind; return; }
+    if (k === 'beam' && !pinConfirmLeave()) { el('mtTableKind').value = mtKind; return; }
+    if (k === 'pin') mtBeamTXY = { tX: el('mtSetTX').value, tY: el('mtSetTY').value };
+    mtKind = k; el('mtTableKind').value = k;
+    el('mtBeamGrid').style.display = k === 'pin' ? 'none' : ''; el('mtPinGrid').style.display = k === 'pin' ? '' : 'none';
+    if (k === 'pin') { if (!pinTables.some(t => t.id === mtPinSel)) mtPinSel = pinTableById(pinTableSel).id; renderPinList(); fillPinForm(); }
+    else {
+      if (mtBeamTXY) { el('mtSetTX').value = mtBeamTXY.tX; el('mtSetTY').value = mtBeamTXY.tY; mtBeamTXY = null; }
+      ['mtSetTX', 'mtSetTY'].forEach(id => { el(id).disabled = false; el(id).classList.remove('invalid'); });
+      mtRefresh();
+    }
+  }
+  function pinConfirmLeaveBeam() { return typeof beamConfirmLeave === 'function' ? beamConfirmLeave() : true; }
+  function pinReadForm() {
+    const t = pinTableById(mtPinSel), o = { name: el('mtPinName').value.trim() }; let ok = true;
+    el('mtPinName').classList.toggle('invalid', !o.name); if (!o.name) ok = false;
+    [['tx', 'mtSetTX'], ['ty', 'mtSetTY']].forEach(([k, id]) => { const v = Number(String(el(id).value).trim().replace(',', '.')); const bad = !(v > 0); el(id).classList.toggle('invalid', bad && !t.fixed); if (bad) ok = false; else o[k] = v; });
+    return { o, ok };
+  }
+  function pinDirty() {
+    if (mtKind !== 'pin' || !el('machineTablePanel').classList.contains('open')) return false;
+    const t = pinTableById(mtPinSel); if (t.fixed) return false;
+    const f = pinReadForm().o;
+    return f.name !== t.name || (f.tx != null && f.tx !== t.tx) || (f.ty != null && f.ty !== t.ty);
+  }
+  function pinConfirmLeave() {
+    if (!pinDirty()) return true;
+    return confirm(T('Noch nicht gespeichert: Pintisch „' + pinTableById(mtPinSel).name + '“.\n\nTrotzdem fortfahren? Die Änderungen gehen verloren.',
+      'Not saved yet: pin table "' + pinTableById(mtPinSel).name + '".\n\nContinue anyway? The changes will be lost.'));
+  }
+  function renderPinList() {
+    const L = el('mtPinList'); L.textContent = '';
+    pinTables.forEach(t => {
+      const d = document.createElement('div'); d.className = 'mt-cup-item' + (t.id === mtPinSel ? ' active' : ''); d.dataset.id = t.id;
+      const nm = document.createElement('span'); nm.className = 'mt-cup-name'; nm.textContent = t.name; d.appendChild(nm);
+      if (t.fixed) { const lk = document.createElement('span'); lk.textContent = '🔒'; lk.title = T('Standard-Pintisch – nicht löschbar und nicht änderbar', 'Standard pin table – cannot be deleted or changed'); d.appendChild(lk); }
+      L.appendChild(d);
+    });
+    const fx = !!pinTableById(mtPinSel).fixed;
+    el('btnMtPinDelete').disabled = fx; el('btnMtPinSave').disabled = fx; el('mtPinName').disabled = fx;
+    ['mtSetTX', 'mtSetTY'].forEach(id => { el(id).disabled = fx; });
+  }
+  function fillPinForm() {
+    const t = pinTableById(mtPinSel);
+    el('mtPinName').value = t.name; el('mtPinName').classList.remove('invalid');
+    el('mtSetTX').value = String(t.tx); el('mtSetTY').value = String(t.ty); ['mtSetTX', 'mtSetTY'].forEach(id => el(id).classList.remove('invalid'));
+    el('mtPinMsg').textContent = t.fixed ? T('Standard-Pintisch – nicht änderbar. Zum Anpassen „Kopieren“.', 'Standard pin table – cannot be changed. Use "Copy" to adapt it.') : '';
+    pinFormRefresh();
+  }
+  function pinFmt(v) { return String(Math.round(v * 100) / 100).replace('.', currentLang === 'en' ? '.' : ','); }
+  function pinFormRefresh() {
+    const t = pinTableById(mtPinSel), f = pinReadForm().o, tx = f.tx || t.tx, ty = f.ty || t.ty, r = pinCheckTable(parsePinText(t.text), tx, ty), box = el('mtPinInfo');
+    box.innerHTML = '';
+    const row = (k, v) => { const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = k + ': '; d.append(b, document.createTextNode(v)); box.appendChild(d); };
+    row(T('Höhe (oben, M221)', 'Height (up, M221)'), pinFmt(r.H) + ' mm');
+    row(T('Sockelhöhe (M223/M222)', 'Base height (M223/M222)'), pinFmt(r.B) + ' mm');
+    row(T('Durchmesser', 'Diameter'), pinFmt(r.D) + ' mm');
+    row(T('Pins', 'Pins'), String(r.pins.length) + (r.errors.length ? T(' (' + r.errors.length + ' Zeilen mit Fehler)', ' (' + r.errors.length + ' lines with errors)') : ''));
+    if (pinDirty()) { const d = document.createElement('div'); d.style.color = '#d84315'; d.textContent = '⚠ ' + T('Noch nicht gespeichert.', 'Not saved yet.'); box.appendChild(d); }
+    pinDrawTop(el('mtPinTop'), r, tx, ty, { w: 260, h: 250, nums: false });
+  }
+  function pinDrawTop(svg, r, tx, ty, o) {
+    const W = o.w, Hh = o.h, pad = 8, s = Math.min((W - 2 * pad) / tx, (Hh - 2 * pad) / ty), ox = (W - tx * s) / 2, oy = (Hh + ty * s) / 2, ns = 'http://www.w3.org/2000/svg';
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); svg.textContent = '';
+    const mk = (tag, a) => { const e = document.createElementNS(ns, tag); Object.keys(a).forEach(k => e.setAttribute(k, a[k])); svg.appendChild(e); return e; };
+    mk('rect', { x: ox, y: oy - ty * s, width: tx * s, height: ty * s, fill: '#5b6270', 'fill-opacity': 0.25, stroke: '#5b6270', 'stroke-width': 1 });
+    r.pins.forEach(p => {
+      const cx = ox + p.x * s, cy = oy - p.y * s, rr = Math.max(0.8, (p.d || r.D) / 2 * s);
+      mk('circle', { cx, cy, r: rr, fill: '#b4bac3', stroke: '#6b717b', 'stroke-width': 0.5 });
+      if (o.nums && rr >= 3) { const t = mk('text', { x: cx, y: cy + rr * 0.32, 'text-anchor': 'middle', 'font-size': Math.min(9, rr * 0.95), fill: '#1f2933' }); t.textContent = String(p.nr); }
+    });
+    const lt = mk('text', { x: ox, y: Math.min(Hh - 1, oy + 11), 'font-size': 10, fill: 'currentColor' }); lt.textContent = 'X ' + pinFmt(tx) + ' × Y ' + pinFmt(ty) + ' mm';
+  }
+  function pinDrawSide(svg, r) {
+    const ns = 'http://www.w3.org/2000/svg', W = 440, Hh = 170, base = 140, s = Math.min(0.75, 110 / Math.max(r.H, 1)), d = Math.min(90, r.D * s);
+    svg.textContent = '';
+    const mk = (tag, a, txt) => { const e = document.createElementNS(ns, tag); Object.keys(a).forEach(k => e.setAttribute(k, a[k])); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+    mk('line', { x1: 10, y1: base, x2: W - 10, y2: base, stroke: '#5b6270', 'stroke-width': 2 });
+    [[T('unten (M200)', 'down (M200)'), 0], [T('Sockelhöhe (M223/M222)', 'base height (M223/M222)'), r.B], [T('oben (M221)', 'up (M221)'), r.H]].forEach(([lab, hgt], i) => {
+      const cx = 75 + i * 145, hh = Math.max(2, hgt * s);
+      if (hgt > 0) mk('rect', { x: cx - d / 2, y: base - hh, width: d, height: hh, fill: '#b4bac3', stroke: '#6b717b' });
+      else mk('ellipse', { cx, cy: base, rx: d / 2, ry: 4, fill: '#c9ced6', 'fill-opacity': 0.6, stroke: '#8a9099' });
+      mk('text', { x: cx, y: base + 18, 'text-anchor': 'middle', 'font-size': 11, fill: 'currentColor' }, lab);
+      mk('text', { x: cx, y: base - hh - 6, 'text-anchor': 'middle', 'font-size': 11, fill: 'currentColor' }, hgt > 0 ? pinFmt(hgt) + ' mm' : '0');
+    });
+    mk('text', { x: 10, y: 14, 'font-size': 11, fill: 'currentColor' }, 'Ø ' + pinFmt(r.D) + ' mm');
+  }
+  function pinSelect(id) { if (id === mtPinSel || !pinConfirmLeave()) return; mtPinSel = id; renderPinList(); fillPinForm(); }
+  function pinSave() {
+    const t = pinTableById(mtPinSel); if (t.fixed) return false;
+    const r = pinReadForm();
+    if (!r.ok) { el('mtPinMsg').textContent = T('Bitte Name und Tischmaße (größer als 0) eingeben.', 'Please enter a name and table dimensions (greater than 0).'); return false; }
+    if (pinUniqueName(r.o.name, t.id) !== r.o.name) { el('mtPinMsg').textContent = T('Der Name „' + r.o.name + '“ ist schon vergeben.', 'The name "' + r.o.name + '" is already used.'); el('mtPinName').classList.add('invalid'); return false; }
+    t.name = r.o.name; t.tx = r.o.tx; t.ty = r.o.ty; t.text = pinRenameText(t.text, t.name);
+    savePinTables(); renderPinList(); el('mtPinMsg').textContent = T('Gespeichert.', 'Saved.'); pinFormRefresh();
+    if (t.id === pinTableSel) pinRebuild();
+    return true;
+  }
+  function pinAdd(copy) {
+    if (!pinConfirmLeave()) return;
+    const src = pinTableById(copy ? mtPinSel : PIN_FIXED.id), name = pinUniqueName(copy ? src.name + T(' (Kopie)', ' (copy)') : T('Neuer Pintisch', 'New pin table'));
+    const head = parsePinText(src.text);
+    const t = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, tx: src.tx, ty: src.ty,
+      text: copy ? pinRenameText(src.text, name) : pinHeadText(name, head.H, head.B, head.D).concat(['[/PINS Name="' + name + '"]']).join('\n') };
+    pinTables.push(t); savePinTables(); mtPinSel = t.id; renderPinList(); fillPinForm(); el('mtPinName').focus(); el('mtPinName').select();
+  }
+  function pinDelete() {
+    const t = pinTableById(mtPinSel); if (t.fixed) return;
+    if (!confirm(T('Pintisch „' + t.name + '“ löschen?', 'Delete pin table "' + t.name + '"?'))) return;
+    pinTables = pinTables.filter(x => x.id !== t.id);
+    const wasEff = pinTableSel === t.id; if (wasEff) pinTableSel = PIN_FIXED.id;
+    savePinTables(); mtPinSel = pinTables[0].id; renderPinList(); fillPinForm(); if (wasEff) pinRebuild();
+  }
+  var pinEditId = null;
+  function pinEscape(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function pinEditRefresh() {
+    const ta = el('pinEditArea'), t = pinTableById(pinEditId), f = pinReadForm().o, tx = f.tx || t.tx, ty = f.ty || t.ty, r = pinCheckTable(parsePinText(ta.value), tx, ty);
+    const bad = new Map(); r.errors.forEach(e => { if (!bad.has(e.line)) bad.set(e.line, e); });
+    el('pinEditHl').innerHTML = ta.value.split('\n').map((line, i) => {
+      if (bad.has(i + 1)) return '<span class="pin-err">' + pinEscape(line || ' ') + '</span>';
+      const tr = line.trim();
+      if (/^\[\/?PINS/i.test(tr)) return '<span class="pin-tag">' + pinEscape(line) + '</span>';
+      if (/^;/.test(tr)) return '<span class="pin-cm">' + pinEscape(line) + '</span>';
+      const kv = /^(\s*[A-Za-z_]+\s*=)(.*)$/.exec(line); if (kv) return '<span class="pin-key">' + pinEscape(kv[1]) + '</span>' + pinEscape(kv[2]);
+      const c = line.indexOf(';'); return c > 0 && /[A-Za-zÄÖÜäöü]/.test(line.slice(c)) ? pinEscape(line.slice(0, c)) + '<span class="pin-cm">' + pinEscape(line.slice(c)) + '</span>' : pinEscape(line);
+    }).join('\n') + '\n';
+    el('pinEditHl').scrollTop = ta.scrollTop; el('pinEditHl').scrollLeft = ta.scrollLeft;
+    const er = el('pinEditErr'); er.textContent = '';
+    r.errors.forEach(e => { const d = document.createElement('div'); d.textContent = T('Zeile ', 'Line ') + e.line + ': ' + T(e.de, e.en); er.appendChild(d); });
+    const sum = document.createElement('div'); sum.style.color = 'var(--ink)'; sum.textContent = T(r.pins.length + ' Pins', r.pins.length + ' pins') + (r.errors.length ? T(', ' + r.errors.length + ' fehlerhafte Zeilen werden übersprungen', ', ' + r.errors.length + ' faulty lines are skipped') : ''); er.insertBefore(sum, er.firstChild);
+    pinDrawTop(el('pinEditTop'), r, tx, ty, { w: 440, h: 150, nums: true });
+    pinDrawSide(el('pinEditSide'), r);
+    window.__lastPinEdit = { pins: r.pins.length, errors: r.errors.map(e => e.line), H: r.H, B: r.B, D: r.D };
+  }
+  function pinEditOpen() {
+    const t = pinTableById(mtPinSel); pinEditId = t.id;
+    const ta = el('pinEditArea'); ta.value = t.text; ta.readOnly = !!t.fixed; ta.scrollTop = 0;
+    el('pinEditTitle').textContent = T('Pins bearbeiten – ', 'Edit pins – ') + t.name;
+    const lk = el('pinEditLock'); lk.hidden = !t.fixed; lk.textContent = '🔒 ' + T('Standard-Pintisch – nur lesen. Zum Anpassen „Kopieren“.', 'Standard pin table – read only. Use "Copy" to adapt it.');
+    const p = el('pinEditPanel'); p.dataset.openSeq = String(Date.now()); p.classList.add('open');
+    pinEditRefresh();
+    setTimeout(() => { try { ta.focus(); ta.setSelectionRange(0, 0); } catch (e) {  } }, 0);
+  }
+  function pinEditOk() {
+    const t = pinTableById(pinEditId);
+    if (!t.fixed) { t.text = el('pinEditArea').value; savePinTables(); if (t.id === pinTableSel) pinRebuild(); }
+    el('pinEditPanel').classList.remove('open'); pinFormRefresh();
+  }
+  function pinEditCancel() { el('pinEditPanel').classList.remove('open'); }
+  el('mtTableKind').addEventListener('change', e => mtSetKind(e.target.value));
+  el('mtPinList').addEventListener('click', e => { const it = e.target.closest('.mt-cup-item'); if (it) pinSelect(it.dataset.id); });
+  el('btnMtPinNew').addEventListener('click', () => pinAdd(false));
+  el('btnMtPinCopy').addEventListener('click', () => pinAdd(true));
+  el('btnMtPinDelete').addEventListener('click', pinDelete);
+  el('btnMtPinSave').addEventListener('click', pinSave);
+  el('btnMtPinEdit').addEventListener('click', pinEditOpen);
+  el('mtPinName').addEventListener('input', () => { el('mtPinMsg').textContent = ''; pinFormRefresh(); });
+  ['mtSetTX', 'mtSetTY'].forEach(id => el(id).addEventListener('input', () => { if (mtKind === 'pin') { el('mtPinMsg').textContent = ''; pinFormRefresh(); } }));
+  el('pinEditArea').addEventListener('input', pinEditRefresh);
+  el('pinEditArea').addEventListener('scroll', () => { el('pinEditHl').scrollTop = el('pinEditArea').scrollTop; el('pinEditHl').scrollLeft = el('pinEditArea').scrollLeft; });
+  el('btnPinEditOk').addEventListener('click', pinEditOk);
+  el('btnPinEditCancel').addEventListener('click', pinEditCancel);
+  window.__pinDialog = () => ({ kind: mtKind, sel: mtPinSel, eff: pinTableSel, list: pinTables.map(t => ({ id: t.id, name: t.name, fixed: !!t.fixed, tx: t.tx, ty: t.ty })) });
   el('btnOpenMachineTable').addEventListener('click', () => openMachineTableSettings('table'));
   el('mtTabTable').addEventListener('click', () => showMtTab('table'));
   el('mtTabCups').addEventListener('click', () => showMtTab('cups'));
@@ -23581,6 +23886,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     { area: 'ufBody', list: 'ufSelect', btns: ['btnUfNew', 'btnUfCopy', 'btnUfDelete'] },
     { area: 'mtPaneCups', list: 'mtCupList', item: '.mt-cup-item', btns: ['btnMtCupNew', 'btnMtCupCopy', 'btnMtCupDelete'] },
     { area: 'mtBeamGrid', list: 'mtBeamList', item: '.mt-cup-item', btns: ['btnMtBeamNew', 'btnMtBeamCopy', 'btnMtBeamDelete'] },
+    { area: 'mtPinGrid', list: 'mtPinList', item: '.mt-cup-item', btns: ['btnMtPinNew', 'btnMtPinCopy', 'btnMtPinDelete'] },
   ];
   var listCtx = null;
   function listCtxClose() { if (listCtx && !listCtx.hidden) { listCtx.hidden = true; listCtx.innerHTML = ''; } }
@@ -23934,7 +24240,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         if (tr) trs.push(tr);
       }
       tAt[i] = tr;
-      if (/\bM22[12]\b/i.test(s)) marks.push({ line: i, up: /\bM221\b/i.test(s) });
+      { const mm = /\bM(200|22[123])\b/i.exec(s); if (mm) marks.push({ line: i, up: mm[1] === '221', m: +mm[1] }); }
     }
     if (!trs.length || !marks.length) return;
     const baseZ = Math.min(...trs.map(t => t.z));
@@ -24036,10 +24342,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         for (let li = mk.line + 1; li < next && li < Ls.length; li++) { const lf = feedLines.has(li) ? liftAt(li) : 0; if (lf > 0) { const w = wOf.get(keyAt(li)); if (w != null) up.set(w, Math.max(up.get(w) || 0, lf)); } }
         if (!up.size && n === marks.length - 1) wangen.forEach(w => up.set(w, wLift.get(w) || maxLift));
       }
-      states.push({ line: mk.line, up });
+      states.push({ line: mk.line, up, m: mk.m });
     });
     const beams = machineTable ? machineTable.beams : [];
-    const model = { pin: true, states: states.map(st => ({ line: st.line, beams, d: { x: 0, y: 0, z: 0 }, kinds: 1, up: st.up })), pieces, pieceSince: 0, stock: null, warn: [],
+    const model = { pin: true, states: states.map(st => ({ line: st.line, beams, d: { x: 0, y: 0, z: 0 }, kinds: 1, up: st.up, m: st.m || 0 })), pieces, pieceSince: 0, stock: null, warn: [],
       pinBase: baseZ, pinPath: PATH, pinWangen: Array.from(wangen).sort((a, b) => a - b), pinLift: maxLift };
     model.pieceD = k => { const up = model.states[k].up; const out = []; for (let j = 0; j <= nP; j++) out.push({ x: 0, y: 0, z: up.get(j) || 0 }); return out; };
     model.pinKeep = (x, y) => { const v = pinLabelAt(grid, x, y); return v >= 0 && wangen.has(v); };
@@ -24049,6 +24355,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       p.mx = p.x; p.my = p.y; p.mpState = stateAt(li); p.mpPiece = -1; p.mpShowPiece = PATH;
       p.pinLift = lf; p.pinMask = lf > 0 && wOf.has(keyAt(li)) ? wOf.get(keyAt(li)) : -1;
     }));
+    model.pinMarks = marks;
+    try { pinStatesBuild(model, Ls, marks); } catch (e) { model.pinTab = null; }
     mpModel = model;
     if (prev && prev.key === mpBuildKey && prev.shown != null && prev.shown < model.states.length) { mpShown = prev.shown; if (prev.show && prev.show.length === nP + 1) mpPieceShow = prev.show; }
   }
@@ -24072,6 +24380,110 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     areas: mpModel.pieces.map(pc => Math.round(pc.area)), states: mpModel.states.map(s => ({ line: s.line, up: Array.from(s.up.entries()) })), shown: mpShown, anim: !!mpAnim,
     pieceShow: mpPieceShow ? mpPieceShow.map(d => d.z || 0) : null, passes: (mpPasses() || []).map(p => ({ z: p.shift.y, n: p.set.size })),
     masked: abtragState && abtragState.dexSteps && abtragState.dexSteps.pinMask ? abtragState.dexSteps.pinMask.reduce((n, v) => n + (v >= 0 ? 1 : 0), 0) : 0 } : null;
+  function pinStatesBuild(model, Ls, marks) {
+    const T0 = pinTableEffective(); model.pinTab = null;
+    if (!T0.pins.length) return;
+    const P = T0.pins, n = P.length, cur = new Uint8Array(n), dbd = new Map(), markAt = new Map(), snaps = new Array(marks.length);
+    marks.forEach((mk, i) => markAt.set(mk.line, i));
+    for (let i = 0; i < Ls.length; i++) {
+      const s = String(Ls[i] || '').replace(/;.*$/, ''), re = /\$A_DBD\[\s*(\d+)\s*\]\s*=\s*(-?\d+)/gi;
+      let m; while ((m = re.exec(s))) dbd.set(+m[1], +m[2]);
+      if (!markAt.has(i)) continue;
+      const mk = marks[markAt.get(i)];
+      if (mk.m === 200) cur.fill(0);
+      else { const to = mk.m === 221 ? 2 : 1; for (let j = 0; j < n; j++) { const v = dbd.get(P[j].dbd) || 0; if (v > 0 && Math.floor(v / Math.pow(2, P[j].bit)) % 2 === 1) cur[j] = to; } }
+      snaps[markAt.get(i)] = cur.slice();
+    }
+    model.states[0].pins = new Uint8Array(n);
+    snaps.forEach((sn, i) => { if (model.states[i + 1]) model.states[i + 1].pins = sn || model.states[i].pins; });
+    model.states.forEach((st, k) => { if (!st.pins) st.pins = k ? model.states[k - 1].pins : new Uint8Array(n); });
+    model.pinTab = T0;
+  }
+  function pinRebuild() {
+    if (!mpModel || !mpModel.pin || !current) return;
+    try { pinStatesBuild(mpModel, current.lines || [], mpModel.pinMarks || []); } catch (e) { mpModel.pinTab = null; }
+    mpBoxCache = null; bakeParams = null; requestRender();
+  }
+  function pinTableActive() { return !!(typeof mpModel !== 'undefined' && mpModel && mpModel.pin && mpModel.pinTab && tablePlane && tablePlane.on && tableAvailable()); }
+  function pinHOf(s, T) { return s === 2 ? T.H : s === 1 ? T.B : 0; }
+  function pinHeightsAt(k) { const m = mpModel, T = m.pinTab, st = m.states[k] || m.states[0]; return Array.from(st.pins, v => pinHOf(v, T)); }
+  function pinHeightsNow() {
+    const k = mpShown != null ? mpShown : 0, to = pinHeightsAt(k);
+    if (!mpAnim || mpAnim.e == null || !mpModel.states[mpAnim.from]) return to;
+    const fr = pinHeightsAt(mpAnim.from), e = mpAnim.e;
+    return to.map((h, j) => fr[j] + (h - fr[j]) * e);
+  }
+  function pinPlateZ() { const zb = partBottomZ(); return zb == null ? null : zb - mpModel.pinTab.B; }
+  function pinBoxes(H, withDown) {
+    const T = mpModel.pinTab, z0 = pinPlateZ(); if (z0 == null) return null;
+    const out = [{ kind: 'plate', x0: 0, x1: T.tx, y0: 0, y1: T.ty, z0, z1: z0 }];
+    T.pins.forEach((p, j) => {
+      const r = (p.d || T.D) / 2, h = H[j] || 0;
+      if (h > 0.01 || withDown) out.push({ kind: h > 0.01 ? 'pin' : 'pindown', pin: p.nr, j, x0: p.x - r, x1: p.x + r, y0: p.y - r, y1: p.y + r, z0, z1: z0 + h, round: { cx: p.x, cy: p.y, r }, color: '#b4bac3' });
+    });
+    return out;
+  }
+  function pinBoxesForState(k) { const B = mpModel.pinTab.B; return pinBoxes(pinHeightsAt(k).map(h => (h > B + 0.01 ? h : 0)), false); }
+  function drawPinTable(camPos, basis, w, h, fromBelow, sel) {
+    const t0 = performance.now(), T = mpModel.pinTab, all = pinBoxes(pinHeightsNow(), true); if (!all) return;
+    const g = mpModel.pieces && mpModel.pieces.pinGrid, hi = b => b.kind === 'pin' && b.z1 - b.z0 > T.B + 0.01;
+    const inSet = (b, S) => !!g && S.has(pinLabelAt(g, b.round.cx, b.round.cy));
+    let boxes;
+    if (sel) boxes = all.filter(b => hi(b) && inSet(b, sel));
+    else { const ps = (mpPasses() || []).filter(q => q.bodyOnly); boxes = all.filter(b => !(hi(b) && ps.some(q => inSet(b, q.set)))); }
+    let ext = 0; all.forEach(b => { ext = Math.max(ext, Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1), Math.abs(b.z0), Math.abs(b.z1)); });
+    const K = 4 * ext + 2000;
+    camPos = { x: camPos.x - basis.fwd.x * K, y: camPos.y - basis.fwd.y * K, z: camPos.z - basis.fwd.z * K };
+    const NEAR = 1, sc = (h / 2) * (1 / Math.tan((45 * Math.PI / 180) / 2)) / cam.dist;
+    const cs = (x, y, z) => { const rel = sub(toRender({ x, y, z }), camPos); return [dot(rel, basis.right), dot(rel, basis.up), dot(rel, basis.fwd)]; };
+    const clip = Pp => {
+      const out = [];
+      for (let i = 0; i < Pp.length; i++) {
+        const A = Pp[i], B = Pp[(i + 1) % Pp.length], ia = A[2] >= NEAR, ib = B[2] >= NEAR;
+        if (ia) out.push(A);
+        if (ia !== ib) { const t = (NEAR - A[2]) / (B[2] - A[2]); out.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, NEAR]); }
+      }
+      return out.length >= 3 ? out.map(q => ({ x: w / 2 + q[0] * sc, y: h / 2 - q[1] * sc })) : null;
+    };
+    const rc = toRender({ x: 0, y: 0, z: 0 }), faces = [], discs = [];
+    let plate = null, nPin = 0;
+    boxes.forEach(b => {
+      if (b.kind === 'plate') { const Pp = clip([cs(b.x0, b.y0, b.z0), cs(b.x1, b.y0, b.z0), cs(b.x1, b.y1, b.z0), cs(b.x0, b.y1, b.z0)]); if (Pp) plate = { P: Pp, fill: '#4b515a', alpha: Math.max(0.55, 1 - tablePlane.transp / 100) }; return; }
+      if (b.kind === 'pindown') {
+        const R = b.round, V = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; V.push(cs(R.cx + R.r * Math.cos(a), R.cy + R.r * Math.sin(a), b.z0 + 0.3)); }
+        const Pp = clip(V); if (Pp) discs.push(Pp); return;
+      }
+      nPin++;
+      const gd = cs(b.round.cx, b.round.cy, (b.z0 + b.z1) / 2)[2];
+      mtRoundFaces(b).forEach(([n, V, f]) => {
+        const c = V.reduce((a, v) => [a[0] + v[0] / V.length, a[1] + v[1] / V.length, a[2] + v[2] / V.length], [0, 0, 0]);
+        const nr = sub(toRender({ x: n[0], y: n[1], z: n[2] }), rc), toCam = sub(camPos, toRender({ x: c[0], y: c[1], z: c[2] }));
+        if (dot(nr, toCam) <= 0) return;
+        const C = V.map(v => cs(v[0], v[1], v[2])), Pp = clip(C); if (!Pp) return;
+        faces.push({ P: Pp, gd, pin: b.pin, fill: mtShade(b.color, f), depth: C.reduce((a, q) => a + q[2], 0) / C.length });
+      });
+    });
+    faces.sort((a, b) => (b.gd - a.gd) || (a.pin - b.pin) || (b.depth - a.depth));
+    const fill = (Pp, col, al, stroke, lw, sal) => { ctx.beginPath(); Pp.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.globalAlpha = al; ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = sal; ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); };
+    ctx.save();
+    if (plate && !fromBelow) fill(plate.P, plate.fill, plate.alpha, plate.fill, 1.5, 1);
+    discs.forEach(Pp => fill(Pp, '#c9ced6', 0.45, '#8a9099', 0.8, 0.6));
+    faces.forEach(fc => fill(fc.P, fc.fill, 1, '#000', 0.6, 0.3));
+    if (plate && fromBelow) fill(plate.P, plate.fill, plate.alpha, plate.fill, 1.5, 1);
+    ctx.restore();
+    const st = window.__lastPinTableInfo = window.__lastPinTableInfo || {};
+    st[sel ? 'lifted' : 'table'] = { pins: nPin, down: discs.length, plate: !!plate, ms: +(performance.now() - t0).toFixed(2) };
+  }
+  window.__pinTable = () => {
+    const m = typeof mpModel !== 'undefined' ? mpModel : null; if (!m || !m.pin || !m.pinTab) return null;
+    const T = m.pinTab, g = m.pieces && m.pieces.pinGrid;
+    return { name: T.name, id: T.id, n: T.pins.length, H: T.H, B: T.B, D: T.D, tx: T.tx, ty: T.ty, errors: T.errors.length, active: pinTableActive(), plateZ: pinPlateZ(),
+      states: m.states.map(st => { const c = [0, 0, 0]; st.pins.forEach(v => c[v]++); let inW = 0, upN = 0;
+        st.pins.forEach((v, j) => { if (v !== 2) return; upN++; const lab = g ? pinLabelAt(g, T.pins[j].x, T.pins[j].y) : -1; if (st.up.has(lab)) inW++; });
+        return { line: st.line, m: st.m, down: c[0], base: c[1], up: c[2], upInWange: inW }; }),
+      heightsNow: (() => { const H = pinHeightsNow(), c = {}; H.forEach(v => { const k = (Math.round(v * 100) / 100).toString(); c[k] = (c[k] || 0) + 1; }); return c; })(),
+      draw: window.__lastPinTableInfo || null };
+  };
   function mpPieceAt(pieces, x, y) {
     if (pieces.pinGrid) { const v = pinLabelAt(pieces.pinGrid, x, y); return v >= 0 ? v : 0; }
     let best = Infinity, bi = 0;
@@ -24216,7 +24628,13 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   }
   function mpDisplayKey() { return mpModel ? (mpShown + '|' + (mpCamShift ? mpCamShift.x.toFixed(2) + ',' + mpCamShift.z.toFixed(2) : '') + '|' + (mpPieceShow ? mpPieceShow.map(d => d.x.toFixed(2) + ',' + d.y.toFixed(2) + ',' + (d.z || 0).toFixed(2)).join(';') : '') + '|' + (mpAnim ? mpAnim.e : '')) : ''; }
   function mpBoxesForState(k) {
-    if (!mpModel || mpModel.pin) return null;
+    if (!mpModel) return null;
+    if (mpModel.pin) {
+      if (!mpModel.pinTab || !pinTableActive()) return null;
+      if (!mpBoxCache) mpBoxCache = new Map();
+      if (!mpBoxCache.has(k)) mpBoxCache.set(k, pinBoxesForState(k));
+      return mpBoxCache.get(k);
+    }
     if (!mpBoxCache) mpBoxCache = new Map();
     if (!mpBoxCache.has(k)) mpBoxCache.set(k, machineTableBoxes(mpModel.states[k].beams));
     return mpBoxCache.get(k);
@@ -24228,12 +24646,13 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   window.__machineTableParse = t => parseMachineTable(t);
   window.__machineTableBoxes = () => machineTableBoxes() || [];
   window.__machineTableActive = () => machineTableActive();
+  window.__pinCollisions = () => { if (typeof pinTableActive !== 'function' || !pinTableActive()) return null; const out = []; for (let i = 0; i < points.length; i++) { const b = machineTableHit(i, mpBoxesForState(0) || []); if (b) out.push({ i, line: points[i].lineIdx, pin: b.pin, kind: b.kind, z: +points[i].z.toFixed(2), st: points[i].mpState }); } const g = {}; out.forEach(o => { const k = o.st + '/' + o.kind; g[k] = g[k] || { n: 0, zmin: 99 }; g[k].n++; g[k].zmin = Math.min(g[k].zmin, o.z); }); return { n: out.length, pins: Array.from(new Set(out.map(o => o.pin))), groups: g, list: out }; };
   function tableCollides(p, tz) { return tz != null && !!p && !p.uf && p.toolRadius != null && p.z < tz - 1e-6; }
   var tableCollisionAcked = false, tableCollisionResume = false, tableCollisionLastIdx = -1;
   function tableCollisionCheck() {
     const panel = el('tableCollisionPanel');
     if (tableCollisionAcked || finishedView || !points.length || panel.classList.contains('open') || el('ufCollisionPanel').classList.contains('open')) { tableCollisionLastIdx = scrubIdx; return; }
-    const tz = tableTopZ(), mtBoxes = machineTableActive() ? machineTableBoxes() : null;
+    const tz = tableTopZ(), mtBoxes = machineTableActive() ? machineTableBoxes() : (typeof pinTableActive === 'function' && pinTableActive() ? mpBoxesForState(0) : null);
     if (tz == null && !mtBoxes) { tableCollisionLastIdx = scrubIdx; return; }
     let hitIdx = -1, hitBox = null;
     const hitAt = i => { if (mtBoxes) { const b = machineTableHit(i, mtBoxes); if (b) hitBox = b; return !!b; } return tableCollides(points[i], tz); };
@@ -24248,7 +24667,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (playing) { playing = false; updatePlayIcon(); stepPlayback._last = null; }
     const head = T('Zeile ', 'Line ') + (p.lineIdx + 1) + (p.opTitle ? ' (' + p.opTitle + ')' : '') + ': ';
     if (hitBox) {
-      el('tableCollisionText').textContent = head + (hitBox.kind === 'beam'
+      el('tableCollisionText').textContent = head + (hitBox.kind === 'pin' ? T('Das Werkzeug fährt in Pin ' + hitBox.pin + '.', 'The tool moves into pin ' + hitBox.pin + '.') : hitBox.kind === 'beam'
         ? T('Das Werkzeug fährt in Balken ' + hitBox.beam + '.', 'The tool moves into console ' + hitBox.beam + '.')
         : T('Das Werkzeug fährt in Sauger ' + hitBox.cup + ' von Balken ' + hitBox.beam + '.', 'The tool moves into vacuum cup ' + hitBox.cup + ' of console ' + hitBox.beam + '.'));
     } else {
