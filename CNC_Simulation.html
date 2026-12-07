@@ -9341,7 +9341,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 433;
+  const APP_RELEASE_NUMBER = 434;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9350,8 +9350,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '05.12.2026, 23:15 Uhr';
-  const APP_VERSION = '26.12.16';
+  const APP_RELEASE_TIMESTAMP = '07.12.2026, 07:53 Uhr';
+  const APP_VERSION = '26.12.17';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -12708,7 +12708,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
           lineOrigin[i] = cur;
         });
         if (lages.length >= 2) {
-          const bbAll = lages.map(() => ({ x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity })), bbLead = lages.map(() => null);
+          const bbAll = lages.map(() => ({ x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity })), bbLead = lages.map(() => null), bbClosed = lages.map(() => null);
           let g = 0, px = 0, py = 0, run = null, runK = -1;
           const flush = () => {
             if (run && runK >= 0 && run.mv.length) {
@@ -12720,7 +12720,18 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
               pts.forEach(q => { b.x0 = Math.min(b.x0, q.x); b.x1 = Math.max(b.x1, q.x); b.y0 = Math.min(b.y0, q.y); b.y1 = Math.max(b.y1, q.y); });
               a.x0 = Math.min(a.x0, b.x0); a.x1 = Math.max(a.x1, b.x1); a.y0 = Math.min(a.y0, b.y0); a.y1 = Math.max(a.y1, b.y1);
               const area = v => (v.x1 - v.x0) * (v.y1 - v.y0), o = bbLead[runK];
-              if (lead && (!o || area(b) > area(o))) bbLead[runK] = b;
+              if (lead && (!o || area(b) > area(o))) { bbLead[runK] = b; b.pts = pts.map(q => [q.x, q.y]); }
+              const seq = [run.s].concat(run.mv), seen = new Map();
+              seq.forEach((q, i) => {
+                const key = Math.round(q.x * 2) + ',' + Math.round(q.y * 2);
+                if (!seen.has(key)) { seen.set(key, i); return; }
+                const i0 = seen.get(key);
+                if (i - i0 < 3) return;
+                const lp = seq.slice(i0, i), c = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+                lp.forEach(v => { c.x0 = Math.min(c.x0, v.x); c.x1 = Math.max(c.x1, v.x); c.y0 = Math.min(c.y0, v.y); c.y1 = Math.max(c.y1, v.y); });
+                const oc = bbClosed[runK];
+                if (c.x1 > c.x0 && c.y1 > c.y0 && (!oc || area(c) > area(oc))) { c.pts = lp.map(v => [v.x, v.y]); bbClosed[runK] = c; }
+              });
             }
             run = null;
           };
@@ -12748,8 +12759,11 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
               const nm = /^\s*;\s*NP\s*(\d+)\s*$/i.exec(all[j]);
               if (nm) { name = 'NP ' + nm[1]; break; }
             }
-            const b = bbLead[k] || bbAll[k], ok = isFinite(b.x0) && b.x1 > b.x0 && b.y1 > b.y0;
-            return { ox: o.x, oy: o.y, name, x: ok ? r3(o.x + b.x0 - 5) : r3(o.x), y: ok ? r3(o.y + b.y0 - 5) : r3(o.y), l: ok ? r3(b.x1 - b.x0 + 10) : 0, w: ok ? r3(b.y1 - b.y0 + 10) : 0 };
+            const b = bbLead[k] || bbClosed[k] || bbAll[k], ok = isFinite(b.x0) && b.x1 > b.x0 && b.y1 > b.y0;
+            const bk = bbLead[k] || bbClosed[k];
+            const ring = bk && bk.pts && bk.pts.length >= 3 ? bk.pts.map(q => [r3(q[0] + o.x), r3(q[1] + o.y)]) : null;
+            if (ring) ring.push(ring[0].slice());
+            return { ox: o.x, oy: o.y, name, x: ok ? r3(o.x + b.x0 - 5) : r3(o.x), y: ok ? r3(o.y + b.y0 - 5) : r3(o.y), l: ok ? r3(b.x1 - b.x0 + 10) : 0, w: ok ? r3(b.y1 - b.y0 + 10) : 0, ring };
           });
           const d = readProgramPartDims(rawProgramText, activeMachineTypeName);
           const z = d ? r3(isScmAbsolutName(activeMachineTypeName) || d.family === 'holzher' ? Math.abs(d.z) : (d.neg ? -d.z : d.z)) : 0;
@@ -12760,7 +12774,24 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     }
     return tablePartsCache.info;
   }
-  window.__tableParts = () => { const t = tablePartsInfo(); return t ? { z: t.z, parts: t.parts.map(q => Object.assign({}, q)), part: dxfCreatedPart && dxfCreatedPart.table ? dxfCreatedPart.table.posts.map(q => Object.assign({}, q)) : null } : null; };
+  window.__tableParts = () => { const t = tablePartsInfo(); return t ? { z: t.z, parts: t.parts.map(q => { const c = Object.assign({}, q); c.ring = q.ring ? q.ring.length : 0; if (q.ring) { const xs = q.ring.map(v => v[0]), mx = (Math.min(...xs) + Math.max(...xs)) / 2, ys = []; for (let i = 0; i + 1 < q.ring.length; i++) { const a = q.ring[i], b = q.ring[i + 1]; if ((a[0] - mx) * (b[0] - mx) < 0) ys.push(a[1] + (b[1] - a[1]) * (mx - a[0]) / (b[0] - a[0])); } ys.sort((u, v) => u - v); if (ys.length >= 2) c.mid = [mx, (ys[0] + ys[1]) / 2]; } return c; }), part: dxfCreatedPart && dxfCreatedPart.table ? dxfCreatedPart.table.posts.map(q => Object.assign({}, q)) : null } : null; };
+  function tablePartsKeepRaw() {
+    const t = tablePartsInfo(), tb = dxfCreatedPart && dxfCreatedPart.table;
+    if (!t || !tb || !tb.parts) return null;
+    const rings = t.parts.map((q, k) => q.ring || (tb.posts[k] ? (r => [[r.x, r.y], [r.x + r.l, r.y], [r.x + r.l, r.y + r.w], [r.x, r.y + r.w], [r.x, r.y]])(tb.posts[k]) : null)).filter(Boolean);
+    if (!rings.length) return null;
+    const inRing = (ring, x, y) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+    const f = (x, y) => rings.some(r => inRing(r, x, y));
+    f.rings = rings;
+    return f;
+  }
+  function tablePartsKeepPieces(big, area) {
+    const tk = tablePartsKeepRaw();
+    if (!tk || big.length < 2) return null;
+    const ov = pc => { try { const x = abtragOp('intersection', [pc], tk.rings.map(r => [r])); let a = 0; x.forEach(poly => poly.forEach((ring, ri) => { a += (ri ? -1 : 1) * area(ring); })); return a; } catch (e) { return 0; } };
+    const kept = big.filter(pc => ov(pc) >= 0.2 * area(pc[0]));
+    return kept.length ? kept : null;
+  }
   function tableLayoutInfo() { return tablePostInfo() || tablePartsInfo(); }
   let tableOLineCache = { text: null, set: null };
   function tableOLine(L) {
@@ -14298,6 +14329,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 434, version: '26.12.17', date: '07.12.2026', items: [
+      { de: 'Tischbelegung mit Wangen: Die Rohteile richten sich nach der Wangenkontur; überlappende Rohteile (vorverleimt) werden zu einem gemeinsamen Rohteil.',
+        en: 'Table layout with stringers: the blanks follow the stringer contour; overlapping blanks (pre-glued) become one common blank.' },
+      { de: 'Tischbelegung: Alle umfrästen Teile bleiben bis zum Ende auf der Maschine liegen, nur der Verschnitt fällt weg.',
+        en: 'Table layout: all routed parts stay on the machine until the end, only the offcut drops away.' }
+    ] },
     { release: 433, version: '26.12.16', date: '05.12.2026', items: [
       { de: 'Bauteil aus den Programmmaßen: je Seite 5 mm größer und um X −5 / Y −5 verschoben – jetzt auch beim HolzHer Saugertisch.',
         en: 'Part from the program dimensions: 5 mm larger on each side and shifted by X −5 / Y −5 – now also for the HolzHer suction table.' },
@@ -18724,14 +18761,16 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       let keepC = c => c[1] >= big * 0.7;
       if (colKeep && comps.some(c => c[5] > 0.5 * c[4])) keepC = c => c[5] > 0.5 * c[4];
       if (mpModel && mpModel.pieces && mpModel.pieces.length > 1) keepC = c => c[1] >= big * 0.3;
+      const strictKeep = !!(colKeep && keepFn && keepFn.strict && comps.some(c => c[5] >= 0.2 * c[4]));
+      if (strictKeep) keepC = c => c[5] >= 0.2 * c[4];
       const dropRoot = new Set();
       comps.forEach(c => { if (!keepC(c)) dropRoot.add(c[3]); });
-      if (holdFn && dropRoot.size) {
+      if (holdFn && dropRoot.size && !strictKeep) {
         const colsH = new Map();
         for (let m = 0; m < nR; m++) { const r = find(m); if (!dropRoot.has(r)) continue; let a = colsH.get(r); if (!a) colsH.set(r, a = []); a.push(runCol[m]); }
         colsH.forEach((cols, r) => { if (holdFn(cols, NX, NY, gx0, gy0, h)) dropRoot.delete(r); });
       }
-      if (gutFn && dropRoot.size) {
+      if (gutFn && dropRoot.size && !strictKeep) {
         const colsOf = new Map();
         for (let m = 0; m < nR; m++) { const r = find(m); if (!dropRoot.has(r)) continue; let a = colsOf.get(r); if (!a) colsOf.set(r, a = []); a.push(runCol[m]); }
         const found = new Map();
@@ -19282,6 +19321,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
             }
           } catch (e) {  } finally { abtragForce25D = false; }
         }
+        { const tk = tablePartsKeepRaw(); if (tk) { st.keepFn = (x, y) => { const r = toRaw(x, y); return tk(r[0], r[1]); }; st.keepFn.strict = true; st.tableKeep = true; } }
         const listK = programList.length >= 2 && listMachineType ? programList.findIndex(e => e.id === activeProgramId) : -1;
         let snapPrev = null;
         if (listK >= 0 && !post) {
@@ -20042,6 +20082,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       { const bord = big.filter(pc => pc[0].some(onStock)); if (abtragIslandWaste(kept, bord, area)) kept = bord.length === 1 ? bord.slice() : []; }
       if (kept.length > 1 && !big.some(pc => pc[0].some(onStock))) { const mx = Math.max(...kept.map(pc => area(pc[0]))); kept = kept.filter(pc => area(pc[0]) >= 0.25 * mx); }
       if (!kept.length && big.length === 1) kept = big.slice();
+      { const tkp = tablePartsKeepPieces(big, area); if (tkp) kept = tkp; }
       if (!kept.length && big.length > 1) {
         const polys = (st.loops || []).filter(lp => lp.length >= 3).filter(lp => {
           const a = lp[0], b = lp[lp.length - 1], q = st.list && st.list[b.idx];
@@ -20118,6 +20159,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
           if (inner.length && inner.length < big.length) { kept = inner; waste = big.filter(pc => !enclosed(pc)); info.keptByLoop = true; }
         }
         if (mpModel && mpModel.pieces && mpModel.pieces.length > 1) { const mx = Math.max(0, ...big.map(pc => area(pc[0]))); const all = big.filter(pc => area(pc[0]) >= 0.3 * mx); if (all.length > kept.length) { kept = all; waste = big.filter(pc => !all.includes(pc)); info.mpKeptAll = true; } }
+        { const tkp = tablePartsKeepPieces(big, area); if (tkp) { kept = tkp; waste = big.filter(pc => !tkp.includes(pc)); info.tableKeep = true; } }
         Object.assign(info, { pieces: big.length, waste: waste.length, kept: kept.length });
         if (kept.length && (waste.length || info.keptSingle)) {
           kept.sort((p, q) => area(q[0]) - area(p[0]));
@@ -25476,39 +25518,25 @@ Telefon: +49 151 111222333
 
 2. Übersicht der Verarbeitungen
 
-Diese Website (die "Kaufseite" von CNC SimX) und die zugehörige CNC-SimX-Anwendung verarbeiten personenbezogene Daten in folgenden Zusammenhängen:
+CNC SimX läuft lokal auf deinem Rechner. CNC-Programme, Bauteile, Werkzeuge und Einstellungen werden nur lokal gespeichert (im Speicher der Anwendung bzw. des Browsers) und nicht an uns übermittelt. Es gibt kein Benutzerkonto und keine Zahlungsabwicklung. Eine Verbindung ins Internet entsteht nur bei der Versionsprüfung (siehe 3).
 
-- Registrierung & Login: Email-Adresse und Passwort (verschlüsselt gespeichert) zur Erstellung und Verwaltung deines Accounts, über den Auftragsverarbeiter Supabase.
-- Guthaben/Token-Kauf: Deine Email-Adresse und die gekaufte Token-Anzahl werden zur Zuordnung des Guthabens verarbeitet; die eigentliche Zahlungsabwicklung übernimmt PayPal.
-- Hosting: Beim Aufruf dieser Seite verarbeitet der Hosting-Anbieter Cloudflare technisch notwendige Daten (u. a. IP-Adresse) zur Auslieferung der Seite.
+3. Versionsprüfung (GitHub)
 
-3. Registrierung & Login (Supabase)
+Bei der Prüfung auf eine neue Version ruft CNC SimX die Versionsinformation (latest.json) und gegebenenfalls die neue Programmdatei bei GitHub ab (GitHub, Inc.). Dabei verarbeitet GitHub technisch notwendige Daten, die dein Gerät übermittelt (u. a. IP-Adresse, Datum/Uhrzeit des Abrufs). Die Prüfung erfolgt nur, wenn du sie im Menü „?" mit „Versionsupdate prüfen" startest oder in den Einstellungen „Automatisch nach Versionsupdate prüfen" einschaltest (Vorgabe: aus); dann bei jedem Programmstart. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer aktuellen und sicheren Programmversion).
 
-Für die Kontoerstellung und -verwaltung wird der Dienst Supabase eingesetzt (Supabase, Inc.). Verarbeitet werden Email-Adresse und Passwort (nur als Hash gespeichert, nicht im Klartext). Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Erfüllung eines Vertrags bzw. vorvertragliche Maßnahmen -- Bereitstellung deines Accounts). Die Daten werden so lange gespeichert, wie der Account besteht; bei Löschung des Accounts werden sie gelöscht, soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen.
+4. Cookies und lokale Speicherung
 
-4. Zahlungsabwicklung (PayPal)
+CNC SimX setzt keine Tracking- oder Analyse-Cookies. Einstellungen werden ausschließlich lokal auf deinem Rechner gespeichert.
 
-Der Kauf von Tokens erfolgt über PayPal (PayPal (Europe) S.à r.l. et Cie, S.C.A.). Bei einer Zahlung verarbeitet PayPal die dafür erforderlichen Daten gemäß eigener Datenschutzerklärung; an uns übermittelt wird lediglich die Bestätigung der erfolgreichen Zahlung sowie eine Bestell-ID, verknüpft mit deiner angegebenen Account-Email zur Gutschrift der Tokens. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung).
+5. Empfänger
 
-5. Hosting (Cloudflare)
+Außer an GitHub bei der Versionsprüfung (siehe 3) werden keine Daten an Dritte weitergegeben.
 
-Diese Seite wird über Cloudflare ausgeliefert (Cloudflare, Inc.). Dabei werden automatisch technische Informationen verarbeitet, die dein Browser übermittelt (u. a. IP-Adresse, Datum/Uhrzeit des Zugriffs, aufgerufene Seite). Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und funktionsfähigen Auslieferung der Website).
-
-6. Cookies
-
-Diese Website selbst setzt keine eigenen Tracking- oder Analyse-Cookies. Die eingebundenen Dienste PayPal und ggf. Cloudflare können technisch notwendige Cookies setzen, die für den jeweiligen Dienst (z. B. Zahlungsabwicklung, Absicherung gegen Missbrauch) erforderlich sind.
-
-7. Empfänger / Auftragsverarbeiter
-
-Daten werden an die oben genannten Dienstleister (Supabase, PayPal, Cloudflare) weitergegeben, soweit dies zur Erbringung der jeweiligen Leistung notwendig ist. Mit Auftragsverarbeitern werden, soweit erforderlich, entsprechende Verträge (AVV) abgeschlossen bzw. deren Standardvertragsklauseln genutzt.
-
-8. Deine Rechte
+6. Deine Rechte
 
 Du hast nach der DSGVO das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) sowie Widerspruch gegen die Verarbeitung (Art. 21) deiner personenbezogenen Daten. Wende dich dazu an die oben genannte Kontaktadresse. Außerdem steht dir ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde zu.
 
-Eine Kontolöschung (über „Profil bearbeiten" in CNC SimX) wird zunächst nur vorgemerkt: Dein Konto samt Guthaben bleibt danach noch 14 Tage lang vollständig gespeichert, bevor es endgültig gelöscht wird. Meldest du dich innerhalb dieser 14 Tage erneut an, wird die Löschung automatisch rückgängig gemacht und dein Guthaben bleibt erhalten — diese Frist dient ausschließlich als Schutz vor versehentlichen Löschungen und wird dir beim Löschvorgang selbst noch einmal angezeigt.
-
-9. Speicherdauer
+7. Speicherdauer
 
 Personenbezogene Daten werden nur so lange gespeichert, wie es für die genannten Zwecke erforderlich ist bzw. wie es gesetzliche Aufbewahrungsfristen vorschreiben.`,
     },
@@ -29953,6 +29981,20 @@ Max Mustermann (Anschrift wie oben)`,
     const loop = [];
     S.forEach(q => loop.push(A(q), B(q), C(q), D(q)));
     for (let k = S.length - 1; k >= 1; k--) loop.push(A(S[k]), D(S[k - 1]));
+    const overlap = S.some((a, i) => S.some((b, j) => j > i && a.x < b.x + b.l - 1e-6 && b.x < a.x + a.l - 1e-6 && a.y < b.y + b.w - 1e-6 && b.y < a.y + a.w - 1e-6));
+    if (overlap) {
+      try {
+        const U = abtragOp('union', ...S.map(q => [[[q.x, q.y], [q.x + q.l, q.y], [q.x + q.l, q.y + q.w], [q.x, q.y + q.w], [q.x, q.y]]]));
+        const R = U.map(poly => { const r = poly[0].slice(0, -1); let s0 = 0; r.forEach((p, i) => { if (p[1] < r[s0][1] - 1e-9 || (Math.abs(p[1] - r[s0][1]) <= 1e-9 && p[0] < r[s0][0])) s0 = i; }); return r.slice(s0).concat(r.slice(0, s0)); })
+          .sort((a, b) => a[0][1] - b[0][1] || a[0][0] - b[0][0]);
+        if (R.length) {
+          const P3 = p => ({ x: p[0], y: p[1], z: 0 }), lp = [];
+          R.forEach(r => { r.forEach(p => lp.push(P3(p))); lp.push(P3(r[0])); });
+          for (let k = R.length - 1; k >= 1; k--) lp.push(P3(R[k][0]), P3(R[k - 1][0]));
+          loop.length = 0; lp.forEach(p => loop.push(p));
+        }
+      } catch (e) {  }
+    }
     dxfKonturLoop = loop;
     const xs = S.map(q => q.x).concat(S.map(q => q.x + q.l)), ys = S.map(q => q.y).concat(S.map(q => q.y + q.w));
     dxfCreatedPart = { x: Math.max(...xs) - Math.min(...xs), y: Math.max(...ys) - Math.min(...ys), z: zz, table: { parts, posts: P.map(q => ({ x: q.o.x, y: q.o.y, l: q.x, w: q.y, name: q.name })) } };
