@@ -2205,6 +2205,15 @@
   #partCreatePostMini svg { display: block; max-width: 100%; height: auto; background: #f3f5f7; border: 1px solid #d5dbe1; border-radius: 6px; }
   #partCreatePostMini .pc-mini-part { cursor: pointer; }
   #partCreatePostMini .pc-mini-hint { font-size: 12px; opacity: .75; margin-top: 4px; }
+  
+  #partCreatePanel .part-create-abtrag-row { margin-top: -10px; }
+  .part-create-read-row { margin-top: -4px; }
+  #partCreatePanel .dxf-part-sep { margin: 2px 0 0; }
+  #partCreatePanel #tablePlaneGroup { margin-top: -4px; }
+  .part-create-post-row + .part-create-post-row { margin-top: -6px; }
+  .part-create-post-row + .part-create-post-row .pc-col-head { display: none; }
+  .part-create-post-name { font-size: 14px; font-weight: 700; }
+  #partCreatePostMini .pc-mini-title { font-size: 14px; }
 </style>
 
 <div class="app" id="app">
@@ -3434,14 +3443,14 @@ IJMODE=absolute
   <div class="paste-card">
     <h3 data-i18n-en="Create part">Bauteil erstellen</h3>
     <p class="panel-hint" id="partCreateNoDimsHint" hidden></p>   
-    <p class="panel-hint" data-i18n-en="Creates a rectangular part (X = length, Y = width, Z = thickness - negative values go into negative Z, as with &quot;DXF drawing settings&quot;). It is treated like an imported DXF. Optionally a top view can be inserted: its width must match X (to the first decimal place), the thickness is then taken from the height of the top view.">Legt ein rechteckiges Bauteil an (X = Länge, Y = Breite, Z = Stärke - negativ geht ins negative Z, wie bei „DXF-Bauteil definieren“). Es wird wie eine importierte DXF behandelt. Optional kann eine Draufsicht eingefügt werden: ihre Breite muss zu X passen (bis auf die erste Nachkommastelle), die Stärke kommt dann aus der Höhe der Draufsicht.</p>
+    
+    <p class="panel-hint" id="partCreateMainHint"><span data-i18n-en="Creates a rectangular part (X = length, Y = width, Z = thickness - negative values go into negative Z, as with &quot;DXF drawing settings&quot;).">Legt ein rechteckiges Bauteil an (X = Länge, Y = Breite, Z = Stärke - negativ geht ins negative Z, wie bei „DXF-Bauteil definieren“).</span><span id="partCreatePostHint" hidden></span></p>
     <div class="tool-data-row" id="partCreateDimRow">
       <label class="tool-data-field">X (mm)<input type="text" id="partCreateX" class="filename-input" inputmode="decimal" spellcheck="false" value="1000"></label>
       <label class="tool-data-field">Y (mm)<input type="text" id="partCreateY" class="filename-input" inputmode="decimal" spellcheck="false" value="200"></label>
       <label class="tool-data-field">Z (mm)<input type="text" id="partCreateZ" class="filename-input" inputmode="decimal" spellcheck="false" value="40"></label>
     </div>
     
-    <p class="panel-hint" id="partCreatePostHint" hidden></p>
     <div id="partCreatePostRows" hidden></div>
     <div id="partCreatePostMini" hidden></div>
     
@@ -3456,6 +3465,10 @@ IJMODE=absolute
       <label class="layer-toggle abtrag-toggle" id="partCreateAbtragToggle" title="Abtragsimulation mit diesem Rohteil (setzt beim Erstellen den Haken „Abtragsimulation“). Automatisch angehakt, wenn die Bauteilmaße aus dem Programmkopf erkannt wurden." data-i18n-en-title="Material removal simulation with this stock (sets &quot;Material removal simulation&quot; when creating). Checked automatically when the part dimensions were read from the program header.">
         <input type="checkbox" id="partCreateAbtrag"> <span data-i18n-en="Removal">Abtrag</span>
       </label>
+    </div>
+    
+    <div class="tool-data-row part-create-read-row" id="partCreateReadRow" hidden>
+      <button class="btn ghost" id="btnPartCreateReadDims" type="button" data-i18n-en="Read part dimensions from CNC program">Bauteilmaße aus CNC-Programm auslesen</button>
     </div>
     <div class="tool-data-row top-view-row">
       <button class="btn ghost" id="btnPartCreateTopLoad" type="button" data-i18n-en="Insert top view…">Draufsicht einfügen…</button>
@@ -9349,7 +9362,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 435;
+  const APP_RELEASE_NUMBER = 436;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9358,8 +9371,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '07.12.2026, 09:30 Uhr';
-  const APP_VERSION = '26.12.18';
+  const APP_RELEASE_TIMESTAMP = '07.12.2026, 11:31 Uhr';
+  const APP_VERSION = '26.12.19';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -12475,6 +12488,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   let rawProgramText = null;
   let rawProgramFilename = null;
   let rawProgramFileSize = null;
+  var partDimMemo = new Map(), partDimMemoKey = 'single', partDimListId = null;
+  function partDimMemoClearList() { Array.from(partDimMemo.keys()).forEach(k => { if (k !== 'single') partDimMemo.delete(k); }); }
   let rawProgramFileDate = null;
 
   function loadText(text, filename, fileMeta) {
@@ -12483,6 +12498,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       clearObj();
     }
     rawProgramText = text;
+    partDimMemoKey = partDimListId != null ? 'L:' + partDimListId : 'single';
+    if (partDimListId == null) partDimMemo.delete('single');
     postRotDir = 'up';
     rawProgramFilename = filename;
     if (typeof gutMsgDone !== 'undefined' && gutMsgDone) gutMsgDone.clear();
@@ -12565,6 +12582,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     }
     if (rawProgramText != null) clearProgram();
     programList = [];
+    partDimMemoClearList();
     activeProgramId = null;
     listMachineType = null;
     addFilesToProgramList(files);
@@ -12580,7 +12598,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   }
   function loadListEntry(entry) {
     mtPromptSuppress = !!listMachineType;
-    try { loadText(entry.text, entry.filename, { size: entry.size, lastModified: entry.lastModified }); } finally { mtPromptSuppress = false; }
+    partDimListId = entry.id;
+    try { loadText(entry.text, entry.filename, { size: entry.size, lastModified: entry.lastModified }); } finally { mtPromptSuppress = false; partDimListId = null; }
     if (listMachineType && Array.from(machineTypeSelect.options).some(o => o.value === listMachineType)) {
       machineTypeSelect.value = listMachineType;
       applyActiveMachineType();
@@ -12932,6 +12951,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (!programList.length) return;
     if (rawProgramText != null) clearProgram();
     programList = [];
+    partDimMemoClearList();
     activeProgramId = null;
     listMachineType = null;
     renderProgramListUI();
@@ -14337,6 +14357,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 436, version: '26.12.19', date: '07.12.2026', items: [
+      { de: 'Bauteil erstellen: Geänderte Bauteilmaße bleiben für das geladene Programm erhalten (in einer Programmliste je Programm); der neue Knopf „Bauteilmaße aus CNC-Programm auslesen“ holt die Werte aus dem Programm zurück. Das Fenster ist kompakter.',
+        en: 'Create part: changed part dimensions are kept for the loaded program (in a program list per program); the new button "Read part dimensions from CNC program" restores the values from the program. The window is more compact.' }
+    ] },
     { release: 435, version: '26.12.18', date: '07.12.2026', items: [
       { de: 'Abspielleiste: Bei 1x steht rechts unten die reale Fräszeit (bis hier / gesamt, ohne Werkzeugwechsel); mit Vorschubskalierung wird damit gerechnet und der Faktor angezeigt.',
         en: 'Playback bar: at 1x the real milling time is shown at the bottom right (so far / total, without tool changes); with feed scaling it is used and the factor is shown.' }
@@ -29306,6 +29330,7 @@ Max Mustermann (Anschrift wie oben)`,
   function finishedListScene(sc) {
     const info = finishedAutoInfo = { file: sc.list.map(p => (p.rotate ? '⟲ ' : '') + p.programFilename).join(', '), mt: sc.machineType, mtDetected: !!sc.mtDetected };
     const fail = kind => { info.error = kind; window.parent.postMessage({ type: 'cncsim-finished-info', info }, '*'); return false; };
+    partDimMemoClearList();
     programList = sc.list.map((p, i) => ({ id: 'f' + i, filename: p.programFilename, text: p.programText, size: p.programSize || p.programText.length, lastModified: null, rotate: !!p.rotate, chainPts: null, chainKey: null }));
     listMachineType = sc.machineType || 'ISO'; programListActivated = true; activeProgramId = null;
     const names = []; let withTool = 0, anyCut = false;
@@ -29910,18 +29935,18 @@ Max Mustermann (Anschrift wie oben)`,
     const f = v => { const x = String(Math.round(v * 1e6) / 1e6); return currentLang === 'en' ? x : x.replace('.', ','); };
     const row = (k, name, x, y, z, pos, posLabel) => '<div class="tool-data-row part-create-post-row" data-k="' + k + '">' +
       '<div class="part-create-post-name">' + escapeHtml(name) + '</div>' +
-      '<label class="tool-data-field">X (mm)<input type="text" class="filename-input" inputmode="decimal" spellcheck="false" data-ax="x" value="' + x + '"></label>' +
-      '<label class="tool-data-field">Y (mm)<input type="text" class="filename-input" inputmode="decimal" spellcheck="false" data-ax="y" value="' + y + '"></label>' +
-      '<label class="tool-data-field">Z (mm)<input type="text" class="filename-input" inputmode="decimal" spellcheck="false" data-ax="z" value="' + z + '"></label>' +
-      '<label class="tool-data-field">' + escapeHtml(posLabel) + '<input type="text" class="filename-input" readonly tabindex="-1" data-ax="pos" value="' + pos + '"></label>' +
+      '<label class="tool-data-field"><span class="pc-col-head">X (mm)</span><input type="text" class="filename-input" inputmode="decimal" spellcheck="false" data-ax="x" value="' + x + '"></label>' +
+      '<label class="tool-data-field"><span class="pc-col-head">Y (mm)</span><input type="text" class="filename-input" inputmode="decimal" spellcheck="false" data-ax="y" value="' + y + '"></label>' +
+      '<label class="tool-data-field"><span class="pc-col-head">Z (mm)</span><input type="text" class="filename-input" inputmode="decimal" spellcheck="false" data-ax="z" value="' + z + '"></label>' +
+      '<label class="tool-data-field"><span class="pc-col-head">' + escapeHtml(posLabel) + '</span><input type="text" class="filename-input" readonly tabindex="-1" data-ax="pos" value="' + pos + '"></label>' +
       '</div>';
     if (parts) {
-      el('partCreatePostHint').textContent = T('Tischbelegung mit ' + t.parts.length + ' Teilen erkannt (verschiedene Nullpunkte in den O-Zeilen). Rohteil je Teil = Umriss der Kontur, je Seite 5 mm größer.',
-        'Table layout with ' + t.parts.length + ' parts detected (different origins in the O lines). Blank per part = outline of the contour, 5 mm larger on each side.');
+      el('partCreatePostHint').innerHTML = ' ' + T('Tischbelegung mit <b>' + t.parts.length + ' Teilen</b> erkannt (verschiedene Nullpunkte in den O-Zeilen). Rohteil je Teil = Umriss der Kontur, je Seite 5 mm größer.',
+        'Table layout with <b>' + t.parts.length + ' parts</b> detected (different origins in the O lines). Blank per part = outline of the contour, 5 mm larger on each side.');
       el('partCreatePostRows').innerHTML = t.parts.map((q, k) => row(k, q.name || T('Teil ', 'Part ') + (k + 1), q.l ? f(q.l) : '', q.w ? f(q.w) : '', t.z ? f(t.z) : '', f(q.x) + ' / ' + f(q.y), T('Lage X / Y (Rohteil)', 'Position X / Y (blank)'))).join('');
     } else {
-      el('partCreatePostHint').textContent = T('Tischbelegung erkannt (; TABLEPOSITION POST … im Kopf): ' + t.posts.length + ' Pfosten an den Nullpunkten der O-Zeilen. Maße aus dem Kopf vorbelegt' + (t.len ? '' : ' – Länge X bitte eingeben') + '.',
-        'Table layout detected (; TABLEPOSITION POST … in the header): ' + t.posts.length + ' posts at the origins of the O lines. Dimensions pre-filled from the header' + (t.len ? '' : ' – please enter length X') + '.');
+      el('partCreatePostHint').innerHTML = ' ' + escapeHtml(T('Tischbelegung erkannt (; TABLEPOSITION POST … im Kopf): ', 'Table layout detected (; TABLEPOSITION POST … in the header): ')) + '<b>' + t.posts.length + T(' Pfosten', ' posts') + '</b>' +
+        escapeHtml(T(' an den Nullpunkten der O-Zeilen. Maße aus dem Kopf vorbelegt' + (t.len ? '' : ' – Länge X bitte eingeben') + '.', ' at the origins of the O lines. Dimensions pre-filled from the header' + (t.len ? '' : ' – please enter length X') + '.'));
       el('partCreatePostRows').innerHTML = t.posts.map((q, k) => row(k, T('Pfosten ', 'Post ') + (k + 1), t.len ? f(t.len) : '', f(t.w), f(t.h), f(q.x) + ' / ' + f(q.y), T('Lage X / Y (O-Zeile)', 'Position X / Y (O line)'))).join('');
     }
     tableMiniHl = -1;
@@ -29945,7 +29970,7 @@ Max Mustermann (Anschrift wie oben)`,
     else if (machineTable && machineTable.dx > 0) { x0 = Math.min(x0, 0); x1 = Math.max(x1, machineTable.dx); y0 = Math.min(y0, 0); }
     const W = 600, sc = W / Math.max(1, x1 - x0), H = Math.max(40, Math.round((y1 - y0) * sc));
     const X = x => ((x - x0) * sc).toFixed(1), Y = y => (H - (y - y0) * sc).toFixed(1), D = v => Math.max(1.5, v * sc).toFixed(1);
-    let sv = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">';
+    let sv = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="aspect-ratio:' + W + ' / ' + (H * 0.75).toFixed(1) + '">';
     if (plate) sv += '<rect x="' + X(plate.x0) + '" y="' + Y(plate.y1) + '" width="' + D(plate.x1 - plate.x0) + '" height="' + D(plate.y1 - plate.y0) + '" fill="#e9edf1"/>';
     if (B) {
       B.filter(b => b.kind === 'beam').forEach(b => { sv += '<rect x="' + X(b.x0) + '" y="' + Y(b.y1) + '" width="' + D(b.x1 - b.x0) + '" height="' + D(b.y1 - b.y0) + '" fill="#c9d0d8"/>'; });
@@ -29977,15 +30002,39 @@ Max Mustermann (Anschrift wie oben)`,
   });
   window.__tableMini = () => ({ hl: tableMiniHl, parts: document.querySelectorAll('#partCreatePostMini .pc-mini-part').length, rowHl: Array.from(document.querySelectorAll('#partCreatePostRows .part-create-post-row')).findIndex(r => r.classList.contains('hl')) });
   window.__tablePostRows = () => Array.from(document.querySelectorAll('#partCreatePostRows .part-create-post-row')).map(r => ({ x: r.querySelector('[data-ax=x]').value, y: r.querySelector('[data-ax=y]').value, z: r.querySelector('[data-ax=z]').value, pos: r.querySelector('[data-ax=pos]').value }));
-  function fillPartCreateFromProgram() {
+  function fillPartCreateFromProgram(fromProgram) {
     tablePostFillRows();
     const pf = programPartPrefill();
     partCreatePrefill = null;
+    const tbl = !!(tableLayoutInfo() && !el('partCreatePostRows').hidden);
+    el('partCreateReadRow').hidden = !(pf && (pf.read || tbl));
     if (!pf) return;
     el('partCreateX').value = String(pf.x); el('partCreateY').value = String(pf.y); el('partCreateZ').value = String(pf.z);
     el('partCreateOffX').value = String(pf.bx); el('partCreateOffY').value = String(pf.by); el('partCreateOffZ').value = String(pf.bz);
     if (pf.read) partCreatePrefill = pf;
+    if (!fromProgram) partDimMemoApply(tbl);
   }
+  function partDimMemoApply(tbl) {
+    const m = partDimMemo.get(partDimMemoKey); if (!m || m.table !== tbl) return;
+    if (tbl) {
+      const rows = Array.from(document.querySelectorAll('#partCreatePostRows .part-create-post-row'));
+      if (rows.length !== m.rows.length) return;
+      rows.forEach((r, k) => ['x', 'y', 'z'].forEach(ax => { r.querySelector('[data-ax=' + ax + ']').value = m.rows[k][ax]; }));
+      tableMiniDraw();
+    } else { el('partCreateX').value = m.x; el('partCreateY').value = m.y; el('partCreateZ').value = m.z; }
+  }
+  function partDimMemoSave(tbl) {
+    if (rawProgramText == null) return;
+    if (tbl) partDimMemo.set(partDimMemoKey, { table: true, rows: Array.from(document.querySelectorAll('#partCreatePostRows .part-create-post-row')).map(r => ({ x: r.querySelector('[data-ax=x]').value, y: r.querySelector('[data-ax=y]').value, z: r.querySelector('[data-ax=z]').value })) });
+    else if (partCreatePrefill) partDimMemo.set(partDimMemoKey, { table: false, x: el('partCreateX').value, y: el('partCreateY').value, z: el('partCreateZ').value });
+  }
+  el('btnPartCreateReadDims').addEventListener('click', () => {
+    const z = el('partCreateZ').value;
+    fillPartCreateFromProgram(true);
+    if (partCreateTop) el('partCreateZ').value = z;
+    showPartCreateError('');
+  });
+  window.__partDimMemo = () => ({ key: partDimMemoKey, keys: Array.from(partDimMemo.keys()), cur: partDimMemo.get(partDimMemoKey) || null });
   el('btnPartCreateIcon').addEventListener('click', () => {
     el('partCreateNoDimsHint').hidden = true;
     partCreateTop = null; el('partCreateFrontSelect').value = 'up';
@@ -30024,6 +30073,7 @@ Max Mustermann (Anschrift wie oben)`,
     if (P.some(q => q.z === null || !q.z)) { showPartCreateError(T('Bitte für Z bei allen ' + W + ' eine Zahl ungleich 0 eingeben.', 'Please enter a non-zero number for Z for all ' + W + '.')); return; }
     if (P.some(q => Math.abs(q.z - P[0].z) > 1e-9)) { showPartCreateError(T('Z muss bei allen ' + W + ' gleich sein.', 'Z must be the same for all ' + W + '.')); return; }
     const zz = P[0].z;
+    if (!(opts && opts.auto)) partDimMemoSave(true);
     const n = v => String(Math.round(v * 1e6) / 1e6);
     const L = ['0', 'SECTION', '2', 'ENTITIES'];
     P.forEach(q => { const x0 = q.o.x, y0 = q.o.y, x1 = x0 + q.x, y1 = y0 + q.y; [[x0, y0, x1, y0], [x1, y0, x1, y1], [x1, y1, x0, y1], [x0, y1, x0, y0]].forEach(e => L.push('0', 'LINE', '8', 'Kontur', '10', n(e[0]), '20', n(e[1]), '30', '0', '11', n(e[2]), '21', n(e[3]), '31', '0')); });
@@ -30076,6 +30126,7 @@ Max Mustermann (Anschrift wie oben)`,
     if (OX === null || OY === null || OZ === null) { showPartCreateError(T('Bitte für die Verschiebung Zahlen eingeben (leer = 0).', 'Please enter numbers for the offset (empty = 0).')); return; }
     if (partCreateTop && !(Math.abs(partCreateTop.w - X) <= 0.05)) { showPartCreateError(T('Die Dimensionen passen nicht: die Draufsicht ist ' + fmtDim(partCreateTop.w) + ' mm breit, X ist ' + fmtDim(X) + ' mm.', 'The dimensions do not match: the top view is ' + fmtDim(partCreateTop.w) + ' mm wide, X is ' + fmtDim(X) + ' mm.')); return; }
     const zz = partCreateTop ? (Z < 0 ? -partCreateTop.h : partCreateTop.h) : Z;
+    if (!(opts && opts.auto)) partDimMemoSave(false);
     const n = v => String(Math.round(v * 1e6) / 1e6);
     const L = ['0', 'SECTION', '2', 'ENTITIES'];
     [[0, 0, X, 0], [X, 0, X, Y], [X, Y, 0, Y], [0, Y, 0, 0]].forEach(q => L.push('0', 'LINE', '8', 'Kontur', '10', n(q[0]), '20', n(q[1]), '30', '0', '11', n(q[2]), '21', n(q[3]), '31', '0'));
