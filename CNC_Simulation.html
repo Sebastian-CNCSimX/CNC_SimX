@@ -2120,6 +2120,12 @@
   .scrub-marks{left:8px;right:8px}
   .scrub-mark{width:3px;height:16px;border-radius:1px;opacity:1;transform:translateX(-1.5px)}
   .transport-idx{font-size:13px;color:var(--cx-mute)}
+  
+  .transport>.transport-row2{position:relative}
+  
+  .rt-time{position:absolute;right:16px;top:calc(50% - 2px);transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700;color:var(--cx-acc);background:var(--cx-acc2);border:1px solid var(--cx-line);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .rt-time-ico{font-size:14px;font-weight:400}
+  .rt-time-scale{font-weight:400;color:#c0392b;margin-left:2px}
   .speed-caption,.jump-group>label{font-size:13px;color:var(--cx-mute)}
   .speed-group{gap:0}
   .speed-caption{margin-right:8px}
@@ -2544,6 +2550,8 @@
           </label>
         <span class="abtrag-progress" id="abtragProgress" hidden></span>
       </div>
+      
+      <span class="rt-time" id="rtTimeBadge" hidden title="Fräszeit bis hier / gesamt (Echtzeit wie bei 1x, ohne Werkzeugwechsel)" data-i18n-en-title="Milling time so far / total (real time as at 1x, without tool changes)"><span class="rt-time-ico" aria-hidden="true">⏱</span><span id="rtTimeText"></span><span class="rt-time-scale" id="rtTimeScale" hidden></span></span>
     </div>
   </div>
 
@@ -9341,7 +9349,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 434;
+  const APP_RELEASE_NUMBER = 435;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9350,8 +9358,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '07.12.2026, 07:53 Uhr';
-  const APP_VERSION = '26.12.17';
+  const APP_RELEASE_TIMESTAMP = '07.12.2026, 09:30 Uhr';
+  const APP_VERSION = '26.12.18';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -12297,7 +12305,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   };
 
   function escapeHtml(s) {
-    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   const { parseSwapRules, applySwapRules, applyAxisCalc } = window.CNCSwap;
@@ -14329,6 +14337,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 435, version: '26.12.18', date: '07.12.2026', items: [
+      { de: 'Abspielleiste: Bei 1x steht rechts unten die reale Fräszeit (bis hier / gesamt, ohne Werkzeugwechsel); mit Vorschubskalierung wird damit gerechnet und der Faktor angezeigt.',
+        en: 'Playback bar: at 1x the real milling time is shown at the bottom right (so far / total, without tool changes); with feed scaling it is used and the factor is shown.' }
+    ] },
     { release: 434, version: '26.12.17', date: '07.12.2026', items: [
       { de: 'Tischbelegung mit Wangen: Die Rohteile richten sich nach der Wangenkontur; überlappende Rohteile (vorverleimt) werden zu einem gemeinsamen Rohteil.',
         en: 'Table layout with stringers: the blanks follow the stringer contour; overlapping blanks (pre-glued) become one common blank.' },
@@ -20363,7 +20375,9 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     pe.hidden = !busy;
     if (busy) {
       const tot = Math.max(1, dex.want), pc = dex.want > dex.shown ? Math.min(99, Math.floor(100 * dex.shown / tot)) : null;
-      pe.textContent = (currentLang === 'en' ? 'Computing removal' : 'Abtrag wird berechnet') + (pc != null ? ' … ' + pc + ' %' : ' …');
+      const short = !el('rtTimeBadge').hidden;
+      pe.textContent = short ? (currentLang === 'en' ? 'Removal' : 'Abtrag') + (pc != null ? ' ' + pc + ' %' : ' …')
+        : (currentLang === 'en' ? 'Computing removal' : 'Abtrag wird berechnet') + (pc != null ? ' … ' + pc + ' %' : ' …');
     }
   }
   function toggleAbtragHidePath() {
@@ -22089,6 +22103,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (typeof window.__feedScaleFieldRefresh === 'function') window.__feedScaleFieldRefresh();
     const p = points[scrubIdx];
     transportIdxEl.textContent = points.length ? `${scrubIdx + 1} / ${points.length}` : '0 / 0';
+    rtTimeUpdate();
     if (!p) { readoutEl.innerHTML = ''; return; }
     let rows = `<div class="readout-row"><span class="k">${T('Zeile', 'Row')}</span><span class="v">${p.lineIdx + 1}</span></div>`;
     rows += '<div class="readout-sep"></div>';
@@ -22237,7 +22252,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const out = BEAM_FIXED.map(b => Object.assign({ fixed: true, name: b.de }, b, beamExtra(b)));
     (Array.isArray(arr) ? arr : []).forEach(b => {
       if (!b || typeof b !== 'object' || b.fixed || typeof b.name !== 'string' || !b.name.trim()) return;
-      const o = { id: typeof b.id === 'string' && b.id ? b.id : 'b' + Math.random().toString(36).slice(2, 9), name: b.name.trim().slice(0, 60) };
+      const o = { id: typeof b.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(b.id) ? b.id : 'b' + Math.random().toString(36).slice(2, 9), name: b.name.trim().slice(0, 60) };
       if (ids.has(o.id) || !BEAM_KEYS.every(k => typeof b[k] === 'number' && isFinite(b[k]) && b[k] > 0)) return;
       BEAM_KEYS.forEach(k => { o[k] = b[k]; });
       Object.assign(o, beamExtra(b));
@@ -22288,7 +22303,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function normCup(c) {
     if (!c || typeof c !== 'object' || typeof c.name !== 'string' || !c.name.trim()) return null;
     const n = v => (typeof v === 'number' && isFinite(v)) ? v : NaN;
-    const o = { id: typeof c.id === 'string' && c.id ? c.id : 'c' + Math.random().toString(36).slice(2, 9), name: c.name.trim().slice(0, 60),
+    const o = { id: typeof c.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(c.id) ? c.id : 'c' + Math.random().toString(36).slice(2, 9), name: c.name.trim().slice(0, 60),
       x: n(c.x), y: n(c.y), z: n(c.z), ox: n(c.ox), oy: n(c.oy), shape: c.shape === 'round' ? 'round' : 'rect' };
     if (o.shape === 'round') o.y = o.x;
     o.tyOn = !!c.tyOn; o.ty = (typeof c.ty === 'string' || typeof c.ty === 'number') ? String(c.ty).trim().slice(0, 20) : '';
@@ -22942,7 +22957,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     cupAssignFull = [0, 0, W + 20, H + 20]; cupAssignApplyView();
     window.__lastCupAssignInfo = { ops: !!ops, segs: ops ? ops.n : 0, deep: ops ? ops.deep.length : 0, overrun: ops ? ops.overrun : 0, hits, view: cupAssignVB ? cupAssignVB.slice() : null };
     el('cupAssignLegend').innerHTML = cupSets.map(c => '<span class="cup-assign-legend"><span class="mt-cup-swatch" style="background:' + cupColor(c.id) + '"></span>' + escapeHtml(c.name) + '</span>').join('');
-    const opts = sel => cupSets.map(c => '<option value="' + c.id + '"' + (c.id === sel ? ' selected' : '') + '>' + escapeHtml(c.name) + '</option>').join('');
+    const opts = sel => cupSets.map(c => '<option value="' + escapeHtml(c.id) + '"' + (c.id === sel ? ' selected' : '') + '>' + escapeHtml(c.name) + '</option>').join('');
     let h = '<table class="cup-assign-table"><tr><th>' + T('Reihe', 'Row') + '</th><th>' + T('ganze Reihe', 'whole row') + '</th>'
       + mt.beams.map((b, bi) => '<th>PB' + (bi + 1) + '<div class="cup-assign-x">X ' + b.x + '</div></th>').join('') + '</tr>';
     for (let r = rows - 1; r >= 0; r--) {
@@ -24134,11 +24149,47 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     pts: () => points.map(q => ({ x: q.x, y: q.y, z: q.z, rapid: !!q.rapid, f: q.f })),
     missing: () => el('feedMissingPanel').classList.contains('open'), ok: rtFeedMissingClose };
 
+  var rtTime = { pts: null, s: NaN, g: NaN, cum: null };
+  function rtTimeCum() {
+    const s = rtFeedScale(), g = rtG0Real();
+    if (rtTime.pts !== points || rtTime.s !== s || rtTime.g !== g || !rtTime.cum || rtTime.cum.length !== points.length) {
+      const cum = new Float64Array(points.length);
+      for (let i = 1; i < points.length; i++) { const d = rtSegMs(i); cum[i] = cum[i - 1] + (d == null ? RT_POINT_MS : d); }
+      rtTime = { pts: points, s, g, cum };
+    }
+    return rtTime.cum;
+  }
+  function rtFmtTime(ms) {
+    const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60, p2 = v => String(v).padStart(2, '0');
+    return h ? h + ':' + p2(m) + ':' + p2(sec) : p2(m) + ':' + p2(sec);
+  }
+  function rtTimeUpdate() {
+    if (!rt || !rtTime) return;
+    const box = el('rtTimeBadge');
+    if (!box) return;
+    const show = playSpeed === 1 && points.length > 1 && rtHasFeed();
+    if (box.hidden === show) box.hidden = !show;
+    const row = box.parentElement;
+    if (!show) { if (row.style.paddingRight) row.style.paddingRight = ''; return; }
+    const cum = rtTimeCum(), n = points.length, i = Math.max(0, Math.min(n - 1, scrubIdx));
+    let now = cum[i];
+    const f = rtInterp();
+    if (f > 0 && i + 1 < n) now += (cum[i + 1] - cum[i]) * f;
+    const txt = rtFmtTime(now) + ' / ' + rtFmtTime(cum[n - 1]), te = el('rtTimeText');
+    if (te.textContent !== txt) te.textContent = txt;
+    const sc = rtFeedScale(), se = el('rtTimeScale'), st = sc !== 1 ? '(F × ' + String(sc).replace('.', currentLang === 'en' ? '.' : ',') + ')' : '';
+    if (se.textContent !== st) se.textContent = st;
+    if (se.hidden !== !st) se.hidden = !st;
+    const pr = (16 + Math.ceil(box.getBoundingClientRect().width) + 8) + 'px';
+    if (row.style.paddingRight !== pr) row.style.paddingRight = pr;
+  }
+  window.__rtTime = () => { rtTimeUpdate(); const b = el('rtTimeBadge'); return { shown: !b.hidden, text: el('rtTimeText').textContent, scale: el('rtTimeScale').hidden ? '' : el('rtTimeScale').textContent, totalMs: points.length > 1 ? rtTimeCum()[points.length - 1] : 0 }; };
+
   function stepPlayback(ts) {
     if (!playing) return;
     if (typeof mpAnim !== 'undefined' && (mpAnim || (mpModel && mpShown != null && (mpStateNow() !== mpShown || (scrubIdx >= points.length - 1 && mpEndPending()))))) { stepPlayback._last = ts; rt.last = ts; requestRender(); requestAnimationFrame(stepPlayback); return; }
     if (!stepPlayback._last) { stepPlayback._last = ts; rt.last = null; rt.acc = 0; rt.frac = 0; }
-    if (playSpeed === 1 && rtHasFeed() && rtStep(ts)) { stepPlayback._last = ts; requestAnimationFrame(stepPlayback); return; }
+    if (playSpeed === 1 && rtHasFeed() && rtStep(ts)) { stepPlayback._last = ts; rtTimeUpdate(); requestAnimationFrame(stepPlayback); return; }
     if (ts - stepPlayback._last > 130 / Math.min(1, playSpeed)) {
       stepPlayback._last = ts;
       if (scrubIdx < points.length - 1) {
@@ -29346,6 +29397,7 @@ Max Mustermann (Anschrift wie oben)`,
       playSpeed = parseFloat(b.dataset.speed) || 1;
       speedButtons.forEach(x => x.classList.toggle('active', x === b));
       stepPlayback._acc = 0;
+      rtTimeUpdate();
     });
   });
   const FEED_SCALE_MIN = 0.01, FEED_SCALE_MAX = 100000;
@@ -29387,6 +29439,7 @@ Max Mustermann (Anschrift wie oben)`,
     feedScaleInput.classList.remove('invalid');
     setActiveFeedScale(v);
     feedScaleInput.value = fmtFeedScale(rtFeedScale());
+    rtTimeUpdate();
     return true;
   }
   feedScaleInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (applyFeedScaleInput()) feedScaleInput.blur(); } e.stopPropagation(); });
