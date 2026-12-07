@@ -3094,6 +3094,7 @@ IJMODE=absolute
 <tr><td><code>G0_SCM_Z=200</code></td><td>Nur Maschinentypen mit „SCM“ im Namen: Jeder Eilgang (G0) fährt erst senkrecht auf Werkstückoberkante + Wert, dann quer, dann senkrecht auf das Ziel – so wird er gezeichnet und auf Kollision geprüft. Ohne die Zeile wird der Eilgang als gerade Linie geprüft.</td></tr>
 <tr><td><code>G0_REAL=40000</code></td><td>Eilgang in mm/min für die Echtzeit-Wiedergabe bei 1x (Release 431). Ohne die Zeile gilt 40000.</td></tr>
 <tr><td><code>FEED_SCALE=1</code></td><td>Faktor für den Vorschub aus dem Programm (F bzw. V × Faktor = mm/min), z. B. 1000, wenn die Maschine in m/min programmiert wird. Gilt nur bei 1x; im Feld „F ×“ neben den Geschwindigkeiten änderbar. Ohne die Zeile gilt 1.</td></tr>
+<tr><td><code>PINTABLE=1</code></td><td>Pintisch (Release 437): Teile, die per <code>TRANS</code> höher liegen als die Grundlage, werden zwischen <code>M221</code> und <code>M222</code> angehoben gezeigt (Fahrt in 10 Schritten); das letzte <code>M221</code> hebt alle Wangen. Abtrag im Volumenmodell, umfräste Teile bleiben auf dem Tisch.</td></tr>
 </table>
 <p class="mt-help-note">Fehlt eine Parameterzeile, gilt der Standard bzw. passiert nichts.</p>
 
@@ -3102,6 +3103,7 @@ IJMODE=absolute
 <tr><td><code>SCM…</code></td><td>H als Z (siehe <code>H*1</code>).</td></tr>
 <tr><td><code>SCM absolut</code></td><td>Bauteilunterseite Z 0.</td></tr>
 <tr><td><code>SCM Movepart</code></td><td>Saugerblöcke „Move Part“ werden nacheinander gefahren.</td></tr>
+<tr><td><code>Reichenbacher Pintisch</code></td><td>Reichenbacher mit <code>PINTABLE=1</code>: Wangen fahren per <code>TRANS</code> hoch und wieder runter.</td></tr>
 <tr><td><code>…HOMAG…</code></td><td>Saugerblöcke <code>&lt;115 \SaugerK\</code> werden im Maschinentisch gezeigt.</td></tr>
 <tr><td><code>Biesse CIX</code></td><td>CIX-Programme (Makro-Kopf wird übersprungen).</td></tr>
 </table>
@@ -3148,6 +3150,7 @@ IJMODE=absolute
 <tr><td><code>G0_SCM_Z=200</code></td><td>Only machine types with "SCM" in the name: every rapid move (G0) first goes straight up to workpiece top + value, then across, then straight down to the target – drawn and checked for collisions that way. Without the line the rapid move is checked as a straight line.</td></tr>
 <tr><td><code>G0_REAL=40000</code></td><td>Rapid feed in mm/min for real-time playback at 1x (release 431). Without the line 40000 applies.</td></tr>
 <tr><td><code>FEED_SCALE=1</code></td><td>Factor for the feed from the program (F or V × factor = mm/min), e.g. 1000 if the machine is programmed in m/min. Only applies at 1x; can be changed in the "F ×" field next to the speeds. Without the line 1 applies.</td></tr>
+<tr><td><code>PINTABLE=1</code></td><td>Pin table (release 437): parts that lie higher than the base via <code>TRANS</code> are shown raised between <code>M221</code> and <code>M222</code> (moved in 10 steps); the last <code>M221</code> raises all side stringers. Material removal as solid model, parts milled around stay on the table.</td></tr>
 </table>
 <p class="mt-help-note">Without a parameter line the default applies or nothing happens.</p>
 <h4>Special names</h4>
@@ -3155,6 +3158,7 @@ IJMODE=absolute
 <tr><td><code>SCM…</code></td><td>H as Z (see <code>H*1</code>).</td></tr>
 <tr><td><code>SCM absolut</code></td><td>Bottom of the part at Z 0.</td></tr>
 <tr><td><code>SCM Movepart</code></td><td>Vacuum cup blocks "Move Part" are moved one after another.</td></tr>
+<tr><td><code>Reichenbacher Pintisch</code></td><td>Reichenbacher with <code>PINTABLE=1</code>: side stringers move up via <code>TRANS</code> and down again.</td></tr>
 <tr><td><code>…HOMAG…</code></td><td>Vacuum cup blocks <code>&lt;115 \SaugerK\</code> are shown on the machine table.</td></tr>
 <tr><td><code>Biesse CIX</code></td><td>CIX programs (the macro header is skipped).</td></tr>
 </table>
@@ -9073,7 +9077,8 @@ IJMODE=absolute
         prk: parseSwivelParam(blockLines, 'PRK'),
         g0ScmZ: parseSwivelParam(blockLines, 'G0_SCM_Z'),
         g0Real: parseSwivelParam(blockLines, 'G0_REAL'),
-        feedScale: parseSwivelParam(blockLines, 'FEED_SCALE')
+        feedScale: parseSwivelParam(blockLines, 'FEED_SCALE'),
+        pintable: parseSwivelParam(blockLines, 'PINTABLE')
       });
     }
     return result;
@@ -9362,7 +9367,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 436;
+  const APP_RELEASE_NUMBER = 437;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9371,8 +9376,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '07.12.2026, 11:31 Uhr';
-  const APP_VERSION = '26.12.19';
+  const APP_RELEASE_TIMESTAMP = '07.12.2026, 14:03 Uhr';
+  const APP_VERSION = '26.12.20';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -9705,6 +9710,23 @@ G0_REAL=40000
 FEED_SCALE=1
 [/MACHINETYPE Name="Reichenbacher"]
 
+[MACHINETYPE Name="Reichenbacher Pintisch"]
+[SWITCHCASEMACHINE]
+TRANS->G92
+CR=->R
+RND=->R
+[/SWITCHCASEMACHINE]
+[CALCMACHINE]
+X*1
+Y*1
+Z*1
+[/CALCMACHINE]
+SWIVELANGLE=45
+G0_REAL=40000
+FEED_SCALE=1
+PINTABLE=1
+[/MACHINETYPE Name="Reichenbacher Pintisch"]
+
 [MACHINETYPE Name="SCM"]
 [SWITCHCASEMACHINE]
 CR=->R
@@ -9809,7 +9831,7 @@ FEED_SCALE=1
   function loadPersistedMachineTypesConfig() {
     try {
       const saved = window.localStorage.getItem(LS_KEY_MACHINETYPES_CONFIG);
-      return saved != null ? migrateFeedReal431(migrateHolzHerTable430(migrateScmG0Z426(migrateBiesseNpv416(migrateBiessePrk414(migrateHomagSaw411(migrateScmMovepartO401(migrateScmMovepart400(migrateScmH397(migrateScmC0Rule(migrateScmC1Rule(migrateScmORule(migrateFormat4WRules(migrateFormat4SwivelBlock(migrateBiesseCixBlock(saved))))))))))))))) : DEFAULT_MACHINETYPES_TEXT;
+      return saved != null ? migrateReichenbacherPintisch437(migrateFeedReal431(migrateHolzHerTable430(migrateScmG0Z426(migrateBiesseNpv416(migrateBiessePrk414(migrateHomagSaw411(migrateScmMovepartO401(migrateScmMovepart400(migrateScmH397(migrateScmC0Rule(migrateScmC1Rule(migrateScmORule(migrateFormat4WRules(migrateFormat4SwivelBlock(migrateBiesseCixBlock(saved)))))))))))))))) : DEFAULT_MACHINETYPES_TEXT;
     } catch (e) {
       return DEFAULT_MACHINETYPES_TEXT;
     }
@@ -10047,6 +10069,25 @@ FEED_SCALE=1
   }
   var LS_KEY_MIGRATION_HOLZHER_TABLE430 = 'cncsim.migration.holzherTable430';
   var LS_KEY_MIGRATION_FEED_REAL431 = 'cncsim.migration.feedReal431';
+  var LS_KEY_MIGRATION_REICHENBACHER_PIN437 = 'cncsim.migration.reichenbacherPintisch437';
+  function migrateReichenbacherPintisch437(text) {
+    try { if (window.localStorage.getItem(LS_KEY_MIGRATION_REICHENBACHER_PIN437)) return text; } catch (e) { return text; }
+    let out = text;
+    if (out.indexOf('[MACHINETYPE Name="Reichenbacher Pintisch"]') === -1) {
+      const openTag = '[MACHINETYPE Name="Reichenbacher"]', endTag = '[/MACHINETYPE Name="Reichenbacher"]';
+      const start = out.indexOf(openTag), end = start === -1 ? -1 : out.indexOf(endTag, start);
+      if (start !== -1 && end !== -1) {
+        const nl = out.indexOf('\r\n') !== -1 ? '\r\n' : '\n';
+        let body = out.slice(start, end).split(openTag).join('[MACHINETYPE Name="Reichenbacher Pintisch"]');
+        if (!/^\s*PINTABLE\s*=/im.test(body)) body += (/\r?\n$/.test(body) ? '' : nl) + 'PINTABLE=1' + nl;
+        const copy = body + '[/MACHINETYPE Name="Reichenbacher Pintisch"]';
+        out = out.slice(0, end + endTag.length) + nl + nl + copy + out.slice(end + endTag.length);
+        try { window.localStorage.setItem(LS_KEY_MACHINETYPES_CONFIG, out); } catch (e) {  }
+      }
+    }
+    try { window.localStorage.setItem(LS_KEY_MIGRATION_REICHENBACHER_PIN437, '1'); } catch (e) {  }
+    return out;
+  }
   function migrateFeedReal431(text) {
     try { if (window.localStorage.getItem(LS_KEY_MIGRATION_FEED_REAL431)) return text; } catch (e) { return text; }
     let out = text;
@@ -14357,6 +14398,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 437, version: '26.12.20', date: '07.12.2026', items: [
+      { de: 'Neuer Maschinentyp „Reichenbacher Pintisch“: Wangen, die per TRANS höher liegen, fahren zwischen M221 und M222 sichtbar hoch und wieder runter (in 10 Schritten, wie bei SCM Movepart); am Ende fahren alle Wangen hoch. Der Abtrag wird als Volumenkörper gerechnet, die umfrästen Wangen bleiben auf dem Tisch, nur der Abfall verschwindet.',
+        en: 'New machine type "Reichenbacher Pintisch": side stringers lying higher via TRANS visibly move up and down again between M221 and M222 (in 10 steps, like SCM Movepart); at the end all side stringers move up. Material removal is calculated as a solid model, the side stringers milled around stay on the table, only the waste disappears.' }
+    ] },
     { release: 436, version: '26.12.19', date: '07.12.2026', items: [
       { de: 'Bauteil erstellen: Geänderte Bauteilmaße bleiben für das geladene Programm erhalten (in einer Programmliste je Programm); der neue Knopf „Bauteilmaße aus CNC-Programm auslesen“ holt die Werte aus dem Programm zurück. Das Fenster ist kompakter.',
         en: 'Create part: changed part dimensions are kept for the loaded program (in a program list per program); the new button "Read part dimensions from CNC program" restores the values from the program. The window is more compact.' }
@@ -16419,7 +16464,9 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       }
     }
 
-    if (typeof mpBuild === 'function') mpBuild(segments);
+    { const pinPrev = typeof mpBuild === 'function' ? { key: mpBuildKey, shown: mpShown, show: mpPieceShow } : null;
+      if (typeof mpBuild === 'function') mpBuild(segments);
+      if (typeof pinBuild === 'function') pinBuild(segments, pinPrev); }
     points = [];
     segments.filter(seg => !seg.context).forEach(seg => {
       seg.rangeStart = points.length;
@@ -16851,8 +16898,11 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       const passes = (typeof mpPasses === 'function') ? mpPasses() : null;
       if (passes) {
         const keep = mpCamShift;
-        passes.forEach(ps => { mpCamShift = ps.shift; mpPassPiece = ps.j; const cp = cameraPosition(); drawWork(p => project(p, cp, basis, w, h)); });
-        mpCamShift = keep; mpPassPiece = -1;
+        const keepO = bodyOccluder;
+        passes.forEach(ps => { mpCamShift = ps.shift; mpPassPiece = ps.j; mpPassSet = ps.set || null; const cp = cameraPosition(), pj = p => project(p, cp, basis, w, h);
+          if (ps.bodyOnly) { if (gutLastBody) { const o = bodyOccluder; try { drawMortiseBody(pj, gutLastBody.mesh, gutLastBody.baseZ); } catch (e) {  } bodyOccluder = o || keepO; } }
+          else drawWork(pj); });
+        mpCamShift = keep; mpPassPiece = -1; mpPassSet = null;
       } else drawWork(proj);
       gutAblagePasses(basis, w, h, projRaw);
       if (tableFromBelow) drawTablePlane(camPosRaw, basis, w, h, true);
@@ -18377,7 +18427,19 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       return T;
     }
     const O = [0, 0, 0], IV = [0, 0];
-    function cut(D, c, a, v, slices, part, W, onChange) {
+    function mkIn(mk, x, y) { const g = mk.g, i = Math.floor((x - g.x0) / g.cs), j = Math.floor((y - g.y0) / g.cs); return i >= 0 && j >= 0 && i < g.nx && j < g.ny && g.lab[i + j * g.nx] === mk.id; }
+    function mkSpans(mk, axis, val) {
+      const g = mk.g, C = g._sp || (g._sp = new Map()), n = axis === 0 ? g.nx : g.ny, line = Math.floor((val - (axis === 0 ? g.y0 : g.x0)) / g.cs), key = mk.id + '|' + axis + '|' + line;
+      let sp = C.get(key); if (sp) return sp;
+      sp = [];
+      if (line >= 0 && line < (axis === 0 ? g.ny : g.nx)) {
+        const o = axis === 0 ? g.x0 : g.y0; let run = -1;
+        for (let t = 0; t <= n; t++) { const inn = t < n && g.lab[axis === 0 ? t + line * g.nx : line + t * g.nx] === mk.id; if (inn && run < 0) run = t; else if (!inn && run >= 0) { sp.push(o + run * g.cs, o + t * g.cs); run = -1; } }
+      }
+      C.set(key, sp); return sp;
+    }
+    function subM(r, s, e, sp) { if (!sp) return subtract(r, s, e); let d = false; for (let m = 0; m < sp.length; m += 2) { const lo = Math.max(s, sp[m]), hi = Math.min(e, sp[m + 1]); if (lo < hi && subtract(r, lo, hi)) d = true; } return d; }
+    function cut(D, c, a, v, slices, part, W, onChange, mk) {
       const { box, nx, ny, nz, h, g } = D;
       let rMax = 0, dMin = Infinity, dMax = -Infinity;
       for (let s = 0; s < slices.length; s += 4) { const rr = Math.max(slices[s + 2], slices[s + 3]); if (rr > rMax) rMax = rr; if (slices[s] < dMin) dMin = slices[s]; if (slices[s + 1] > dMax) dMax = slices[s + 1]; }
@@ -18426,6 +18488,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
             let any = false; for (let m = 0; m < rn; m += 2) if (r[m + 1] > tLo && r[m] < tHi) { any = true; break; }
             if (!any) continue;
             O[p] = org[p] + ip * h; O[q] = yq; O[k] = 0;
+            let sp = null;
+            if (mk) { if (k === 2) { if (!mkIn(mk, O[0], O[1])) continue; } else { sp = mkSpans(mk, k === 0 ? 0 : 1, k === 0 ? O[1] : O[0]); if (!sp.length) continue; } }
             let did = false;
             if (multi) {
               const T = tree;
@@ -18435,12 +18499,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
                 const leaf = T.lo[nd] + 1 === T.hi[nd];
                 if (leaf) { const s4 = T.lo[nd] * 4; if (!rayIv(S, O, slices[s4], slices[s4 + 1], slices[s4 + 2], slices[s4 + 3], IV)) continue; }
                 else if (!rayIv(S, O, T.d0[nd], T.d1[nd], T.r[nd], T.r[nd], IV)) continue;
-                if (leaf) { if (subtract(r, IV[0], IV[1])) did = true; continue; }
+                if (leaf) { if (subM(r, IV[0], IV[1], sp)) did = true; continue; }
                 let hit = false; for (let m = 0; m < r.length; m += 2) if (r[m + 1] > IV[0] && r[m] < IV[1]) { hit = true; break; }
                 if (!hit) continue;
                 stk[sp++] = T.left[nd]; stk[sp++] = T.right[nd];
               }
-            } else if (rayIv(S, O, slices[0], slices[1], slices[2], slices[3], IV)) { if (subtract(r, IV[0], IV[1])) did = true; }
+            } else if (rayIv(S, O, slices[0], slices[1], slices[2], slices[3], IV)) { if (subM(r, IV[0], IV[1], sp)) did = true; }
             if (did) onChange(k, idx);
           }
         }
@@ -18469,7 +18533,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         keys.forEach(key => { setRay(key, valAt(key, ci)); unsent.add(key); });
         since = new Set(); base = ci; cur = cps[ci].n; cpTime = 0;
       }
-      const a = [0, 0, 0], c = [0, 0, 0], v = [0, 0, 0];
+      const a = [0, 0, 0], c = [0, 0, 0], v = [0, 0, 0], MK = { g: cfg.pinGrid, id: -1 };
       return {
         D,
         get cur() { return cur; },
@@ -18482,7 +18546,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
           while (cur < n) {
             const ts = Date.now(), s = cfg.steps, o = cur * 9;
             c[0] = s[o]; c[1] = s[o + 1]; c[2] = s[o + 2]; a[0] = s[o + 3]; a[1] = s[o + 4]; a[2] = s[o + 5]; v[0] = s[o + 6]; v[1] = s[o + 7]; v[2] = s[o + 8];
-            cut(D, c, a, v, cfg.tools[cfg.tool[cur]], cfg.part, cfg.W, onChange);
+            const mi = cfg.pinMask ? cfg.pinMask[cur] : -1; MK.id = mi;
+            cut(D, c, a, v, cfg.tools[cfg.tool[cur]], cfg.part, cfg.W, onChange, mi >= 0 && cfg.pinGrid ? MK : null);
             cur++;
             cpTime += Date.now() - ts;
             if (cpTime >= 300 && cur > cps[cps.length - 1].n) {
@@ -18806,7 +18871,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         for (let m = 0; m < nR; m++) { const r = find(m); if (!dropRoot.has(r)) continue; let a = colsH.get(r); if (!a) colsH.set(r, a = []); a.push(runCol[m]); }
         colsH.forEach((cols, r) => { if (holdFn(cols, NX, NY, gx0, gy0, h)) dropRoot.delete(r); });
       }
-      if (gutFn && dropRoot.size && !strictKeep) {
+      if (gutFn && dropRoot.size && (!strictKeep || keepFn.ablage)) {
         const colsOf = new Map();
         for (let m = 0; m < nR; m++) { const r = find(m); if (!dropRoot.has(r)) continue; let a = colsOf.get(r); if (!a) colsOf.set(r, a = []); a.push(runCol[m]); }
         const found = new Map();
@@ -19089,7 +19154,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       snapKey: st.snapKey || null, snapUsed: !!st.startRays };
     dex.gutFn = abdexGutFn(st, dex); dex.mesher.setGut(dex.gutFn);
     dex.holdFn = abdexHoldFn(); if (dex.holdFn) dex.mesher.setHold(dex.holdFn);
-    const cfgFor = (part, W) => ({ box, h, poly, z0: zS0, z1: zS1, steps: S.steps, tool: S.tool, tools: S.tools, part, W, startRays: st.startRays || null });
+    const cfgFor = (part, W) => ({ box, h, poly, z0: zS0, z1: zS1, steps: S.steps, tool: S.tool, tools: S.tools, part, W, startRays: st.startRays || null, pinMask: S.pinMask || null, pinGrid: S.pinGrid || null });
     let workersOk = false;
     if (nW > 0) {
       try {
@@ -19257,7 +19322,9 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     return dex.mesh;
   }
   function abtragPrepare() {
-    const { list, offset } = abtragSource();
+    const src0 = abtragSource(), offset = src0.offset;
+    const pinOn = !abtragForce25D && typeof mpModel !== 'undefined' && !!(mpModel && mpModel.pin);
+    const list = pinOn ? src0.list.map(p => p.pinLift ? Object.assign({}, p, { z: p.z - p.pinLift }) : p) : src0.list;
     const o = dxfTransformPoint({ x: 0, y: 0, z: 0 }), ex = dxfTransformPoint({ x: 1, y: 0, z: 0 }), ey = dxfTransformPoint({ x: 0, y: 1, z: 0 });
     const A = ex.x - o.x, B = ey.x - o.x, C = ex.y - o.y, D = ey.y - o.y, det = A * D - B * C;
     if (!(Math.abs(det) > 1e-12)) return null;
@@ -19338,12 +19405,13 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         if (q.rapid || hidden(q) || !(q.toolRadius > 0) || q.toolIsBlade || Math.hypot(q.x - list[i - 1].x, q.y - list[i - 1].y, q.z - list[i - 1].z) < 0.01) continue;
         if (kinds[i] === 'h') nHoriz++;
       }
-      const modeDex = !abtragForce25D && (abtragModePref === 'always' || (abtragModePref === 'horiz' && nHoriz > 0));
-      const onlyMode = modeDex && !(n5 >= 10 || chain || post || tiltDex);
+      const modeDex = !abtragForce25D && (pinOn  || abtragModePref === 'always' || (abtragModePref === 'horiz' && nHoriz > 0));
+      const onlyMode = modeDex && !pinOn && !(n5 >= 10 || chain || post || tiltDex);
       if (n5 >= 10 || chain || post || tiltDex || modeDex) {
         const poly = dxfKonturLoop.map(p => { const t = dxfTransformPoint({ x: p.x, y: p.y, z: 0 }); return [t.x, t.y]; });
-        const st = { key: abtragKey(), dexel: true, list, offset, toRaw, rScale, zBase, zTop, T, tilted: 0, chain: chain ? chain.prev.length : 0, tiltDex, onlyMode, rays: post && dxfCreatedPart && dxfCreatedPart.table ? 400000  : onlyMode ? 400000 : tiltDex && n5 < 10 ? (nTilt >= 2 ? 600000 : (post || chain ? 150000 : 400000)) : 150000 };
+        const st = { key: abtragKey(), dexel: true, list, offset, toRaw, rScale, zBase, zTop, T, tilted: 0, chain: chain ? chain.prev.length : 0, tiltDex, onlyMode, rays: pinOn ? 400000  : post && dxfCreatedPart && dxfCreatedPart.table ? 400000  : onlyMode ? 400000 : tiltDex && n5 < 10 ? (nTilt >= 2 ? 600000 : (post || chain ? 150000 : 400000)) : 150000 };
         st.dexSteps = abdexBuildSteps(list, hidden, profileOf);
+        if (pinOn) pinStepMasks(st.dexSteps, list);
         if (onlyMode) {
           try {
             abtragForce25D = true;
@@ -19358,6 +19426,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
           } catch (e) {  } finally { abtragForce25D = false; }
         }
         { const tk = tablePartsKeepRaw(); if (tk) { st.keepFn = (x, y) => { const r = toRaw(x, y); return tk(r[0], r[1]); }; st.keepFn.strict = true; st.tableKeep = true; } }
+        if (pinOn && mpModel.pinKeep) { st.keepFn = mpModel.pinKeep; st.keepFn.strict = true; st.keepFn.ablage = true; }
         const listK = programList.length >= 2 && listMachineType ? programList.findIndex(e => e.id === activeProgramId) : -1;
         let snapPrev = null;
         if (listK >= 0 && !post) {
@@ -20713,11 +20782,11 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
             pieceOf = { arr, pieces: mpModel.pieces }; mpDexPiece.set(ch, pieceOf);
           }
         }
-        if (pieceOf) { const st = (window.__mpDexPass = window.__mpDexPass || {})[mpPassPiece] || (window.__mpDexPass[mpPassPiece] = { kept: 0, total: 0 }); st.total += ch.nT; for (let t = 0; t < ch.nT; t++) if (pieceOf.arr[t] === mpPassPiece) st.kept++; }
+        if (pieceOf) { const st = (window.__mpDexPass = window.__mpDexPass || {})[mpPassPiece] || (window.__mpDexPass[mpPassPiece] = { kept: 0, total: 0 }); st.total += ch.nT; for (let t = 0; t < ch.nT; t++) if (mpPassHas(pieceOf.arr[t])) st.kept++; }
         const gutG = mesh.dexel.mesher ? mesh.dexel.mesher.gut() : null, gutOf = gutG ? gutTriArr(ch, gutG) : null;
         if (gutPassId >= 0 && !gutOf) continue;
         for (let t = 0; t < ch.nT; t++) {
-          if (pieceOf && pieceOf.arr[t] !== mpPassPiece) continue;
+          if (pieceOf && !mpPassHas(pieceOf.arr[t])) continue;
           if (gutOf && (gutPassId >= 0 ? gutOf[t] !== gutPassId + 1 : gutOf[t] > 0)) continue;
           const fc = N[3 * t] * fx + N[3 * t + 1] * fy + N[3 * t + 2] * fz;
           if (fc > -EPSF) { triCulled++; continue; }
@@ -21258,7 +21327,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       ctx.beginPath();
       let started = false;
       for (let i = startAt; i < revealCount; i++) {
-        if (mpPassPiece >= 0 && seg.points[i].mpShowPiece !== mpPassPiece) { started = false; continue; }
+        if (mpPassPiece >= 0 && !mpPassHas(seg.points[i].mpShowPiece)) { started = false; continue; }
         if (seg.points[i].saw4Safety) { started = false; continue; }
         const p = proj(toRender(postViewPoint(seg.points[i])));
         if (!p) { started = false; continue; }
@@ -21279,7 +21348,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       const rapid = seg.points[i].rapid;
       if (rapid && !showRapid) { flush(); pathRapid = null; continue; }
       if (seg.points[i].saw4Safety || seg.points[i - 1].saw4Safety) { flush(); pathRapid = null; continue; }
-      if (mpPassPiece >= 0 && (seg.points[i].mpShowPiece !== mpPassPiece || seg.points[i - 1].mpShowPiece !== mpPassPiece)) { flush(); pathRapid = null; continue; }
+      if (mpPassPiece >= 0 && (!mpPassHas(seg.points[i].mpShowPiece) || !mpPassHas(seg.points[i - 1].mpShowPiece))) { flush(); pathRapid = null; continue; }
       const a = proj(toRender(postViewPoint(seg.points[i - 1])));
       const b = proj(toRender(postViewPoint(seg.points[i])));
       if (!a || !b) { flush(); pathRapid = null; continue; }
@@ -23716,7 +23785,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (!cur || !gutLastBody) return;
     const keepS = mpCamShift, keepP = mpPassPiece, keepO = bodyOccluder;
     cur.L.forEach(r => {
-      mpCamShift = { x: r.sx, y: 0, z: r.sy }; mpPassPiece = -1; gutPassId = r.id;
+      mpCamShift = { x: r.sx, y: 0, z: r.sy }; mpPassPiece = -1; mpPassSet = null; gutPassId = r.id;
       const cp = cameraPosition();
       try { drawMortiseBody(p => project(p, cp, basis, w, h), gutLastBody.mesh, gutLastBody.baseZ); } catch (e) {  }
     });
@@ -23844,7 +23913,167 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     mpModel = model;
     if (keepShown != null && keepShown < model.states.length) { mpShown = keepShown; if (keepShow && keepShow.length === mpStateDs(keepShown).length) mpPieceShow = keepShow; }
   }
+  const PIN_CELL = 2;
+  function pinActive() { const e = typeof getActiveMachineTypeEntry === 'function' ? getActiveMachineTypeEntry() : null; return !!(e && e.pintable != null && e.pintable > 0); }
+  function pinLabelAt(g, x, y) {
+    const i = Math.floor((x - g.x0) / g.cs), j = Math.floor((y - g.y0) / g.cs);
+    return i >= 0 && j >= 0 && i < g.nx && j < g.ny ? g.lab[i + j * g.nx] : -1;
+  }
+  function pinBuild(segs, prev) {
+    if (mpModel || !current || !pinActive()) return;
+    const Ls = current.lines || [];
+    const tAt = new Array(Ls.length), marks = [], trs = [];
+    let tr = null;
+    for (let i = 0; i < Ls.length; i++) {
+      const s = String(Ls[i] || '').replace(/;.*$/, '');
+      const m = /^\s*(?:N\d+\s+)?(?:TRANS|G92)\b(.*)$/i.exec(s);
+      if (m) {
+        const g = k => { const q = new RegExp('\\b' + k + '\\s*=?\\s*(-?[\\d.]+)', 'i').exec(m[1]); return q ? +q[1] : null; };
+        const x = g('X'), y = g('Y'), z = g('Z');
+        tr = x == null && y == null && z == null ? null : { x: x || 0, y: y || 0, z: z || 0 };
+        if (tr) trs.push(tr);
+      }
+      tAt[i] = tr;
+      if (/\bM22[12]\b/i.test(s)) marks.push({ line: i, up: /\bM221\b/i.test(s) });
+    }
+    if (!trs.length || !marks.length) return;
+    const baseZ = Math.min(...trs.map(t => t.z));
+    if (!trs.some(t => t.z - baseZ > 0.01)) return;
+    const liftAt = li => { const t = tAt[li]; return t && t.z - baseZ > 0.01 ? t.z - baseZ : 0; };
+    const keyAt = li => { const t = tAt[li]; return t ? t.x.toFixed(3) + '|' + t.y.toFixed(3) + '|' + t.z.toFixed(3) : ''; };
+    let firstLift = Infinity;
+    segs.forEach(seg => seg.points.forEach(p => { const li = p.lineIdx != null ? p.lineIdx : 0; if (liftAt(li) > 0 && li < firstLift) firstLift = li; }));
+    let zb = partBottomZ();
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, zMin = Infinity;
+    segs.forEach(seg => seg.points.forEach(p => { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y;
+      if (!p.rapid && (p.lineIdx || 0) < firstLift && p.z < zMin) zMin = p.z; }));
+    if (typeof dxfKonturLoop !== 'undefined' && dxfKonturLoop && dxfKonturLoop.length) dxfKonturLoop.forEach(q => { const r = dxfTransformPoint({ x: q.x, y: q.y, z: q.z || 0 }); if (r.x < x0) x0 = r.x; if (r.x > x1) x1 = r.x; if (r.y < y0) y0 = r.y; if (r.y > y1) y1 = r.y; });
+    if (!isFinite(x0) || !isFinite(y0)) return;
+    if (zb == null || !isFinite(zb)) zb = isFinite(zMin) ? zMin + 0.5 : null;
+    const cs = PIN_CELL; x0 -= 20; y0 -= 20; x1 += 20; y1 += 20;
+    const nx = Math.ceil((x1 - x0) / cs), ny = Math.ceil((y1 - y0) / cs);
+    if (nx * ny > 6e6) return;
+    const cut = new Uint8Array(nx * ny);
+    const capR = (ax, ay, bx, by, r) => {
+      const i0 = Math.max(0, Math.floor((Math.min(ax, bx) - r - x0) / cs)), i1 = Math.min(nx - 1, Math.floor((Math.max(ax, bx) + r - x0) / cs));
+      const j0 = Math.max(0, Math.floor((Math.min(ay, by) - r - y0) / cs)), j1 = Math.min(ny - 1, Math.floor((Math.max(ay, by) + r - y0) / cs));
+      const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy, r2 = r * r;
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const px = x0 + (i + 0.5) * cs, py = y0 + (j + 0.5) * cs, t = l2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2)) : 0;
+        const ex = px - ax - dx * t, ey = py - ay - dy * t;
+        if (ex * ex + ey * ey <= r2) cut[i + j * nx] = 1;
+      }
+    };
+    let nCaps = 0;
+    if (zb != null) segs.forEach(seg => {
+      const blade = !!seg.toolIsBlade, rr = blade ? Math.max(0.5, (seg.toolLength > 0 && seg.toolLength < 20 ? seg.toolLength : 3.5) / 2) : Math.max(0, seg.toolRadius || 0);
+      if (!(rr > 0)) return;
+      let pv = null;
+      seg.points.forEach(p => {
+        const li = p.lineIdx != null ? p.lineIdx : 0;
+        if (li >= firstLift) { pv = null; return; }
+        if (pv && !p.rapid && Math.min(p.z, pv.z) <= zb + 0.01) {
+          const dx = p.x - pv.x, dy = p.y - pv.y, l = Math.hypot(dx, dy), sg = p.comp === 'left' ? 1 : p.comp === 'right' ? -1 : 0;
+          const ox = sg && l > 1e-9 ? -dy / l * sg * rr : 0, oy = sg && l > 1e-9 ? dx / l * sg * rr : 0;
+          capR(pv.x + ox, pv.y + oy, p.x + ox, p.y + oy, rr); nCaps++;
+        }
+        pv = p;
+      });
+    });
+    if (!nCaps) return;
+    const lab = new Int16Array(nx * ny).fill(-1), comp = [], stack = new Int32Array(nx * ny);
+    const minCells = 2000 / (cs * cs);
+    for (let c0 = 0; c0 < nx * ny; c0++) {
+      if (cut[c0] || lab[c0] !== -1) continue;
+      const id = comp.length; if (id >= 30000) break;
+      let sp = 0, n = 0, edge = false; stack[sp++] = c0; lab[c0] = id;
+      while (sp) {
+        const c = stack[--sp], i = c % nx, j = (c - i) / nx; n++;
+        if (i === 0 || j === 0 || i === nx - 1 || j === ny - 1) edge = true;
+        if (i > 0 && !cut[c - 1] && lab[c - 1] === -1) { lab[c - 1] = id; stack[sp++] = c - 1; }
+        if (i < nx - 1 && !cut[c + 1] && lab[c + 1] === -1) { lab[c + 1] = id; stack[sp++] = c + 1; }
+        if (j > 0 && !cut[c - nx] && lab[c - nx] === -1) { lab[c - nx] = id; stack[sp++] = c - nx; }
+        if (j < ny - 1 && !cut[c + nx] && lab[c + nx] === -1) { lab[c + nx] = id; stack[sp++] = c + nx; }
+      }
+      comp.push({ n, edge });
+    }
+    const keep = comp.map((c, id) => ({ id, c })).filter(o => o.c.n >= minCells).sort((a, b) => b.c.n - a.c.n).slice(0, 200);
+    if (keep.length < 2) return;
+    const remap = new Int16Array(comp.length).fill(-1); keep.forEach((o, k) => { remap[o.id] = k; });
+    const qu = new Int32Array(nx * ny); let qh = 0, qt = 0;
+    for (let c = 0; c < nx * ny; c++) { const v = lab[c] >= 0 ? remap[lab[c]] : -1; lab[c] = v; if (v >= 0) qu[qt++] = c; }
+    while (qh < qt) {
+      const c = qu[qh++], i = c % nx, j = (c - i) / nx, v = lab[c];
+      if (i > 0 && lab[c - 1] < 0) { lab[c - 1] = v; qu[qt++] = c - 1; }
+      if (i < nx - 1 && lab[c + 1] < 0) { lab[c + 1] = v; qu[qt++] = c + 1; }
+      if (j > 0 && lab[c - nx] < 0) { lab[c - nx] = v; qu[qt++] = c - nx; }
+      if (j < ny - 1 && lab[c + nx] < 0) { lab[c + nx] = v; qu[qt++] = c + nx; }
+    }
+    const grid = { x0, y0, cs, nx, ny, lab };
+    const votes = new Map();
+    segs.forEach(seg => seg.points.forEach(p => {
+      const li = p.lineIdx != null ? p.lineIdx : 0; if (!(liftAt(li) > 0) || p.rapid) return;
+      const v = pinLabelAt(grid, p.x, p.y); if (v < 0) return;
+      const k = keyAt(li); let m = votes.get(k); if (!m) votes.set(k, m = new Map()); m.set(v, (m.get(v) || 0) + 1);
+    }));
+    const wOf = new Map(), wLift = new Map();
+    votes.forEach((m, k) => { let best = -1, bn = 0; m.forEach((n, v) => { if (n > bn) { bn = n; best = v; } }); if (best >= 0) wOf.set(k, best); });
+    if (!wOf.size) return;
+    trs.forEach(t => { const k = t.x.toFixed(3) + '|' + t.y.toFixed(3) + '|' + t.z.toFixed(3), w = wOf.get(k); if (w != null) wLift.set(w, Math.max(wLift.get(w) || 0, t.z - baseZ)); });
+    const nP = keep.length, wangen = new Set(wOf.values());
+    const minW = Math.min(...Array.from(wangen).map(w => keep[w].c.n)), maxLift = Math.max(...Array.from(wLift.values()), 0);
+    keep.forEach((o, k) => { if (!o.c.edge && o.c.n >= 0.5 * minW) wangen.add(k); });
+    const pieces = keep.map((o, k) => ({ ring: null, area: o.c.n * cs * cs, cups: [], wange: wangen.has(k), edge: o.c.edge }));
+    pieces.push({ ring: null, area: 0, cups: [], wange: false, path: true });
+    pieces.pinGrid = grid;
+    const PATH = nP;
+    const feedLines = new Set(); segs.forEach(seg => seg.points.forEach(p => { if (!p.rapid && p.lineIdx != null) feedLines.add(p.lineIdx); }));
+    const states = [{ line: 0, up: new Map() }];
+    marks.forEach((mk, n) => {
+      const next = n + 1 < marks.length ? marks[n + 1].line : Infinity;
+      const up = new Map();
+      if (mk.up) {
+        for (let li = mk.line + 1; li < next && li < Ls.length; li++) { const lf = feedLines.has(li) ? liftAt(li) : 0; if (lf > 0) { const w = wOf.get(keyAt(li)); if (w != null) up.set(w, Math.max(up.get(w) || 0, lf)); } }
+        if (!up.size && n === marks.length - 1) wangen.forEach(w => up.set(w, wLift.get(w) || maxLift));
+      }
+      states.push({ line: mk.line, up });
+    });
+    const beams = machineTable ? machineTable.beams : [];
+    const model = { pin: true, states: states.map(st => ({ line: st.line, beams, d: { x: 0, y: 0, z: 0 }, kinds: 1, up: st.up })), pieces, pieceSince: 0, stock: null, warn: [],
+      pinBase: baseZ, pinPath: PATH, pinWangen: Array.from(wangen).sort((a, b) => a - b), pinLift: maxLift };
+    model.pieceD = k => { const up = model.states[k].up; const out = []; for (let j = 0; j <= nP; j++) out.push({ x: 0, y: 0, z: up.get(j) || 0 }); return out; };
+    model.pinKeep = (x, y) => { const v = pinLabelAt(grid, x, y); return v >= 0 && wangen.has(v); };
+    const stateAt = li => { let k = 0; for (let j = 0; j < states.length; j++) if (states[j].line <= li) k = j; return k; };
+    segs.forEach(seg => seg.points.forEach(p => {
+      const li = p.lineIdx != null ? p.lineIdx : 0, lf = liftAt(li);
+      p.mx = p.x; p.my = p.y; p.mpState = stateAt(li); p.mpPiece = -1; p.mpShowPiece = PATH;
+      p.pinLift = lf; p.pinMask = lf > 0 && wOf.has(keyAt(li)) ? wOf.get(keyAt(li)) : -1;
+    }));
+    mpModel = model;
+    if (prev && prev.key === mpBuildKey && prev.shown != null && prev.shown < model.states.length) { mpShown = prev.shown; if (prev.show && prev.show.length === nP + 1) mpPieceShow = prev.show; }
+  }
+  function pinPasses() {
+    const ds = mpPieceShow;
+    if (!ds || !abtragOn || !abtragState || !abtragState.dex || abtragState.dex.disposed) return null;
+    if (ds.every(d => !((d.z || 0) > 1e-6))) return null;
+    const groups = new Map();
+    ds.forEach((d, j) => { const z = (d.z || 0) > 1e-6 ? d.z : 0, key = z.toFixed(3); let g = groups.get(key); if (!g) groups.set(key, g = { j, set: new Set(), shift: { x: 0, y: z, z: 0 }, bodyOnly: z > 0 }); g.set.add(j); });
+    return Array.from(groups.values()).sort((a, b) => a.shift.y - b.shift.y);
+  }
+  function pinStepMasks(S, list) {
+    const m = mpModel; if (!m || !m.pin || !S || !S.idx) return;
+    const n = S.idx.length, mk = new Int16Array(n); let any = false;
+    for (let s = 0; s < n; s++) { const i = Math.min(list.length - 1, Math.max(0, Math.ceil(S.idx[s] - 1e-9))), q = list[i]; mk[s] = q && q.pinMask != null ? q.pinMask : -1; if (mk[s] >= 0) any = true; }
+    if (!any) return;
+    const g = m.pieces.pinGrid;
+    S.pinMask = mk; S.pinGrid = { x0: g.x0, y0: g.y0, cs: g.cs, nx: g.nx, ny: g.ny, lab: g.lab };
+  }
+  window.__pintisch = () => mpModel && mpModel.pin ? { base: mpModel.pinBase, lift: mpModel.pinLift, wangen: mpModel.pinWangen.slice(), pieces: mpModel.pieces.length - 1,
+    areas: mpModel.pieces.map(pc => Math.round(pc.area)), states: mpModel.states.map(s => ({ line: s.line, up: Array.from(s.up.entries()) })), shown: mpShown, anim: !!mpAnim,
+    pieceShow: mpPieceShow ? mpPieceShow.map(d => d.z || 0) : null, passes: (mpPasses() || []).map(p => ({ z: p.shift.y, n: p.set.size })),
+    masked: abtragState && abtragState.dexSteps && abtragState.dexSteps.pinMask ? abtragState.dexSteps.pinMask.reduce((n, v) => n + (v >= 0 ? 1 : 0), 0) : 0 } : null;
   function mpPieceAt(pieces, x, y) {
+    if (pieces.pinGrid) { const v = pinLabelAt(pieces.pinGrid, x, y); return v >= 0 ? v : 0; }
     let best = Infinity, bi = 0;
     for (let j = 0; j < pieces.length; j++) { const d = mpInRing(pieces[j].ring, x, y) ? 0 : mpRingDist(pieces[j].ring, x, y); if (d < best) { best = d; bi = j; } if (!d) break; }
     return bi;
@@ -23891,6 +24120,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (atEnd && points.length && scrubIdx >= points.length - 1 && (!hasStarted || mpAbtragReady(points.length - 1))) return m.states.length - 1;
     const p = points[scrubIdx]; return p && p.mpState != null ? p.mpState : 0;
   }
+  var mpPassSet = null;
+  function mpPassHas(j) { return mpPassSet ? mpPassSet.has(j) : j === mpPassPiece; }
   var mpPieceShow = null, mpPlayedAt = 0, mpPassPiece = -1, mpMeshCache = null, mpAnimNext = false, mpDexPiece = new WeakMap(), mpBuildKey = null, mpAnimChain = false;
   function mpUpdateDisplay() {
     if (!mpModel) { mpCamShift = null; mpPieceShow = null; return; }
@@ -23911,22 +24142,23 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (mpAnim) {
       if (mpAnim.step < MP_ANIM_STEPS && now - mpAnim.tStep >= MP_ANIM_MS / MP_ANIM_STEPS) { mpAnim.step++; mpAnim.tStep = now; }
       const f = mpAnim.step / MP_ANIM_STEPS, e = f, F = mpAnim.fromDs;
-      ds = ds.map((d, j) => { const a = F[j] || F[0]; return { x: a.x + (d.x - a.x) * e, y: a.y + (d.y - a.y) * e }; });
+      ds = ds.map((d, j) => { const a = F[j] || F[0]; return { x: a.x + (d.x - a.x) * e, y: a.y + (d.y - a.y) * e, z: (a.z || 0) + ((d.z || 0) - (a.z || 0)) * e }; });
       mpAnim.e = e;
       if (f >= 1 && now - mpAnim.tStep >= MP_ANIM_MS / MP_ANIM_STEPS) { mpAnim = null; if (kWant !== mpShown) requestAnimationFrame(() => { bakeParams = null; requestRender(); }); else mpAnimChain = false; }
       else requestAnimationFrame(() => { bakeParams = null; requestRender(); });
     }
     mpPieceShow = ds;
     const cp = points[scrubIdx], j = cp && cp.mpShowPiece != null && ds[cp.mpShowPiece] ? cp.mpShowPiece : 0, d = ds[j] || ds[0];
-    mpCamShift = { x: d.x, y: 0, z: d.y };
+    mpCamShift = mpModel.pin ? null : { x: d.x, y: 0, z: d.y };
   }
   function mpPasses() {
+    if (mpModel && mpModel.pin) return pinPasses();
     const ds = mpPieceShow; if (!mpModel || !mpModel.pieces || !ds || ds.length < 2) return null;
     if (ds.every(d => Math.abs(d.x - ds[0].x) < 1e-6 && Math.abs(d.y - ds[0].y) < 1e-6)) return null;
     return ds.map((d, j) => ({ j, shift: { x: d.x, y: 0, z: d.y } }));
   }
   function mpFilterMesh(mesh, j) {
-    if (!mesh || mesh.dexel || !mpModel || !mpModel.pieces) return mesh;
+    if (!mesh || mesh.dexel || !mpModel || !mpModel.pieces || mpModel.pin) return mesh;
     if (!mpMeshCache || mpMeshCache.mesh !== mesh) mpMeshCache = { mesh, byJ: new Map() };
     if (mpMeshCache.byJ.has(j)) return mpMeshCache.byJ.get(j);
     const P = mpModel.pieces, o = dxfTransformPoint({ x: 0, y: 0, z: 0 }), at = (x, y) => mpPieceAt(P, x + o.x, y + o.y);
@@ -23982,9 +24214,9 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const from = mpAnim.fromBeams || m.states[mpAnim.from].beams, e = mpAnim.e;
     return to.map(b => { const a = from.find(x => x.n === b.n); return a ? { n: b.n, x: a.x + (b.x - a.x) * e, y: b.y.map((y, r) => a.y[r] != null ? a.y[r] + (y - a.y[r]) * e : y) } : b; });
   }
-  function mpDisplayKey() { return mpModel ? (mpShown + '|' + (mpCamShift ? mpCamShift.x.toFixed(2) + ',' + mpCamShift.z.toFixed(2) : '') + '|' + (mpPieceShow ? mpPieceShow.map(d => d.x.toFixed(2) + ',' + d.y.toFixed(2)).join(';') : '') + '|' + (mpAnim ? mpAnim.e : '')) : ''; }
+  function mpDisplayKey() { return mpModel ? (mpShown + '|' + (mpCamShift ? mpCamShift.x.toFixed(2) + ',' + mpCamShift.z.toFixed(2) : '') + '|' + (mpPieceShow ? mpPieceShow.map(d => d.x.toFixed(2) + ',' + d.y.toFixed(2) + ',' + (d.z || 0).toFixed(2)).join(';') : '') + '|' + (mpAnim ? mpAnim.e : '')) : ''; }
   function mpBoxesForState(k) {
-    if (!mpModel) return null;
+    if (!mpModel || mpModel.pin) return null;
     if (!mpBoxCache) mpBoxCache = new Map();
     if (!mpBoxCache.has(k)) mpBoxCache.set(k, machineTableBoxes(mpModel.states[k].beams));
     return mpBoxCache.get(k);
