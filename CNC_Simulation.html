@@ -1317,6 +1317,9 @@
   .gut-abfall-area label { font-size: 13px; }
   .gut-abfall-area input { width: 90px; text-align: right; }
   .gut-abfall-area.dis { opacity: 0.5; }
+  
+  .abtrag-detail-choice { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+  .abtrag-detail-choice .abtrag-detail-f { color: var(--ink-muted); }
   #partCreateNoDimsHint { color: #b42318; font-weight: 600; }
   
   #millTimePanel .paste-card { width: 1040px; max-width: calc(100vw - 40px); gap: 3px; }
@@ -4172,6 +4175,17 @@ IJMODE=absolute
       <p class="panel-hint" data-i18n-en="on: separated pieces from the area set below (seen from above) lie in the storage area in front of the table – good parts red, offcuts grey dashed. off: good parts only.">an: abgetrennte Teile ab der unten eingestellten Fläche (von oben gesehen) liegen in der Ablage vor dem Tisch – Gutteile rot, Restteile grau gestrichelt. aus: nur Gutteile.</p>
       <div class="gut-abfall-area" id="gutAbfallAreaRow"><label for="gutAbfallMinArea" data-i18n-en="Part area of displayed parts:">Teilefläche angezeigter Teile:</label><input class="filename-input" id="gutAbfallMinArea" type="text" inputmode="decimal"><span>mm²</span></div>
       <p class="panel-hint" data-i18n-en="At least 1 mm². If the value is too large, nothing is shown.">Mindestens 1 mm². Ist der Wert zu groß, wird nichts angezeigt.</p>
+    </div>
+    
+    <div class="gut-abfall-group" id="abtragDetailGroup">
+      <div class="gut-abfall-title" data-i18n-en="Level of detail (solid)">Detailgrad (Volumenkörper)</div>
+      <div class="abtrag-detail-choice" id="abtragDetailChoice">
+        <label class="scale-option"><input type="radio" name="abtragDetail" value="coarse"> <span data-i18n-en="Coarse">Grob</span> <span class="abtrag-detail-f" data-i18n-en="(approx. 0.5× as long)">(ca. 0,5× so lange)</span></label>
+        <label class="scale-option"><input type="radio" name="abtragDetail" value="normal"> <span data-i18n-en="Normal (as before)">Normal (wie bisher)</span></label>
+        <label class="scale-option"><input type="radio" name="abtragDetail" value="fine"> <span data-i18n-en="Fine">Fein</span> <span class="abtrag-detail-f" data-i18n-en="(takes approx. 2× as long)">(dauert ca. 2× so lange)</span></label>
+        <label class="scale-option"><input type="radio" name="abtragDetail" value="finest"> <span data-i18n-en="Very fine">Sehr fein</span> <span class="abtrag-detail-f" data-i18n-en="(takes approx. 4× as long)">(dauert ca. 4× so lange)</span></label>
+      </div>
+      <p class="panel-hint" data-i18n-en="The finer, the more exact the removal – but the longer the calculation takes and the more memory it needs. Applies to every solid (also with &quot;Simple removal&quot;).">Je feiner, desto genauer der Abtrag – aber desto länger rechnet er und desto mehr Speicher braucht er. Gilt für jeden Volumenkörper (auch bei „Abtrag einfach“).</p>
     </div>
     <div class="paste-actions">
       <button class="btn ghost" id="btnAbtragModeOpen" type="button" hidden></button>
@@ -9499,7 +9513,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 444;
+  const APP_RELEASE_NUMBER = 445;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9508,8 +9522,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '08.12.2026, 14:37 Uhr';
-  const APP_VERSION = '26.12.27';
+  const APP_RELEASE_TIMESTAMP = '08.12.2026, 17:00 Uhr';
+  const APP_VERSION = '26.12.28';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -14560,6 +14574,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   })();
 
   const CHANGELOG_ENTRIES = [
+    { release: 445, version: '26.12.28', date: '08.12.2026', items: [
+      { de: 'Abtragsimulation: Detailgrad des Volumenkörpers einstellbar (Grob, Normal, Fein, Sehr fein) unter Einstellungen → Allgemein, mit Hinweis zur Rechenzeit. Wird mit „Alle Einstellungen sichern/laden“ gesichert.',
+        en: 'Removal simulation: level of detail of the solid adjustable (coarse, normal, fine, very fine) under Settings → General, with a note on calculation time. Included in "Save/Load all settings".' }
+    ] },
     { release: 444, version: '26.12.27', date: '08.12.2026', items: [
       { de: 'Kollisionsprüfung (Pins, Sauger, Balken): Radiuskorrektur G41/G42 wird berücksichtigt – keine Fehlmeldungen mehr, wenn der Fräser neben der Kontur genug Abstand hat.',
         en: 'Collision check (pins, suction cups, beams): cutter compensation G41/G42 is taken into account – no more false alarms when the cutter beside the contour has enough clearance.' },
@@ -18594,6 +18612,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   var gutAbfallMinArea = (() => { try { const v = Math.floor(+localStorage.getItem('cncsim.gutAbfallMinArea')); return localStorage.getItem('cncsim.gutAbfallMinArea') != null && v >= 1 ? v : 2500; } catch (e) { return 2500; } })();
   var abtragModePref = (() => { try { const v = localStorage.getItem('cncsim.abtragMode'); return v === 'horiz' || v === 'always' ? v : 'simple'; } catch (e) { return 'simple'; } })();
   var abtragForce25D = false;
+  const ABTRAG_DETAIL_F = { coarse: 1.5, normal: 1, fine: 0.7, finest: 0.5 };
+  var abtragDetailPref = (() => { try { const v = localStorage.getItem('cncsim.abtragDetail'); return ABTRAG_DETAIL_F[v] ? v : 'normal'; } catch (e) { return 'normal'; } })();
   var abtragToolSigOf = null, abtragToolSigVal = '';
   function abtragToolSig() {
     if (abtragToolSigOf !== points) {
@@ -18609,7 +18629,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       useToolProfileShapes, toolDxfProfiles.map(e => e.id + ':' + e.lengthRef + ':' + e.radiusRef + ':' + (e.usedAlternate ? 1 : 0) + ':' + (e.mainProfile ? e.mainProfile.length : 0)).join(','),
       (() => { const c = listChainInfo(); return c ? c.sig : ''; })(),
       postRotationActive() ? 'post' + postCurrentQuarter() + postRotDir : '',
-      abtragModePref, gutAbfallShowPref ? 'g' + gutAbfallMinArea : 'g0'].join('|');
+      abtragModePref, gutAbfallShowPref ? 'g' + gutAbfallMinArea : 'g0', 'd' + abtragDetailPref].join('|');
   }
   function ABDEX_CORE() {
     function create(box, h) {
@@ -19451,7 +19471,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function abdexGridH(box, rays) {
     const X = box.x1 - box.x0, Y = box.y1 - box.y0, Z = box.z1 - box.z0;
     const A = X * Y + X * Z + Y * Z;
-    return Math.max(0.5, Math.min(5, Math.sqrt(A / (rays || 150000))));
+    const auto = Math.max(0.5, Math.min(5, Math.sqrt(A / (rays || 150000))));
+    return Math.max(0.5, auto * (ABTRAG_DETAIL_F[abtragDetailPref] || 1));
   }
   let abdexWorkerUrl = null;
   function abdexWorkerSource() {
@@ -19759,7 +19780,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         let snapPrev = null;
         if (listK >= 0 && !post) {
           st.symGrid = true;
-          const base = abdexChainBaseKey(poly, zTop, T, st.rays);
+          const base = abdexChainBaseKey(poly, zTop, T, st.rays) + '|d' + abtragDetailPref;
           if (!hiddenOpIndexes.size && scopeMode.type === 'all') st.snapKey = base + '#' + abdexChainSig(listK);
           if (chain && listK >= 1) snapPrev = abdexChainSnaps.get(base + '#' + abdexChainSig(listK - 1)) || null;
         }
@@ -26849,6 +26870,19 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnAbtragModeOpen').addEventListener('click', fillGutAbfallUI);
   el('btnAbtragModeApply').addEventListener('click', () => { const on = (document.querySelector('input[name="gutAbfallShow"]:checked') || {}).value !== '0'; setGutAbfall(on, on ? readGutAbfallArea() : gutAbfallMinArea, true); }, true);
   window.__gutAbfall = () => ({ show: gutAbfallShowPref, area: gutAbfallMinArea });
+  function setAbtragDetail(v, persist) {
+    if (!ABTRAG_DETAIL_F[v]) v = 'normal';
+    const changed = v !== abtragDetailPref;
+    abtragDetailPref = v;
+    if (persist) { try { localStorage.setItem('cncsim.abtragDetail', v); } catch (e) {  } }
+    if (changed) { abtragDropState(); abtragMesh = null; abtragMeshTarget = -1; stopPlayback(); requestRender(); }
+    return changed;
+  }
+  function fillAbtragDetailUI() { const r = document.querySelector('input[name="abtragDetail"][value="' + abtragDetailPref + '"]'); if (r) r.checked = true; }
+  el('btnAbtragModeOpen').addEventListener('click', fillAbtragDetailUI);
+  el('btnAbtragModeApply').addEventListener('click', () => { const r = document.querySelector('input[name="abtragDetail"]:checked'); setAbtragDetail(r ? r.value : abtragDetailPref, true); }, true);
+  window.__abtragDetail = () => ({ pref: abtragDetailPref, f: ABTRAG_DETAIL_F[abtragDetailPref] });
+  fillAbtragDetailUI();
   fillGutAbfallUI();
   const LS_KEY_AUTO_UPDATE = 'cncsim.autoUpdateCheck';
   var autoUpdatePref = (() => { try { return localStorage.getItem(LS_KEY_AUTO_UPDATE) === '1'; } catch (e) { return false; } })();
@@ -27001,6 +27035,7 @@ Max Mustermann (Anschrift wie oben)`,
     'cncsim.machineTableSettings',
     'cncsim.suctionSets',
     'cncsim.pinTables', 'cncsim.pinTableSel',
+    'cncsim.abtragDetail',
     'cncsim.cupAssignShowOps',
     'cncsim.axesVisible',
     LS_KEY_GRID_COLOR,
@@ -27042,6 +27077,7 @@ Max Mustermann (Anschrift wie oben)`,
       infoPanelShow: infoPanelDefaultPref,
       autoUpdateCheck: autoUpdatePref,
       abtragMode: abtragModePref,
+      abtragDetail: abtragDetailPref,
       gutAbfallShow: gutAbfallShowPref, gutAbfallMinArea: gutAbfallMinArea,
       menuHighlightBg: activeMenuColor.bg,
       menuHighlightInk: activeMenuColor.ink,
@@ -27170,6 +27206,7 @@ Max Mustermann (Anschrift wie oben)`,
       if (data.infoPanelShow === 'show' || data.infoPanelShow === 'hide') setInfoPanelDefault(data.infoPanelShow);
       if (typeof data.autoUpdateCheck === 'boolean') setAutoUpdatePref(data.autoUpdateCheck);
       if (data.abtragMode === 'simple' || data.abtragMode === 'horiz' || data.abtragMode === 'always') setAbtragMode(data.abtragMode, true);
+      if (typeof data.abtragDetail === 'string' && ABTRAG_DETAIL_F[data.abtragDetail]) { setAbtragDetail(data.abtragDetail, true); fillAbtragDetailUI(); }
       if (typeof data.gutAbfallShow === 'boolean' || data.gutAbfallMinArea != null) setGutAbfall(typeof data.gutAbfallShow === 'boolean' ? data.gutAbfallShow : gutAbfallShowPref, data.gutAbfallMinArea != null ? data.gutAbfallMinArea : gutAbfallMinArea, true);
       if (data.invertRotation !== undefined) {
         invertRotationPreference = data.invertRotation === true || data.invertRotation === '1' || data.invertRotation === 1;
