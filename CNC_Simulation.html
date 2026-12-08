@@ -1720,6 +1720,17 @@
   .mt-pin-info b { font-weight: 600; }
   #mtPinTop { background: var(--panel-2); border-radius: 8px; }
   #pinEditPanel .paste-card.wide { width: min(1200px, 98vw); }
+  
+  #pinEditPanel .pin-edit-grid { grid-template-columns: 350px minmax(0, 1fr); }
+  .pin-prev-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
+  .pin-prev-row #pinEditTop { flex: 1; min-width: 0; height: 300px; margin-bottom: 0; }
+  .pin-edit-prev #pinEditSide { height: 150px; }
+  .pin-tools { flex: none; }
+  
+  #pinEditPanel .pin-tab-head { display: grid; grid-template-columns: 1fr; gap: 4px; }
+  #pinEditPanel .pin-tab-head label { display: flex; align-items: center; gap: 6px; }
+  #pinEditPanel .pin-tab-head label > span { flex: 1; text-align: left; }
+  #pinEditPanel .pin-tab-head input { width: 64px; height: 24px; padding: 1px 6px; box-sizing: border-box; text-align: right; font-size: 13px; }
   .pin-edit-grid { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 12px; align-items: start; }
   .pin-hl-wrap { position: relative; border-radius: 8px; background: var(--panel-2); }
   .pin-hl-wrap #pinEditArea { position: relative; z-index: 1; display: block; width: 100%; height: 440px; box-sizing: border-box; margin: 0; padding: 10px; border: 1px solid #c9ced6; border-radius: 8px;
@@ -1739,9 +1750,9 @@
   .pin-tab-head input { width: 72px; text-align: right; }
   .pin-tab-box { flex: 1; overflow: auto; border: 1px solid #d6dae0; border-radius: 6px; background: var(--panel); }
   table.pin-tab { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-  .pin-tab th { position: sticky; top: 0; z-index: 1; background: var(--panel-2); text-align: right; padding: 5px 8px; border-bottom: 1px solid #c9ced6; font-weight: 600; white-space: nowrap; }
+  .pin-tab th { position: sticky; top: 0; z-index: 1; background: var(--panel-2); text-align: right; padding: 5px 5px; border-bottom: 1px solid #c9ced6; font-weight: 600; white-space: nowrap; }
   .pin-tab td { padding: 0; border-bottom: 1px solid rgba(127, 127, 127, .15); }
-  .pin-tab input.pin-cell { width: 100%; min-width: 48px; box-sizing: border-box; border: 1px solid transparent; background: transparent; text-align: right; padding: 2px 8px; font: inherit; color: var(--ink); }
+  .pin-tab input.pin-cell { width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid transparent; background: transparent; text-align: right; padding: 2px 5px; font: inherit; color: var(--ink); }   
   .pin-tab input.pin-cell:focus { outline: none; border-color: #2f6fb3; background: var(--panel); }
   .pin-tab input.pin-cell[readonly] { cursor: default; }
   .pin-tab tr.pin-row-sel { background: rgba(47, 111, 179, .12); }
@@ -3230,12 +3241,14 @@ IJMODE=absolute
       
       <div class="pin-tab-wrap">
         <div class="pin-tab-head"><label><span data-i18n-en="Height up (M221)">Höhe oben (M221)</span> <input type="text" id="pinEdH" class="filename-input" inputmode="decimal" spellcheck="false"> mm</label><label><span data-i18n-en="Base height (M223/M222)">Sockelhöhe (M223/M222)</span> <input type="text" id="pinEdB" class="filename-input" inputmode="decimal" spellcheck="false"> mm</label><label><span data-i18n-en="Diameter">Durchmesser</span> <input type="text" id="pinEdD" class="filename-input" inputmode="decimal" spellcheck="false"> mm</label></div>
-        <div class="pin-tab-box" id="pinEdBox"><table class="pin-tab"><thead><tr><th data-i18n-en="No">Nr</th><th>X</th><th>Y</th><th>DBD</th><th>Bit</th><th data-i18n-en="Ø (empty = default)">Ø (leer = Standard)</th></tr></thead><tbody id="pinEdBody"></tbody></table></div>
+        <div class="pin-tab-box" id="pinEdBox"><table class="pin-tab"><thead><tr><th data-i18n-en="No">Nr</th><th>X</th><th>Y</th><th>DBD</th><th>Bit</th><th title="leer = Standard" data-i18n-en-title="empty = default" data-i18n-de-title="leer = Standard">Ø</th></tr></thead><tbody id="pinEdBody"></tbody></table></div>
         <div class="pin-tab-btns"><button class="btn ghost small" id="btnPinRowAdd" type="button" data-i18n-en="+ Row">+ Zeile</button><button class="btn ghost small" id="btnPinRowDel" type="button" data-i18n-en="Delete row">Zeile löschen</button><button class="btn ghost small" id="btnPinPaste" type="button" data-i18n-en="Insert from text/CSV…">Aus Text/CSV einfügen…</button><button class="btn ghost small" id="btnPinCopyText" type="button" data-i18n-en="Copy as text">Als Text kopieren</button><span class="pin-tab-msg" id="pinEdMsg"></span></div>
       </div>
       <div class="pin-edit-prev">
-        <div class="pin-zoom-bar"><button class="btn ghost small" id="btnPinZoomIn" type="button" title="Zoom +">＋</button><button class="btn ghost small" id="btnPinZoomOut" type="button" title="Zoom −">－</button><button class="btn ghost small" id="btnPinZoomAll" type="button" data-i18n-en="Whole table">Ganzer Tisch</button><button class="btn ghost small" id="btnPinMeasure" type="button" data-i18n-en="📏 Measure">📏 Messen</button><span class="pin-zoom-hint" data-i18n-en="Mouse wheel = zoom, drag = pan">Mausrad = Zoom, Ziehen = Verschieben</span></div>
-        <svg id="pinEditTop" viewBox="0 0 440 190"></svg><svg id="pinEditSide" viewBox="0 0 440 170"></svg>
+        
+        <div class="pin-zoom-bar"><span class="pin-zoom-hint" data-i18n-en="Mouse wheel = zoom, drag = pan">Mausrad = Zoom, Ziehen = Verschieben</span></div>
+        <div class="pin-prev-row"><svg id="pinEditTop" viewBox="0 0 440 300"></svg><div class="cup-assign-tools pin-tools"><button type="button" class="cup-assign-tool" id="btnPinZoomAll" title="Zeichnung zentrieren (ganzer Tisch)" data-i18n-en-title="Centre the drawing (whole table)" data-i18n-de-title="Zeichnung zentrieren (ganzer Tisch)">⌂</button><button type="button" class="cup-assign-tool" id="btnPinMeasure" aria-pressed="false" title="Messen (Länge)" data-i18n-en-title="Measure (length)" data-i18n-de-title="Messen (Länge)">📏</button></div></div>
+        <svg id="pinEditSide" viewBox="0 0 440 170"></svg>
         <div class="pin-meas" id="pinEditMeas" hidden></div>
       </div>
     </div>
@@ -9451,7 +9464,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 439;
+  const APP_RELEASE_NUMBER = 440;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9460,8 +9473,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '07.12.2026, 20:05 Uhr';
-  const APP_VERSION = '26.12.22';
+  const APP_RELEASE_TIMESTAMP = '08.12.2026, 07:09 Uhr';
+  const APP_VERSION = '26.12.23';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -12512,7 +12525,21 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     }
     return false;
   }
+  function pinProgramDetected(rawText) {
+    const code = String(rawText || '').split(/\r?\n/).map(l => l.replace(/;.*$/, '')).join('\n');
+    return /\$A_DBD\[\s*\d+\s*\]\s*=/i.test(code) && /(^|[^A-Z0-9_])M22[123](?![0-9])/im.test(code);
+  }
+  function pinMachineTypeName(configuredNames) {
+    const isPin = n => { const e = typeof machineTypes !== 'undefined' ? machineTypes.find(mt => mt.name === n) : null; return !!(e && e.pintable != null && e.pintable > 0); };
+    const c = configuredNames.filter(n => isReichenbacherTypeName(n) && isPin(n));
+    return c.find(n => /^\s*reichenbacher\s+pintisch\s*$/i.test(n)) || c[0] || null;
+  }
   function suggestMachineType(rawText, configuredNames) {
+    const sug = suggestMachineTypeBase(rawText, configuredNames);
+    if (isReichenbacherTypeName(sug) && pinProgramDetected(rawText)) { const pn = pinMachineTypeName(configuredNames); if (pn) return pn; }
+    return sug;
+  }
+  function suggestMachineTypeBase(rawText, configuredNames) {
     const lines = rawText.replace(/\r\n/g, '\n').split('\n');
     const detected = CNCParser.detectMachine(lines);
     const key = MACHINE_DETECT_TO_NAME_KEY[detected];
@@ -14482,6 +14509,18 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 440, version: '26.12.23', date: '08.12.2026', items: [
+      { de: 'Pins bearbeiten: ⌂ zentriert die Draufsicht, 📏 misst – beide in einer Leiste rechts; Zoom nur noch per Mausrad. Schmalere Spalten, größere Draufsicht, Höhe/Sockelhöhe/Durchmesser untereinander.',
+        en: 'Edit pins: ⌂ centres the top view, 📏 measures – both in a bar on the right; zoom by mouse wheel only. Narrower columns, larger top view, height/base height/diameter stacked.' },
+      { de: 'Messen im Pin-Editor: Der gefangene Punkt wird mit einem Ring angezeigt (Pin-Mitte gelb, vier Randpunkte grün); gemessen wird nur zwischen gefangenen Punkten.',
+        en: 'Measuring in the pin editor: the snapped point is shown with a ring (pin centre yellow, four edge points green); only snapped points are measured.' },
+      { de: 'Reichenbacher Pintisch: Die Standard-Pins haben 75 mm Durchmesser (bisher 100 mm).',
+        en: 'Reichenbacher pin table: the standard pins have a diameter of 75 mm (previously 100 mm).' },
+      { de: 'Beim Laden wird „Reichenbacher Pintisch“ als Maschinentyp vorgeschlagen, wenn das Reichenbacher-Programm Pins steuert ($A_DBD und M221/M222/M223).',
+        en: 'When loading, "Reichenbacher Pintisch" is suggested as machine type if the Reichenbacher program controls pins ($A_DBD and M221/M222/M223).' },
+      { de: 'Simulation: Beim Drehen oder Ändern der Transparenz bleiben keine Bildreste („Fragmente“) mehr stehen.',
+        en: 'Simulation: no leftover image fragments remain when rotating or changing the transparency.' }
+    ] },
     { release: 439, version: '26.12.22', date: '07.12.2026', items: [
       { de: 'Maschinentisch & Sauger: Als Tischart ist jetzt „Balkentisch“ vorgewählt; „Pintisch Reichenbacher“ nur, wenn ein Programm mit dem Maschinentyp „Reichenbacher Pintisch“ geladen ist.',
         en: 'Machine table & vacuum cups: "Console table" is now the preselected table type; "Pin table Reichenbacher" only when a program with the machine type "Reichenbacher Pintisch" is loaded.' },
@@ -16956,9 +16995,25 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       a.segments === b.segments;
   }
 
+  let renderFaultRetry = false;
   function render() {
+    const dpr = window.devicePixelRatio || 1;
+    try {
+      ensureBakeCanvas();
+      [liveCtx, bakeCtx].forEach(c => { if (!c) return; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.setLineDash([]); });
+    } catch (e) {  }
+    ctx = liveCtx;
+    try { renderFrame(); renderFaultRetry = false; }
+    catch (e) {
+      ctx = liveCtx; bakeParams = null;
+      window.__lastRenderError = { message: String(e && e.message || e), stack: String(e && e.stack || '').split('\n').slice(0, 6).join('\n'), time: new Date().toLocaleTimeString(), count: ((window.__lastRenderError && window.__lastRenderError.count) || 0) + 1 };
+      if (!renderFaultRetry) { renderFaultRetry = true; requestRender(); }
+      throw e;
+    }
+  }
+  window.__renderNow = () => { bakeParams = null; render(); };
+  function renderFrame() {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
-    ensureBakeCanvas();
 
     if (typeof mpUpdateDisplay === 'function') mpUpdateDisplay();
     const camPos = cameraPosition();
@@ -16978,6 +17033,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (needFullBake) {
       ctx = bakeCtx;
       bodyOccluder = null;
+      if (window.__renderTestFault) { window.__renderTestFault = false; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); throw new Error('Testfehler R440'); }
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = newParams.bg;
       ctx.fillRect(0, 0, w, h);
@@ -22486,7 +22542,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       '; Nr   X        Y      DBD  Bit  [D]'];
   }
   function pinStdText() {
-    const YA = [115, 225, 335, 445, 555, 795, 905, 1015, 1125, 1235], YB = [60, 170, 280, 390, 500, 850, 960, 1070, 1180, 1290], out = pinHeadText('Reichenbacher Pintisch', 157.6, 8, 100);
+    const YA = [115, 225, 335, 445, 555, 795, 905, 1015, 1125, 1235], YB = [60, 170, 280, 390, 500, 850, 960, 1070, 1180, 1290], out = pinHeadText('Reichenbacher Pintisch', 157.6, 8, 75);
     for (let k = 1; k <= 40; k++) {
       const x = 62.5 + (k - 1) * 125, Y = k % 2 ? YA : YB;
       for (let c = 0; c < 10; c++) out.push(String((k - 1) * 10 + c + 1).padEnd(6) + String(x).padEnd(9) + String(Y[c]).padEnd(7) + String((k <= 20 ? 40 : 44) + 8 * c).padEnd(5) + ((k - 1) % 20));
@@ -23069,6 +23125,11 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       }
       mk('circle', { cx: A[0], cy: A[1], r: 3.5, fill: '#d84315' });
     }
+    if (m && m.on && m.hover) {
+      const hx = ox + m.hover.x * s, hy = oy - m.hover.y * s, col = m.hover.kind === 'mid' ? '#e6b800' : '#2db84d';
+      mk('circle', { class: 'pin-meas-hover', cx: hx, cy: hy, r: 7, fill: 'none', stroke: col, 'stroke-width': 2.5 });
+      mk('circle', { cx: hx, cy: hy, r: 1.6, fill: col });
+    }
     return { s, ox, oy, W, H: Hh };
   }
   function pinFmt1(v) { return (Math.round(v * 10) / 10).toFixed(1).replace('.', currentLang === 'en' ? '.' : ','); }
@@ -23203,15 +23264,16 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function pinEdSchedule() { if (!pinEdTimer) pinEdTimer = requestAnimationFrame(pinEdCheck); }
   function pinEdDrawTop() {
     if (!pinLastR) return;
-    pinTopMap = pinDrawTop(el('pinEditTop'), pinLastR.r, pinLastR.tx, pinLastR.ty, { w: 440, h: 190, nums: true, view: pinView, meas: pinMeas });
+    const tw = Math.round(el('pinEditTop').getBoundingClientRect().width) || 0, th = Math.round(el('pinEditTop').getBoundingClientRect().height) || 0;
+    pinTopMap = pinDrawTop(el('pinEditTop'), pinLastR.r, pinLastR.tx, pinLastR.ty, { w: tw > 50 ? tw : 440, h: th > 50 ? th : 300, nums: true, view: pinView, meas: pinMeas });
     const box = el('pinEditMeas');
     box.hidden = !pinMeas.on;
     if (pinMeas.on) {
-      const nm = (q, n) => (n != null ? T('Pin ' + n, 'pin ' + n) : T('frei', 'free') + ' X ' + pinFmt1(q.x) + ' / Y ' + pinFmt1(q.y));
-      box.textContent = pinMeas.a && pinMeas.b ? T('Gemessen: ', 'Measured: ') + pinFmt1(Math.hypot(pinMeas.b.x - pinMeas.a.x, pinMeas.b.y - pinMeas.a.y)) + ' mm  (' + nm(pinMeas.a, pinMeas.na) + ' → ' + nm(pinMeas.b, pinMeas.nb) + ')'
-        : pinMeas.a ? T('Zweiten Punkt anklicken (', 'Click the second point (') + nm(pinMeas.a, pinMeas.na) + ')' : T('Messen: ersten Punkt anklicken – nahe einem Pin rastet die Messung auf dessen Mitte ein.', 'Measure: click the first point – near a pin the measurement snaps to its centre.');
+      const nm = q => pinSnapName(q);
+      box.textContent = pinMeas.a && pinMeas.b ? T('Gemessen: ', 'Measured: ') + pinFmt1(Math.hypot(pinMeas.b.x - pinMeas.a.x, pinMeas.b.y - pinMeas.a.y)) + ' mm  (' + nm(pinMeas.a) + ' → ' + nm(pinMeas.b) + ')'
+        : pinMeas.a ? T('Zweiten Punkt anklicken (', 'Click the second point (') + nm(pinMeas.a) + ')' : T('Messen: ersten Punkt anklicken – gefangen werden die Pin-Mitte (gelb) und die vier Randpunkte (grün).', 'Measure: click the first point – the pin centre (yellow) and the four edge points (green) are snapped.');
     }
-    el('btnPinMeasure').classList.toggle('on', pinMeas.on); el('pinEditTop').classList.toggle('measuring', pinMeas.on);
+    el('btnPinMeasure').classList.toggle('active', pinMeas.on); el('btnPinMeasure').setAttribute('aria-pressed', pinMeas.on ? 'true' : 'false'); el('pinEditTop').classList.toggle('measuring', pinMeas.on);
   }
   function pinZoom(f, px, py) {
     if (!pinLastR || !pinTopMap) return;
@@ -23223,14 +23285,33 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     pinEdDrawTop();
   }
   function pinTopPt(e) { const sv = el('pinEditTop'), rc = sv.getBoundingClientRect(), M = pinTopMap; return { px: (e.clientX - rc.left) * M.W / rc.width, py: (e.clientY - rc.top) * M.H / rc.height }; }
+  function pinSnap(px, py) {
+    const M = pinTopMap; if (!M || !pinLastR) return null;
+    let best = null, bd = 12;
+    pinLastR.r.pins.forEach(p => {
+      const rr = (p.d || pinLastR.r.D) / 2, cx = M.ox + p.x * M.s, cy = M.oy - p.y * M.s;
+      if (Math.abs(cx - px) > rr * M.s + 13 || Math.abs(cy - py) > rr * M.s + 13) return;
+      const C = [['mid', 0, 0]]; if (rr * M.s >= 6) C.push(['left', -rr, 0], ['right', rr, 0], ['top', 0, rr], ['bottom', 0, -rr]);
+      C.forEach(c => { const d = Math.hypot(cx + c[1] * M.s - px, cy - c[2] * M.s - py); if (d < bd - 0.01 || (best && Math.abs(d - bd) <= 0.01 && c[0] === 'mid')) { bd = d; best = { x: p.x + c[1], y: p.y + c[2], kind: c[0] === 'mid' ? 'mid' : 'end', where: c[0], nr: p.nr }; } });
+    });
+    return best;
+  }
+  function pinSnapName(q) {
+    const w = { mid: T('Mitte', 'centre'), left: T('Rand links', 'left edge'), right: T('Rand rechts', 'right edge'), top: T('Rand oben', 'top edge'), bottom: T('Rand unten', 'bottom edge') }[q.where] || '';
+    return T('Pin ', 'pin ') + q.nr + (w ? ' ' + w : '');
+  }
   function pinMeasClick(px, py) {
-    const M = pinTopMap, q = { x: (px - M.ox) / M.s, y: (M.oy - py) / M.s }; let best = null, bd = Infinity;
-    pinLastR.r.pins.forEach(p => { const d = Math.hypot(p.x - q.x, p.y - q.y), rr = Math.max((p.d || pinLastR.r.D) / 2, 6 / M.s); if (d <= rr && d < bd) { bd = d; best = p; } });
-    const pt = best ? { x: best.x, y: best.y } : q, n = best ? best.nr : null;
-    if (!pinMeas.a || pinMeas.b) { pinMeas.a = pt; pinMeas.na = n; pinMeas.b = null; pinMeas.nb = null; } else { pinMeas.b = pt; pinMeas.nb = n; }
+    const pt = pinSnap(px, py); if (!pt) return;
+    if (!pinMeas.a || pinMeas.b) { pinMeas.a = pt; pinMeas.na = pt.nr; pinMeas.b = null; pinMeas.nb = null; } else { pinMeas.b = pt; pinMeas.nb = pt.nr; }
+    pinMeas.hover = pt;
     pinEdDrawTop();
   }
-  function pinMeasSet(on) { pinMeas.on = !!on; pinMeas.a = pinMeas.b = null; pinMeas.na = pinMeas.nb = null; pinEdDrawTop(); }
+  function pinMeasHover(px, py) {
+    const h = px == null ? null : pinSnap(px, py), o = pinMeas.hover;
+    if ((!h && !o) || (h && o && h.x === o.x && h.y === o.y)) return;
+    pinMeas.hover = h; pinEdDrawTop();
+  }
+  function pinMeasSet(on) { pinMeas.on = !!on; pinMeas.a = pinMeas.b = null; pinMeas.na = pinMeas.nb = null; pinMeas.hover = null; pinEdDrawTop(); }
   function pinEditOpen() {
     const t = pinTableById(mtPinSel); pinEditId = t.id;
     const src = pinRowsFromText(t.text), hd = parsePinText(t.text);
@@ -23240,7 +23321,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     el('pinEdMsg').textContent = '';
     el('pinEditTitle').textContent = T('Pins bearbeiten – ', 'Edit pins – ') + t.name;
     const lk = el('pinEditLock'); lk.hidden = !t.fixed; lk.textContent = '🔒 ' + T('Standard-Pintisch – nur lesen. Zum Anpassen „Kopieren“.', 'Standard pin table – read only. Use "Copy" to adapt it.');
-    pinView = { z: 1, cx: null, cy: null }; pinMeas = { on: false, a: null, b: null, na: null, nb: null };
+    pinView = { z: 1, cx: null, cy: null }; pinMeas = { on: false, a: null, b: null, na: null, nb: null, hover: null };
     if (!pinMeasReg && typeof dxfPreviewMeasureHandlers !== 'undefined') { pinMeasReg = true; dxfPreviewMeasureHandlers.push({ isActive: () => pinMeas.on && el('pinEditPanel').classList.contains('open'), deactivate: () => pinMeasSet(false) }); }
     pinEdRender();
     const p = el('pinEditPanel'); p.dataset.openSeq = String(Date.now()); p.classList.add('open');
@@ -23306,8 +23387,6 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnPinPasteOk').addEventListener('click', () => pinPasteApply(false));
   el('btnPinPasteAppend').addEventListener('click', () => pinPasteApply(true));
   el('btnPinPasteCancel').addEventListener('click', () => el('pinPastePanel').classList.remove('open'));
-  el('btnPinZoomIn').addEventListener('click', () => pinZoom(1.5));
-  el('btnPinZoomOut').addEventListener('click', () => pinZoom(1 / 1.5));
   el('btnPinZoomAll').addEventListener('click', () => { pinView = { z: 1, cx: null, cy: null }; pinEdDrawTop(); });
   el('btnPinMeasure').addEventListener('click', () => pinMeasSet(!pinMeas.on));
   el('pinEditTop').addEventListener('wheel', e => { e.preventDefault(); const q = pinTopPt(e); pinZoom(e.deltaY < 0 ? 1.25 : 1 / 1.25, q.px, q.py); }, { passive: false });
@@ -23315,16 +23394,19 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     let drag = null;
     el('pinEditTop').addEventListener('pointerdown', e => { if (e.button !== 0 || !pinTopMap) return; const q = pinTopPt(e); drag = { px: q.px, py: q.py, x0: q.px, y0: q.py, moved: false }; try { el('pinEditTop').setPointerCapture(e.pointerId); } catch (er) {  } });
     el('pinEditTop').addEventListener('pointermove', e => {
-      if (!drag) return; const q = pinTopPt(e);
+      if (!drag) { if (pinMeas.on && pinTopMap) { const h = pinTopPt(e); pinMeasHover(h.px, h.py); } return; }
+      const q = pinTopPt(e);
       if (!drag.moved && Math.hypot(q.px - drag.x0, q.py - drag.y0) < 4) return;
       drag.moved = true;
       if (pinView.z > 1.0001) { const s = pinTopMap.s; pinView.cx = Math.max(0, Math.min(pinLastR.tx, (pinView.cx != null ? pinView.cx : pinLastR.tx / 2) - (q.px - drag.px) / s)); pinView.cy = Math.max(0, Math.min(pinLastR.ty, (pinView.cy != null ? pinView.cy : pinLastR.ty / 2) + (q.py - drag.py) / s)); pinEdDrawTop(); }
       drag.px = q.px; drag.py = q.py;
     });
     el('pinEditTop').addEventListener('pointerup', e => { const d = drag; drag = null; if (d && !d.moved && pinMeas.on) { const q = pinTopPt(e); pinMeasClick(q.px, q.py); } });
+    el('pinEditTop').addEventListener('pointerleave', () => { if (!drag && pinMeas.on) pinMeasHover(null); });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(() => { if (el('pinEditPanel').classList.contains('open') && pinLastR) pinEdDrawTop(); }).observe(el('pinEditTop'));
   })();
   window.__pinEditPx = (x, y) => { const M = pinTopMap, rc = el('pinEditTop').getBoundingClientRect(); return M ? { x: rc.left + (M.ox + x * M.s) * rc.width / M.W, y: rc.top + (M.oy - y * M.s) * rc.height / M.H } : null; };
-  window.__pinEditState = () => pinEd ? { rows: pinEd.rows.map(r => r.slice()), sel: pinEd.sel, view: Object.assign({}, pinView), meas: { on: pinMeas.on, a: pinMeas.a, b: pinMeas.b, na: pinMeas.na, nb: pinMeas.nb, text: el('pinEditMeas').hidden ? '' : el('pinEditMeas').textContent }, copy: window.__lastPinCopy || null } : null;
+  window.__pinEditState = () => pinEd ? { rows: pinEd.rows.map(r => r.slice()), sel: pinEd.sel, view: Object.assign({}, pinView), meas: { on: pinMeas.on, a: pinMeas.a, b: pinMeas.b, na: pinMeas.na, nb: pinMeas.nb, hover: pinMeas.hover || null, text: el('pinEditMeas').hidden ? '' : el('pinEditMeas').textContent }, copy: window.__lastPinCopy || null } : null;
   el('mtTableKind').addEventListener('change', e => mtSetKind(e.target.value));
   el('mtPinList').addEventListener('click', e => { const it = e.target.closest('.mt-cup-item'); if (it) pinSelect(it.dataset.id); });
   el('btnMtPinNew').addEventListener('click', () => pinAdd(false));
