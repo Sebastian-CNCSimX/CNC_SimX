@@ -1727,7 +1727,19 @@
   
   #pinEditPanel .pin-edit-grid { grid-template-columns: 350px minmax(0, 1fr); }
   .pin-prev-row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
-  .pin-prev-row #pinEditTop { flex: 1; min-width: 0; height: 300px; margin-bottom: 0; }
+  .pin-prev-row #pinEditTop { flex: 1; min-width: 0; height: 440px; margin-bottom: 0; }   
+  
+  .pin-top-hold { position: relative; flex: 1; min-width: 0; display: flex; }
+  .pin-edit-count { position: absolute; right: 10px; bottom: 6px; font-size: 12.5px; color: var(--ink); pointer-events: none; }
+  .pin-colors { margin-top: auto; font-size: 12.5px; }
+  .pin-colors-head { font-weight: 600; margin-bottom: 2px; }
+  .pin-col-row { display: flex; align-items: center; gap: 6px; margin: 1px 0; line-height: 1.2; }
+  .pin-col-row > span { flex: 1; }
+  .pin-col-row input[type="color"] { width: 28px; height: 18px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: none; cursor: pointer; }
+  .pin-col-row input.pin-col-hex { width: 72px; height: 20px; padding: 0 6px; font-size: 12px; text-align: right; box-sizing: border-box; }
+  #btnPinColorsStd { margin-top: 3px; }
+  .pin-ico-btn { padding-left: 8px; padding-right: 8px; }
+  .pin-ico-btn svg { display: block; }
   .pin-edit-prev #pinEditSide { height: 150px; }
   .pin-tools { flex: none; }
   
@@ -1749,7 +1761,7 @@
   .pin-edit-prev svg { width: 100%; height: auto; display: block; background: var(--panel-2); border-radius: 8px; margin-bottom: 8px; }
   .pin-edit-err { color: #c62828; font-size: 12.5px; max-height: 96px; overflow: auto; margin: 6px 0 4px; }
   
-  .pin-tab-wrap { display: flex; flex-direction: column; gap: 8px; background: var(--panel-2); border-radius: 8px; padding: 10px; height: 470px; box-sizing: border-box; }
+  .pin-tab-wrap { display: flex; flex-direction: column; gap: 8px; background: var(--panel-2); border-radius: 8px; padding: 10px; height: 640px; box-sizing: border-box; }   
   .pin-tab-head { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 13px; }
   .pin-tab-head input { width: 72px; text-align: right; }
   .pin-tab-box { flex: 1; overflow: auto; border: 1px solid #d6dae0; border-radius: 6px; background: var(--panel); }
@@ -3256,12 +3268,21 @@ IJMODE=absolute
       <div class="pin-tab-wrap">
         <div class="pin-tab-head"><label><span data-i18n-en="Height up (M221)">Höhe oben (M221)</span> <input type="text" id="pinEdH" class="filename-input" inputmode="decimal" spellcheck="false"> mm</label><label><span data-i18n-en="Base height (M223/M222)">Sockelhöhe (M223/M222)</span> <input type="text" id="pinEdB" class="filename-input" inputmode="decimal" spellcheck="false"> mm</label><label><span data-i18n-en="Diameter">Durchmesser</span> <input type="text" id="pinEdD" class="filename-input" inputmode="decimal" spellcheck="false"> mm</label></div>
         <div class="pin-tab-box" id="pinEdBox"><table class="pin-tab"><thead><tr><th data-i18n-en="No">Nr</th><th>X</th><th>Y</th><th>DBD</th><th>Bit</th><th title="leer = Standard" data-i18n-en-title="empty = default" data-i18n-de-title="leer = Standard">Ø</th></tr></thead><tbody id="pinEdBody"></tbody></table></div>
-        <div class="pin-tab-btns"><button class="btn ghost small" id="btnPinRowAdd" type="button" data-i18n-en="+ Row">+ Zeile</button><button class="btn ghost small" id="btnPinRowDel" type="button" data-i18n-en="Delete row">Zeile löschen</button><button class="btn ghost small" id="btnPinPaste" type="button" data-i18n-en="Insert from text/CSV…">Aus Text/CSV einfügen…</button><button class="btn ghost small" id="btnPinCopyText" type="button" data-i18n-en="Copy as text">Als Text kopieren</button><span class="pin-tab-msg" id="pinEdMsg"></span></div>
+        
+        <div class="pin-tab-btns"><button class="btn ghost small" id="btnPinRowAdd" type="button" title="Zeile hinzufügen" data-i18n-en-title="Add row">+ <span data-i18n-en="Row">Zeile</span></button><button class="btn ghost small" id="btnPinRowDel" type="button" title="Zeile löschen" data-i18n-en-title="Delete row"><span class="dxf-delete-glyph">✕</span> <span data-i18n-en="Row">Zeile</span></button><button class="btn ghost small pin-ico-btn" id="btnPinPaste" type="button" title="Aus Text/CSV einfügen…" data-i18n-en-title="Insert from text/CSV…" aria-label="Aus Text/CSV einfügen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M12 11v6"/><path d="M9.5 14.5 12 17l2.5-2.5"/></svg></button><button class="btn ghost small pin-ico-btn" id="btnPinCopyText" type="button" title="Als Text kopieren" data-i18n-en-title="Copy as text" aria-label="Als Text kopieren"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><span class="pin-tab-msg" id="pinEdMsg"></span></div>
+        <div class="pin-colors" id="pinColorBox">
+          <div class="pin-colors-head" data-i18n-en="Colours">Farben</div>
+          <label class="pin-col-row"><span data-i18n-en="Height up (M221)">Höhe oben (M221)</span><input type="color" id="pinColUp" data-k="up"><input type="text" class="filename-input pin-col-hex" id="pinColUpHex" data-k="up" spellcheck="false" maxlength="7"></label>
+          <label class="pin-col-row"><span data-i18n-en="Base height (M223/M222)">Sockelhöhe (M223/M222)</span><input type="color" id="pinColBase" data-k="base"><input type="text" class="filename-input pin-col-hex" id="pinColBaseHex" data-k="base" spellcheck="false" maxlength="7"></label>
+          <label class="pin-col-row"><span data-i18n-en="Down, used">Unten, benutzt</span><input type="color" id="pinColDownUsed" data-k="downUsed"><input type="text" class="filename-input pin-col-hex" id="pinColDownUsedHex" data-k="downUsed" spellcheck="false" maxlength="7"></label>
+          <label class="pin-col-row"><span data-i18n-en="Down, not used">Unten, nicht benutzt</span><input type="color" id="pinColDownUnused" data-k="downUnused"><input type="text" class="filename-input pin-col-hex" id="pinColDownUnusedHex" data-k="downUnused" spellcheck="false" maxlength="7"></label>
+          <button class="btn ghost small" id="btnPinColorsStd" type="button" data-i18n-en="Standard colours">Standardfarben</button>
+        </div>
       </div>
       <div class="pin-edit-prev">
         
         <div class="pin-zoom-bar"><span class="pin-zoom-hint" data-i18n-en="Mouse wheel = zoom, drag = pan">Mausrad = Zoom, Ziehen = Verschieben</span></div>
-        <div class="pin-prev-row"><svg id="pinEditTop" viewBox="0 0 440 300"></svg><div class="cup-assign-tools pin-tools"><button type="button" class="cup-assign-tool" id="btnPinZoomAll" title="Zeichnung zentrieren (ganzer Tisch)" data-i18n-en-title="Centre the drawing (whole table)" data-i18n-de-title="Zeichnung zentrieren (ganzer Tisch)">⌂</button><button type="button" class="cup-assign-tool" id="btnPinMeasure" aria-pressed="false" title="Messen (Länge)" data-i18n-en-title="Measure (length)" data-i18n-de-title="Messen (Länge)">📏</button></div></div>
+        <div class="pin-prev-row"><div class="pin-top-hold"><svg id="pinEditTop" viewBox="0 0 440 300"></svg><div class="pin-edit-count" id="pinEditCount"></div></div><div class="cup-assign-tools pin-tools"><button type="button" class="cup-assign-tool" id="btnPinZoomAll" title="Zeichnung zentrieren (ganzer Tisch)" data-i18n-en-title="Centre the drawing (whole table)" data-i18n-de-title="Zeichnung zentrieren (ganzer Tisch)">⌂</button><button type="button" class="cup-assign-tool" id="btnPinMeasure" aria-pressed="false" title="Messen (Länge)" data-i18n-en-title="Measure (length)" data-i18n-de-title="Messen (Länge)">📏</button></div></div>
         <svg id="pinEditSide" viewBox="0 0 440 170"></svg>
         <div class="pin-meas" id="pinEditMeas" hidden></div>
       </div>
@@ -9478,7 +9499,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 442;
+  const APP_RELEASE_NUMBER = 443;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9487,8 +9508,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '08.12.2026, 10:08 Uhr';
-  const APP_VERSION = '26.12.25';
+  const APP_RELEASE_TIMESTAMP = '08.12.2026, 13:11 Uhr';
+  const APP_VERSION = '26.12.26';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -14539,6 +14560,14 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   })();
 
   const CHANGELOG_ENTRIES = [
+    { release: 443, version: '26.12.26', date: '08.12.2026', items: [
+      { de: 'Pintisch: Farben je Pintisch einstellbar (oben, Sockelhöhe, unten benutzt, unten nie benutzt) im Fenster „Pins bearbeiten“; neue Standardfarben. Eigene Pintische werden mit „Alle Einstellungen sichern/laden“ gesichert.',
+        en: 'Pin table: colours adjustable per pin table (up, base height, down used, down never used) in the "Edit pins" window; new default colours. Own pin tables are included in "Save/Load all settings".' },
+      { de: '„Pins bearbeiten“: größere Tabelle, Knöpfe als Symbole, Pinanzahl unten rechts in der Draufsicht.',
+        en: '"Edit pins": larger table, buttons as icons, pin count at the bottom right of the top view.' },
+      { de: 'Fehler behoben: Nach einem abgebrochenen „CNC-Programm mit Bauteil laden“ lud das normale Laden trotzdem mit Bauteil.',
+        en: 'Fixed: after a cancelled "Load CNC program with part", a normal load still loaded with a part.' }
+    ] },
     { release: 442, version: '26.12.25', date: '08.12.2026', items: [
       { de: 'Neues Symbol „✕ ▭ CNC“ (Bauteil + CNC löschen) rechts von „CNC-Programm mit Bauteil laden“: entfernt CNC-Programm, Bauteil bzw. DXF und OBJ-Modell in einem Schritt. Auch unter „Bearbeiten“ → „CNC“ und per Shift + Entf.',
         en: 'New icon "✕ ▭ CNC" (delete part + CNC) to the right of "Load CNC program with part": removes CNC program, part or DXF and OBJ model in one step. Also under "Edit" → "CNC" and via Shift + Del.' }
@@ -22669,10 +22698,17 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function mtSyncBeam() { const b = beamSetById(beamEffectiveId()); BEAM_KEYS.forEach(k => { mtSet[k] = b[k]; }); Object.assign(mtSet, beamExtra(b)); return b; }
   var PIN_LS_KEY = 'cncsim.pinTables', PIN_SEL_KEY = 'cncsim.pinTableSel';
   var PIN_FIXED = { id: 'reichenbacher', de: 'Reichenbacher Pintisch', en: 'Reichenbacher pin table', tx: 5000, ty: 1350 };
-  function pinHeadText(name, H, B, D) {
+  var PIN_COLOR_DEF = { up: '#4A4F56', base: '#BCC8C8', downUsed: '#346559', downUnused: '#323436' };
+  var PIN_COLOR_KEYS = { PIN_COLOR_UP: 'up', PIN_COLOR_BASE: 'base', PIN_COLOR_DOWN_USED: 'downUsed', PIN_COLOR_DOWN_UNUSED: 'downUnused' };
+  function pinColorLines(c) {
+    if (!c) return [];
+    return Object.keys(PIN_COLOR_KEYS).filter(k => c[PIN_COLOR_KEYS[k]]).map(k => k + '=' + c[PIN_COLOR_KEYS[k]].toUpperCase());
+  }
+  function pinHeadText(name, H, B, D, colors) {
     return ['[PINS Name="' + name + '"]', 'PIN_HEIGHT=' + H + '       ; Höhe eines gehobenen Pins (M221) in mm, Oberseite = Bauteilunterseite',
-      'PIN_BASE_HEIGHT=' + B + '      ; "Sockel"-Höhe in mm: Pins auf Auflage (M223/M222)', 'PIN_DIAMETER=' + D + '       ; Durchmesser in mm, gilt für jede Zeile ohne eigenes D',
-      '; Nr   X        Y      DBD  Bit  [D]'];
+      'PIN_BASE_HEIGHT=' + B + '      ; "Sockel"-Höhe in mm: Pins auf Auflage (M223/M222)', 'PIN_DIAMETER=' + D + '       ; Durchmesser in mm, gilt für jede Zeile ohne eigenes D']
+      .concat(pinColorLines(colors))
+      .concat(['; Nr   X        Y      DBD  Bit  [D]']);
   }
   function pinStdText() {
     const YA = [115, 225, 335, 445, 555, 795, 905, 1015, 1125, 1235], YB = [60, 170, 280, 390, 500, 850, 960, 1070, 1180, 1290], out = pinHeadText('Reichenbacher Pintisch', 157.6, 8, 75);
@@ -22684,7 +22720,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     return out.join('\n');
   }
   function parsePinText(text) {
-    const r = { name: '', H: 157.6, B: 8, D: 100, pins: [], errors: [] }, nrs = new Set(), bits = new Set();
+    const r = { name: '', H: 157.6, B: 8, D: 100, pins: [], errors: [], colors: Object.assign({}, PIN_COLOR_DEF) }, nrs = new Set(), bits = new Set();
     String(text || '').split(/\r?\n/).forEach((raw, li) => {
       const line = raw.trim(), err = (de, en, cols) => r.errors.push({ line: li + 1, de, en, cols: cols || [] });
       if (!line || line[0] === ';') return;
@@ -22692,6 +22728,11 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       const kv = /^([A-Za-z_]+)\s*=\s*([^;]*)/.exec(line);
       if (kv) {
         const key = kv[1].toUpperCase(), v = Number(kv[2].trim().replace(',', '.'));
+        if (PIN_COLOR_KEYS[key]) {
+          const c = kv[2].trim();
+          if (!/^#[0-9a-f]{6}$/i.test(c)) return err(key + ' muss eine Farbe #RRGGBB sein', key + ' must be a colour #RRGGBB', ['head:' + key]);
+          r.colors[PIN_COLOR_KEYS[key]] = c.toUpperCase(); return;
+        }
         if (['PIN_HEIGHT', 'PIN_BASE_HEIGHT', 'PIN_DIAMETER'].indexOf(key) < 0) return err('Unbekannter Schlüssel „' + kv[1] + '“', 'Unknown key "' + kv[1] + '"');
         if (!(v > 0)) return err(key + ' muss eine Zahl größer als 0 sein', key + ' must be a number greater than 0', ['head:' + key]);
         r[key === 'PIN_HEIGHT' ? 'H' : key === 'PIN_BASE_HEIGHT' ? 'B' : 'D'] = v; return;
@@ -22713,7 +22754,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const errors = r.errors.slice(), pins = [];
     r.pins.forEach(p => { const bx = p.x < 0 || p.x > tx, by = p.y < 0 || p.y > ty; if (bx || by) errors.push({ line: p.line, de: 'Pin ' + p.nr + ' liegt außerhalb des Tisches', en: 'Pin ' + p.nr + ' lies outside the table', cols: (bx ? ['x'] : []).concat(by ? ['y'] : []) }); else pins.push(p); });
     errors.sort((a, b) => a.line - b.line);
-    return { name: r.name, H: r.H, B: r.B, D: r.D, pins, errors };
+    return { name: r.name, H: r.H, B: r.B, D: r.D, pins, errors, colors: r.colors || Object.assign({}, PIN_COLOR_DEF) };
   }
   function normPinTables(arr) {
     const out = [{ id: PIN_FIXED.id, fixed: true, name: PIN_FIXED.de, tx: PIN_FIXED.tx, ty: PIN_FIXED.ty, text: pinStdText() }];
@@ -22742,6 +22783,17 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     return Object.assign(pinCheckTable(parsePinText(t.text), tx, ty), { id: t.id, tx, ty, fromProgram: !!(mx || my) });
   }
   window.__pinParse = (t, tx, ty) => pinCheckTable(parsePinText(t), tx || 5000, ty || 1350);
+  window.__pinTables = {
+    list: () => pinTables.filter(t => !t.fixed).map(t => ({ id: t.id, name: t.name, text: t.text, tx: t.tx, ty: t.ty })),
+    sel: () => pinTableSel,
+    set: (arr, sel) => {
+      pinTables = normPinTables(arr);
+      pinTableSel = typeof sel === 'string' && pinTables.some(t => t.id === sel) ? sel : PIN_FIXED.id;
+      savePinTables();
+      try { pinLocalize(); if (typeof mtPinSel !== 'undefined' && !pinTables.some(t => t.id === mtPinSel)) mtPinSel = pinTableSel; } catch (e) {  }
+      try { pinRebuild(); } catch (e) {  }
+    },
+  };
   window.__pinStdText = () => pinStdText();
   var CUP_LS_KEY = 'cncsim.suctionSets';
   var CUP_FIXED = [
@@ -23273,8 +23325,9 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     mk('line', { x1: 10, y1: base, x2: W - 10, y2: base, stroke: '#5b6270', 'stroke-width': 2 });
     [[T('unten (M200)', 'down (M200)'), 0], [T('Sockelhöhe (M223/M222)', 'base height (M223/M222)'), r.B], [T('oben (M221)', 'up (M221)'), r.H]].forEach(([lab, hgt], i) => {
       const cx = 75 + i * 145, hh = Math.max(2, hgt * s);
-      if (hgt > 0) mk('rect', { x: cx - d / 2, y: base - hh, width: d, height: hh, fill: '#b4bac3', stroke: '#6b717b' });
-      else mk('ellipse', { cx, cy: base, rx: d / 2, ry: 4, fill: '#c9ced6', 'fill-opacity': 0.6, stroke: '#8a9099' });
+      const C = r.colors || PIN_COLOR_DEF, col = i === 2 ? C.up : i === 1 ? C.base : C.downUsed;
+      if (hgt > 0) mk('rect', { x: cx - d / 2, y: base - hh, width: d, height: hh, fill: col, stroke: mtShade(col, 0.7), 'data-k': i });
+      else mk('ellipse', { cx, cy: base, rx: d / 2, ry: 4, fill: col, 'fill-opacity': 0.9, stroke: mtShade(col, 0.7), 'data-k': i });
       mk('text', { x: cx, y: base + 18, 'text-anchor': 'middle', 'font-size': 11, fill: 'currentColor' }, lab);
       mk('text', { x: cx, y: base - hh - 6, 'text-anchor': 'middle', 'font-size': 11, fill: 'currentColor' }, hgt > 0 ? pinFmt(hgt) + ' mm' : '0');
     });
@@ -23315,7 +23368,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     String(text || '').split(/\r?\n/).forEach(raw => {
       const line = raw.trim(); if (!line || line[0] === ';' || /^\[\/?PINS\b/i.test(line)) return;
       const kv = /^([A-Za-z_]+)\s*=\s*([^;]*)/.exec(line);
-      if (kv) { const k = kv[1].toUpperCase(), v = kv[2].trim(); if (k === 'PIN_HEIGHT') out.head.H = v; else if (k === 'PIN_BASE_HEIGHT') out.head.B = v; else if (k === 'PIN_DIAMETER') out.head.D = v; return; }
+      if (kv) { const k = kv[1].toUpperCase(), v = kv[2].trim(); if (PIN_COLOR_KEYS[k]) { (out.head.colors = out.head.colors || {})[PIN_COLOR_KEYS[k]] = v; return; } if (k === 'PIN_HEIGHT') out.head.H = v; else if (k === 'PIN_BASE_HEIGHT') out.head.B = v; else if (k === 'PIN_DIAMETER') out.head.D = v; return; }
       const toks = [];
       for (const t of line.split(/[\s;]+/)) { if (!t) continue; if (/[A-Za-zÄÖÜäöü]/.test(t) || toks.length >= 6) break; toks.push(t === '?' ? '' : t); }
       if (!toks.length) return;
@@ -23345,7 +23398,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   }
   function pinEdHeadVals() { return ['pinEdH', 'pinEdB', 'pinEdD'].map(id => el(id).value.trim().replace(',', '.')); }
   function pinEdBuild() {
-    const t = pinTableById(pinEd.id), hv = pinEdHeadVals(), lines = pinHeadText(t.name, hv[0], hv[1], hv[2]), map = new Map(), W = [6, 9, 8, 5, 4, 0];
+    const t = pinTableById(pinEd.id), hv = pinEdHeadVals(), lines = pinHeadText(t.name, hv[0], hv[1], hv[2], pinEd.colors), map = new Map(), W = [6, 9, 8, 5, 4, 0];
     pinEd.rows.forEach((row, i) => {
       let last = 5; while (last >= 0 && !String(row[last]).trim()) last--;
       if (last < 0) return;
@@ -23386,13 +23439,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       }
       er.appendChild(d);
     });
-    const sum = document.createElement('div'); sum.style.color = 'var(--ink)';
+    const sum = el('pinEditCount');
     sum.textContent = T(r.pins.length + ' Pins', r.pins.length + ' pins') + (r.errors.length === 1 ? T(', 1 fehlerhafte Zeile wird übersprungen', ', 1 faulty row is skipped') : r.errors.length ? T(', ' + r.errors.length + ' fehlerhafte Zeilen werden übersprungen', ', ' + r.errors.length + ' faulty rows are skipped') : '');
-    er.insertBefore(sum, er.firstChild);
     pinLastR = { r, tx, ty };
     pinEdDrawTop();
     pinDrawSide(el('pinEditSide'), r);
-    window.__lastPinEdit = { pins: r.pins.length, errors: errRows, headErr: r.errors.filter(e => !b.map.has(e.line)).length, H: r.H, B: r.B, D: r.D, rows: pinEd.rows.length };
+    window.__lastPinEdit = { pins: r.pins.length, errors: errRows, headErr: r.errors.filter(e => !b.map.has(e.line)).length, H: r.H, B: r.B, D: r.D, rows: pinEd.rows.length, colors: Object.assign({}, r.colors) };
   }
   function pinEdSchedule() { if (!pinEdTimer) pinEdTimer = requestAnimationFrame(pinEdCheck); }
   function pinEdDrawTop() {
@@ -23448,9 +23500,11 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function pinEditOpen() {
     const t = pinTableById(mtPinSel); pinEditId = t.id;
     const src = pinRowsFromText(t.text), hd = parsePinText(t.text);
-    pinEd = { id: t.id, fixed: !!t.fixed, rows: src.rows, sel: null };
+    pinEd = { id: t.id, fixed: !!t.fixed, rows: src.rows, sel: null, colors: Object.assign({}, hd.colors) };
+    pinColorsShow();
     [['pinEdH', src.head.H != null ? src.head.H : hd.H], ['pinEdB', src.head.B != null ? src.head.B : hd.B], ['pinEdD', src.head.D != null ? src.head.D : hd.D]].forEach(([id, v]) => { el(id).value = pinShowNum(v); el(id).readOnly = !!t.fixed; });
-    ['btnPinRowAdd', 'btnPinRowDel', 'btnPinPaste'].forEach(id => { el(id).disabled = !!t.fixed; });
+    ['btnPinRowAdd', 'btnPinRowDel', 'btnPinPaste', 'btnPinColorsStd'].forEach(id => { el(id).disabled = !!t.fixed; });
+    el('pinColorBox').querySelectorAll('input').forEach(i => { i.disabled = !!t.fixed; });
     el('pinEdMsg').textContent = '';
     el('pinEditTitle').textContent = T('Pins bearbeiten – ', 'Edit pins – ') + t.name;
     const lk = el('pinEditLock'); lk.hidden = !t.fixed; lk.textContent = '🔒 ' + T('Standard-Pintisch – nur lesen. Zum Anpassen „Kopieren“.', 'Standard pin table – read only. Use "Copy" to adapt it.');
@@ -23488,6 +23542,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (!r.rows.length && !Object.keys(r.head).length) { el('pinPastePanel').classList.remove('open'); el('pinEdMsg').textContent = T('Nichts erkannt.', 'Nothing recognised.'); return; }
     pinEd.rows = append ? pinEd.rows.concat(r.rows) : r.rows; pinEd.sel = null;
     if (r.head.H != null) el('pinEdH').value = pinShowNum(r.head.H); if (r.head.B != null) el('pinEdB').value = pinShowNum(r.head.B); if (r.head.D != null) el('pinEdD').value = pinShowNum(r.head.D);
+    if (r.head.colors) { Object.keys(r.head.colors).forEach(k => { if (/^#[0-9a-f]{6}$/i.test(r.head.colors[k])) pinEd.colors[k] = r.head.colors[k].toUpperCase(); }); pinColorsShow(); }
     el('pinPastePanel').classList.remove('open');
     pinEdRender(); pinEdCheck(); el('pinEdBox').scrollTop = append ? el('pinEdBox').scrollHeight : 0;
     el('pinEdMsg').textContent = T(r.rows.length + ' Zeilen eingefügt' + (r.csv ? ' (CSV)' : '') + '.', r.rows.length + ' rows inserted' + (r.csv ? ' (CSV)' : '') + '.');
@@ -23513,6 +23568,22 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const n = pinEdCell(Math.max(0, Math.min(pinEd.rows.length - 1, to)), k); if (n) { n.focus(); n.select(); }
   });
   ['pinEdH', 'pinEdB', 'pinEdD'].forEach(id => el(id).addEventListener('input', () => { if (pinEd && !pinEd.fixed) pinEdSchedule(); }));
+  const PIN_COL_IDS = { up: 'pinColUp', base: 'pinColBase', downUsed: 'pinColDownUsed', downUnused: 'pinColDownUnused' };
+  function pinColorsShow() {
+    Object.keys(PIN_COL_IDS).forEach(k => { const c = (pinEd && pinEd.colors[k]) || PIN_COLOR_DEF[k]; el(PIN_COL_IDS[k]).value = c.toLowerCase(); const hx = el(PIN_COL_IDS[k] + 'Hex'); hx.value = c.toUpperCase(); hx.classList.remove('invalid'); });
+  }
+  function pinColorSet(k, v, fromHex) {
+    if (!pinEd || pinEd.fixed) return;
+    const ok = /^#[0-9a-f]{6}$/i.test(v);
+    el(PIN_COL_IDS[k] + 'Hex').classList.toggle('invalid', !ok);
+    if (!ok) return;
+    pinEd.colors[k] = v.toUpperCase();
+    if (fromHex) el(PIN_COL_IDS[k]).value = v.toLowerCase(); else el(PIN_COL_IDS[k] + 'Hex').value = v.toUpperCase();
+    pinEdSchedule();
+  }
+  el('pinColorBox').addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; pinColorSet(k, e.target.value.trim(), e.target.type === 'text'); });
+  el('btnPinColorsStd').addEventListener('click', () => { if (!pinEd || pinEd.fixed) return; pinEd.colors = Object.assign({}, PIN_COLOR_DEF); pinColorsShow(); pinEdSchedule(); });
+  window.__pinColorDefaults = () => Object.assign({}, PIN_COLOR_DEF);
   el('btnPinRowAdd').addEventListener('click', pinRowAdd);
   el('btnPinRowDel').addEventListener('click', pinRowDel);
   el('btnPinPaste').addEventListener('click', pinPasteOpen);
@@ -24858,6 +24929,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     snaps.forEach((sn, i) => { if (model.states[i + 1]) model.states[i + 1].pins = sn || model.states[i].pins; });
     model.states.forEach((st, k) => { if (!st.pins) st.pins = k ? model.states[k - 1].pins : new Uint8Array(n); });
     model.pinTab = T0;
+    model.pinUsed = new Uint8Array(n); model.states.forEach(st => { if (st.pins) st.pins.forEach((v, j) => { if (v > 0) model.pinUsed[j] = 1; }); });
   }
   function pinRebuild() {
     if (!mpModel || !mpModel.pin || !current) return;
@@ -24879,7 +24951,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const out = [{ kind: 'plate', x0: 0, x1: T.tx, y0: 0, y1: T.ty, z0, z1: z0 }];
     T.pins.forEach((p, j) => {
       const r = (p.d || T.D) / 2, h = H[j] || 0;
-      if (h > 0.01 || withDown) out.push({ kind: h > 0.01 ? 'pin' : 'pindown', pin: p.nr, j, x0: p.x - r, x1: p.x + r, y0: p.y - r, y1: p.y + r, z0, z1: z0 + h, round: { cx: p.x, cy: p.y, r }, color: '#b4bac3' });
+      if (h > 0.01 || withDown) out.push({ kind: h > 0.01 ? 'pin' : 'pindown', pin: p.nr, j, x0: p.x - r, x1: p.x + r, y0: p.y - r, y1: p.y + r, z0, z1: z0 + h, round: { cx: p.x, cy: p.y, r }, color: (h > T.B + 0.01 ? T.colors.up : T.colors.base) || '#b4bac3' });
     });
     return out;
   }
@@ -24911,7 +24983,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       if (b.kind === 'plate') { const Pp = clip([cs(b.x0, b.y0, b.z0), cs(b.x1, b.y0, b.z0), cs(b.x1, b.y1, b.z0), cs(b.x0, b.y1, b.z0)]); if (Pp) plate = { P: Pp, fill: '#4b515a', alpha: Math.max(0.55, 1 - tablePlane.transp / 100) }; return; }
       if (b.kind === 'pindown') {
         const R = b.round, V = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; V.push(cs(R.cx + R.r * Math.cos(a), R.cy + R.r * Math.sin(a), b.z0 + 0.3)); }
-        const Pp = clip(V); if (Pp) discs.push(Pp); return;
+        const Pp = clip(V); if (Pp) discs.push({ Pp, used: !!(mpModel.pinUsed && mpModel.pinUsed[b.j]) }); return;
       }
       nPin++;
       const gd = cs(b.round.cx, b.round.cy, (b.z0 + b.z1) / 2)[2];
@@ -24920,19 +24992,20 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         const nr = sub(toRender({ x: n[0], y: n[1], z: n[2] }), rc), toCam = sub(camPos, toRender({ x: c[0], y: c[1], z: c[2] }));
         if (dot(nr, toCam) <= 0) return;
         const C = V.map(v => cs(v[0], v[1], v[2])), Pp = clip(C); if (!Pp) return;
-        faces.push({ P: Pp, gd, pin: b.pin, fill: mtShade(b.color, f), depth: C.reduce((a, q) => a + q[2], 0) / C.length });
+        faces.push({ P: Pp, gd, pin: b.pin, base: b.color, fill: mtShade(b.color, f), depth: C.reduce((a, q) => a + q[2], 0) / C.length });
       });
     });
     faces.sort((a, b) => (b.gd - a.gd) || (a.pin - b.pin) || (b.depth - a.depth));
     const fill = (Pp, col, al, stroke, lw, sal) => { ctx.beginPath(); Pp.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.globalAlpha = al; ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = sal; ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); };
     ctx.save();
     if (plate && !fromBelow) fill(plate.P, plate.fill, plate.alpha, plate.fill, 1.5, 1);
-    discs.forEach(Pp => fill(Pp, '#c9ced6', 0.45, '#8a9099', 0.8, 0.6));
+    discs.forEach(d => { const c = (d.used ? T.colors.downUsed : T.colors.downUnused) || '#c9ced6'; fill(d.Pp, c, 0.9, mtShade(c, 0.7), 0.8, 0.8); });
     faces.forEach(fc => fill(fc.P, fc.fill, 1, '#000', 0.6, 0.3));
     if (plate && fromBelow) fill(plate.P, plate.fill, plate.alpha, plate.fill, 1.5, 1);
     ctx.restore();
     const st = window.__lastPinTableInfo = window.__lastPinTableInfo || {};
-    st[sel ? 'lifted' : 'table'] = { pins: nPin, down: discs.length, plate: !!plate, ms: +(performance.now() - t0).toFixed(2) };
+    st[sel ? 'lifted' : 'table'] = { pins: nPin, down: discs.length, downUsed: discs.filter(d => d.used).length, plate: !!plate, ms: +(performance.now() - t0).toFixed(2),
+      cols: faces.reduce((m, f) => { m[f.base] = (m[f.base] || 0) + 1; return m; }, {}) };
   }
   window.__pinTable = () => {
     const m = typeof mpModel !== 'undefined' ? mpModel : null; if (!m || !m.pin || !m.pinTab) return null;
@@ -25603,7 +25676,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   ctxItems.measureAngle.addEventListener('click', toggleMeasureAngle);
   ctxItems.codeJump.addEventListener('click', toggleCodeJump);
   ctxItems.wholeProgram.addEventListener('click', () => setScope({ type: 'all' }));
-  ctxItems.loadProgram.addEventListener('click', () => el('fileInput').click());
+  ctxItems.loadProgram.addEventListener('click', () => { fileInputIntent = 'load'; el('fileInput').click(); });
   ctxItems.newProgramList.addEventListener('click', () => el('fileInputList').click());
   ctxItems.clearProgram.addEventListener('click', clearProgram);
   ctxItems.clearProgramList.addEventListener('click', clearProgramList);
@@ -26341,8 +26414,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   });
 
 
-  el('btnLoadFile').addEventListener('click', () => el('fileInput').click());
-  el('btnLoadFileIcon').addEventListener('click', () => el('fileInput').click());
+  const startLoadPlain = () => { fileInputIntent = 'load'; el('fileInput').click(); };
+  el('fileInput').addEventListener('cancel', () => { fileInputIntent = 'load'; });
+  el('btnLoadFile').addEventListener('click', startLoadPlain);
+  el('btnLoadFileIcon').addEventListener('click', startLoadPlain);
   el('fileInput').addEventListener('change', (e) => {
     const files = e.target.files ? Array.from(e.target.files) : [];
     e.target.value = '';
@@ -26860,6 +26935,7 @@ Max Mustermann (Anschrift wie oben)`,
     LS_KEY_GRID_VISIBLE,
     'cncsim.machineTableSettings',
     'cncsim.suctionSets',
+    'cncsim.pinTables', 'cncsim.pinTableSel',
     'cncsim.cupAssignShowOps',
     'cncsim.axesVisible',
     LS_KEY_GRID_COLOR,
@@ -26911,6 +26987,8 @@ Max Mustermann (Anschrift wie oben)`,
       axesVisible,
       machineTableSettings: (typeof mtSet !== 'undefined') ? Object.assign({}, mtSet) : undefined,
       suctionSets: window.__cupSets ? window.__cupSets.list() : undefined,
+      pinTables: window.__pinTables ? window.__pinTables.list() : undefined,
+      pinTableSel: window.__pinTables ? window.__pinTables.sel() : undefined,
       cupAssignShowOps: window.__cupAssignShowOps ? window.__cupAssignShowOps.get() : undefined,
       gridColor: gridColorOverride,
       axisColors: axisColorOverride,
@@ -27038,6 +27116,7 @@ Max Mustermann (Anschrift wie oben)`,
         syncGridSettingsPanelFromActive();
       }
       if (Array.isArray(data.suctionSets) && window.__cupSets) window.__cupSets.set(data.suctionSets);
+      if (Array.isArray(data.pinTables) && window.__pinTables) window.__pinTables.set(data.pinTables, data.pinTableSel);
       if (typeof data.cupAssignShowOps === 'boolean' && window.__cupAssignShowOps) window.__cupAssignShowOps.set(data.cupAssignShowOps);
       if (data.machineTableSettings && typeof data.machineTableSettings === 'object' && window.__mtSettings) window.__mtSettings.set(data.machineTableSettings);
       if (data.axesVisible !== undefined) {
@@ -29391,7 +29470,7 @@ Max Mustermann (Anschrift wie oben)`,
     { id: 'dxfToggle', grp: 'view', def: 'F3', dlg: true, de: 'DXF aus-/einblenden', en: 'Show/hide DXF', act: () => { btnToggleDxf.click(); } },
     { id: 'measure', grp: 'view', def: 'Shift+KeyL', de: 'Längenmessung an/aus', en: 'Measure length on/off', act: () => { toggleMeasure(); } },
     { id: 'angle', grp: 'view', def: 'Shift+KeyW', de: 'Winkelmessung an/aus', en: 'Measure angle on/off', act: () => { toggleMeasureAngle(); } },
-    { id: 'loadCnc', grp: 'load', def: 'Ctrl+KeyO', de: 'CNC-Programm laden', en: 'Load CNC program', act: () => { el('fileInput').click(); } },
+    { id: 'loadCnc', grp: 'load', def: 'Ctrl+KeyO', de: 'CNC-Programm laden', en: 'Load CNC program', act: () => { fileInputIntent = 'load'; el('fileInput').click(); } },
     { id: 'loadDxf', grp: 'load', def: 'Shift+KeyO', de: 'DXF laden', en: 'Load DXF', act: () => { el('dxfFileInput').click(); } },
     { id: 'clearAll', grp: 'load', def: 'Shift+Delete', dlg: true, de: 'Bauteil + CNC löschen', en: 'Delete part + CNC', act: () => { if (el('btnClearAllIcon').disabled) return false; clearPartAndProgram(); } },
   ];
