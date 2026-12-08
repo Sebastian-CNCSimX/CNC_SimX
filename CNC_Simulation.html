@@ -2333,6 +2333,8 @@
               <button class="menu-item" id="btnEditProgram" type="button" disabled title="Öffnet den geladenen Programmtext zum direkten Bearbeiten" data-i18n-en="Edit CNC-Code" data-i18n-en-title="Opens the loaded program text for direct editing">CNC-Code bearbeiten</button>
               <button class="menu-item" id="btnClearProgram" type="button" disabled title="Entfernt das geladene CNC-Programm wieder (Maschinentyp-Konfiguration bleibt erhalten)" data-i18n-en="Delete CNC-Code" data-i18n-en-title="Removes the loaded CNC program again (machine type configuration is kept)">CNC-Code löschen</button>
               
+              <button class="menu-item" id="btnClearAll" type="button" disabled title="Entfernt CNC-Programm, Bauteil bzw. DXF und OBJ-Modell in einem Schritt" data-i18n-en="Delete part + CNC" data-i18n-en-title="Removes CNC program, part or DXF and OBJ model in one step">Bauteil + CNC löschen</button>
+              
               <button class="menu-item" id="btnClearProgramList" type="button" disabled title="Entfernt ALLE im Hintergrund geladenen CNC-Programme aus der Programmliste (inklusive eines evtl. gerade aktiven Programms) - die Maschinentyp-Konfiguration bleibt erhalten" data-i18n-en="Delete CNC-Program list" data-i18n-en-title="Removes ALL CNC programs loaded in the background from the program list (including any currently active program) - the machine type configuration is kept">CNC-Programmliste löschen</button>
             </div>
           </div>
@@ -2491,6 +2493,8 @@
       <button class="toolbar-btn" id="btnLoadFileIcon" type="button" title="CNC-Programm laden (dieselbe Aktion wie 'Datei' → 'CNC-Programm' → 'Programm laden')" data-i18n-en-title="Load CNC program (same action as 'File' → 'CNC-Program' → 'Load program')">📂 CNC</button>
       
       <button class="toolbar-btn" id="btnLoadFileWithPartIcon" type="button" title="CNC-Programm mit Bauteil laden (dieselbe Aktion wie 'Datei' → 'CNC' → 'CNC-Programm mit Bauteil laden')" data-i18n-en-title="Load CNC program with part (same action as 'File' → 'CNC' → 'Load CNC-Program with part')">▭ CNC</button>
+      
+      <button class="toolbar-btn" id="btnClearAllIcon" type="button" disabled title="Bauteil + CNC löschen: entfernt CNC-Programm, Bauteil bzw. DXF und OBJ-Modell in einem Schritt (Shift + Entf, dieselbe Aktion wie 'Bearbeiten' → 'CNC' → 'Bauteil + CNC löschen')" data-i18n-en-title="Delete part + CNC: removes CNC program, part or DXF and OBJ model in one step (Shift + Del, same action as 'Edit' → 'CNC' → 'Delete part + CNC')"><span class="dxf-delete-glyph">✕</span> ▭ CNC</button>
       
       <button class="toolbar-btn" id="btnFinishedLoadIcon" type="button" disabled title="CNC-Programm laden und fertiges Teil anzeigen: Bauteil aus dem Programmkopf, Abtrag im Fenster „Fertiges Teil“ berechnen (nur ohne geladenes Programm; die Simulation bleibt leer)" data-i18n-en-title="Load CNC program and show the finished part: part from the program header, removal calculated in the &quot;Finished part&quot; window (only without a loaded program; the simulation stays empty)"><svg width="15" height="13" viewBox="0 0 18 16" aria-hidden="true"><line x1="3" y1="1.5" x2="3" y2="15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><rect x="4" y="2" width="12" height="9" fill="none" stroke="currentColor" stroke-width="0.8"/><rect x="4" y="2" width="3" height="3" fill="currentColor"/><rect x="10" y="2" width="3" height="3" fill="currentColor"/><rect x="7" y="5" width="3" height="3" fill="currentColor"/><rect x="13" y="5" width="3" height="3" fill="currentColor"/><rect x="4" y="8" width="3" height="3" fill="currentColor"/><rect x="10" y="8" width="3" height="3" fill="currentColor"/></svg><span>CNC</span></button>
       
@@ -9474,7 +9478,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 441;
+  const APP_RELEASE_NUMBER = 442;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9483,8 +9487,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '08.12.2026, 08:09 Uhr';
-  const APP_VERSION = '26.12.24';
+  const APP_RELEASE_TIMESTAMP = '08.12.2026, 10:08 Uhr';
+  const APP_VERSION = '26.12.25';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -14518,8 +14522,27 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('ctxObjLoad').addEventListener('click', openObjFileDialog);
   el('btnObjDeleteFileMenu').addEventListener('click', clearObj);
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
+  function clearPartAndProgram() {
+    const had = !!(rawProgramText != null || dxfGeometry || objModel);
+    clearProgram(); clearDxf(); clearObj();
+    return had;
+  }
+  window.__clearPartAndProgram = clearPartAndProgram;
+  el('btnClearAllIcon').addEventListener('click', clearPartAndProgram);
+  el('btnClearAll').addEventListener('click', clearPartAndProgram);
+  (function () {
+    const src = ['btnClearProgramIcon', 'btnDxfDeleteIcon', 'btnObjDeleteIcon'].map(id => el(id));
+    const sync = () => { const off = src.every(b => b.disabled); el('btnClearAllIcon').disabled = off; el('btnClearAll').disabled = off; };
+    const mo = new MutationObserver(sync);
+    src.forEach(b => mo.observe(b, { attributes: true, attributeFilter: ['disabled'] }));
+    sync();
+  })();
 
   const CHANGELOG_ENTRIES = [
+    { release: 442, version: '26.12.25', date: '08.12.2026', items: [
+      { de: 'Neues Symbol „✕ ▭ CNC“ (Bauteil + CNC löschen) rechts von „CNC-Programm mit Bauteil laden“: entfernt CNC-Programm, Bauteil bzw. DXF und OBJ-Modell in einem Schritt. Auch unter „Bearbeiten“ → „CNC“ und per Shift + Entf.',
+        en: 'New icon "✕ ▭ CNC" (delete part + CNC) to the right of "Load CNC program with part": removes CNC program, part or DXF and OBJ model in one step. Also under "Edit" → "CNC" and via Shift + Del.' }
+    ] },
     { release: 441, version: '26.12.24', date: '08.12.2026', items: [
       { de: 'Laser-Dummykontur: Enthält ein Programm eine Laserkontur (HolzHer „G01 ( X ,Y ,… )“, Biesse „START_LASER … END_LASER“, Moroff/Baierl „{T99 … }“), erscheint rechts von „G0 (Eilgang)“ ein Lasersymbol. Damit wird die Kontur als rote Linie auf der Bauteiloberseite ein- und ausgeblendet – auch in der Abtragsimulation; nach dem Laden ist sie aus.',
         en: 'Laser dummy contour: if a program contains a laser contour (HolzHer "G01 ( X ,Y ,… )", Biesse "START_LASER … END_LASER", Moroff/Baierl "{T99 … }"), a laser icon appears to the right of "G0 (rapid)". It shows/hides the contour as a red line on the top of the part – also in the material removal simulation; it is off after loading.' },
@@ -26049,7 +26072,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
 
   const TOOLBAR_LAYOUT_KEY = 'cncsim.toolbarLayout';
   const TOOLBAR_GROUPS = [
-    { key: 'cnc', de: 'CNC', en: 'CNC', ids: ['btnLoadFileIcon', 'btnLoadFileWithPartIcon', 'btnFinishedLoadIcon', 'btnEditProgramToolbarIcon', 'btnClearProgramIcon'] },
+    { key: 'cnc', de: 'CNC', en: 'CNC', ids: ['btnLoadFileIcon', 'btnLoadFileWithPartIcon', 'btnClearAllIcon', 'btnFinishedLoadIcon', 'btnEditProgramToolbarIcon', 'btnClearProgramIcon'] },
     { key: 'cncList', de: 'CNC-Liste', en: 'CNC list', ids: ['btnNewProgramListIcon', 'btnFinishedListIcon', 'btnClearProgramListIcon'] },
     { key: 'part', de: 'Bauteil', en: 'Part', ids: ['btnPartCreateIcon'] },
     { key: 'dxf', de: 'DXF', en: 'DXF', ids: ['btnDxfImportIcon', 'btnDxfDeleteIcon', 'btnDxfSaveAsIcon', 'btnDxfExplodeIcon', 'btnToggleDxf', 'btnDxfMoveIcon', 'btnDxfMirrorX', 'btnDxfMirrorY', 'btnDxfRotate', 'btnDxfThickness', 'btnDxfScale'] },
@@ -29370,6 +29393,7 @@ Max Mustermann (Anschrift wie oben)`,
     { id: 'angle', grp: 'view', def: 'Shift+KeyW', de: 'Winkelmessung an/aus', en: 'Measure angle on/off', act: () => { toggleMeasureAngle(); } },
     { id: 'loadCnc', grp: 'load', def: 'Ctrl+KeyO', de: 'CNC-Programm laden', en: 'Load CNC program', act: () => { el('fileInput').click(); } },
     { id: 'loadDxf', grp: 'load', def: 'Shift+KeyO', de: 'DXF laden', en: 'Load DXF', act: () => { el('dxfFileInput').click(); } },
+    { id: 'clearAll', grp: 'load', def: 'Shift+Delete', dlg: true, de: 'Bauteil + CNC löschen', en: 'Delete part + CNC', act: () => { if (el('btnClearAllIcon').disabled) return false; clearPartAndProgram(); } },
   ];
   const SC_GROUPS = [
     { id: 'help', de: 'Hilfe', en: 'Help' },
