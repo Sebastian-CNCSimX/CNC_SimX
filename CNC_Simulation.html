@@ -376,6 +376,10 @@
   #settingsPanel .kb-az-bar { margin-top: 8px; }
   #settingsPanel .settings-col .panel-hint { margin-top: 8px; }
   
+  #settingsColMachineTypes .kb-az-bar { flex-wrap: nowrap; margin-top: 0; margin-bottom: 8px; }
+  #settingsColMachineTypes .kb-letter-btn { min-width: 21px; padding: 0 2px; }
+  #settingsColOpNames .panel-hint#opNamesHint { margin-top: 0; margin-bottom: 8px; }
+  
   .settings-view3d-kind { display: flex; flex-direction: column; gap: 3px; max-width: 320px; font-size: 11.5px; color: var(--ink-muted); }
   .settings-view3d-head { padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
   #settingsPaneView3d .settings-sec[hidden] { display: none; }
@@ -2609,6 +2613,9 @@
           <label class="layer-toggle" title="Eilgang-Bewegungen (G0, gestrichelt) im 3D-Bereich ein-/ausblenden" data-i18n-en-title="Show/hide rapid-traverse movements (G0, dashed) in the 3D area">
             <input type="checkbox" id="chkShowRapid" checked> <span data-i18n-en="G0 (rapid)">G0 (Eilgang)</span>
           </label>
+          
+          <span class="finish-sep" id="laserDummySep" aria-hidden="true" style="display:none"></span>
+          <button class="toolbar-btn abtrag-path-btn" id="btnLaserDummy" type="button" aria-pressed="false" style="display:none" title="Laser-Dummykontur ein-/ausblenden" data-i18n-en-title="Show/hide laser dummy contour" data-i18n-de-title="Laser-Dummykontur ein-/ausblenden"><svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><rect x="6" y="1" width="8" height="5" rx="1" fill="currentColor"/><path d="M10 6 L4 15.5 M10 6 L16 15.5" stroke="#ff1a1a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M2.5 16.5 H17.5" stroke="#ff1a1a" stroke-width="1.6" stroke-dasharray="2 1.4"/></svg></button>
         <span class="abtrag-progress" id="abtragProgress" hidden></span>
       </div>
       
@@ -3118,6 +3125,8 @@
 <div class="mt-help" id="mtHelpDe">
 <h4>Aufbau</h4>
 <p>Je Maschinentyp ein Block. Darin die Austauschregeln, die Achsrechnung und einzelne Parameterzeilen. Der CNC-Code bleibt unverändert – umgerechnet wird nur für die Simulation.</p>
+
+<p class="mt-help-note">Ein Maschinentyp wird erst nach Auswahl im Dropdown und Klick auf „Ok“ auf ein geladenes Programm angewendet. A–Z über dem Eingabefeld springt zum ersten Namen mit diesem Buchstaben.</p>
 <pre>[MACHINETYPE Name="Biesse"]
 [SWITCHCASEMACHINE] … [/SWITCHCASEMACHINE]
 [CALCMACHINE] … [/CALCMACHINE]
@@ -3177,6 +3186,7 @@ IJMODE=absolute
 <div class="mt-help" id="mtHelpEn" hidden>
 <h4>Structure</h4>
 <p>One block per machine type, containing the replacement rules, the axis calculation and single parameter lines. The CNC code stays unchanged – it is only converted for the simulation.</p>
+<p class="mt-help-note">A machine type is only applied to a loaded program after selecting it in the dropdown and clicking "Ok". A–Z above the input field jumps to the first name starting with that letter.</p>
 <pre>[MACHINETYPE Name="Biesse"]
 [SWITCHCASEMACHINE] … [/SWITCHCASEMACHINE]
 [CALCMACHINE] … [/CALCMACHINE]
@@ -9464,7 +9474,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 440;
+  const APP_RELEASE_NUMBER = 441;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9473,8 +9483,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '08.12.2026, 07:09 Uhr';
-  const APP_VERSION = '26.12.23';
+  const APP_RELEASE_TIMESTAMP = '08.12.2026, 08:09 Uhr';
+  const APP_VERSION = '26.12.24';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -12645,6 +12655,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   let rawProgramFileDate = null;
 
   function loadText(text, filename, fileMeta) {
+    if (typeof laserDummy !== 'undefined') laserDummy.on = false;
     if (typeof objModel !== 'undefined' && objModel) {
       if (!confirm(T('Es ist eine OBJ geladen. OBJ entfernen und das CNC-Programm laden?', 'An OBJ is loaded. Remove the OBJ and load the CNC program?'))) return false;
       clearObj();
@@ -14509,6 +14520,14 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnObjDeleteIcon').addEventListener('click', clearObj);
 
   const CHANGELOG_ENTRIES = [
+    { release: 441, version: '26.12.24', date: '08.12.2026', items: [
+      { de: 'Laser-Dummykontur: Enthält ein Programm eine Laserkontur (HolzHer „G01 ( X ,Y ,… )“, Biesse „START_LASER … END_LASER“, Moroff/Baierl „{T99 … }“), erscheint rechts von „G0 (Eilgang)“ ein Lasersymbol. Damit wird die Kontur als rote Linie auf der Bauteiloberseite ein- und ausgeblendet – auch in der Abtragsimulation; nach dem Laden ist sie aus.',
+        en: 'Laser dummy contour: if a program contains a laser contour (HolzHer "G01 ( X ,Y ,… )", Biesse "START_LASER … END_LASER", Moroff/Baierl "{T99 … }"), a laser icon appears to the right of "G0 (rapid)". It shows/hides the contour as a red line on the top of the part – also in the material removal simulation; it is off after loading.' },
+      { de: 'Die Laser-Dummykontur rechnet wie das Programm mit dem Maschinentyp (CALCMACHINE, z. B. Y*-1) und mit der Verschiebung XO/YO – sie liegt damit über der Bearbeitung.',
+        en: 'The laser dummy contour is calculated with the machine type like the program (CALCMACHINE, e.g. Y*-1) and with the XO/YO offset – so it lies on top of the machining.' },
+      { de: 'Einstellungen „Maschinentypen/Arbeitsgangnamen“: A–Z steht oben in einer Zeile, der Hinweis der Arbeitsgangnamen ebenfalls oben, beide Textfelder beginnen auf einer Höhe. Die Erklärung der Maschinentypen steht im „?“.',
+        en: 'Settings "Machine types/Processing step names": A–Z is at the top in one row, the processing step names hint is at the top too, both text fields start at the same height. The machine type explanation is in "?".' }
+    ] },
     { release: 440, version: '26.12.23', date: '08.12.2026', items: [
       { de: 'Pins bearbeiten: ⌂ zentriert die Draufsicht, 📏 misst – beide in einer Leiste rechts; Zoom nur noch per Mausrad. Schmalere Spalten, größere Draufsicht, Höhe/Sockelhöhe/Durchmesser untereinander.',
         en: 'Edit pins: ⌂ centres the top view, 📏 measures – both in a bar on the right; zoom by mouse wheel only. Narrower columns, larger top view, height/base height/diameter stacked.' },
@@ -17012,8 +17031,98 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     }
   }
   window.__renderNow = () => { bakeParams = null; render(); };
+  var laserDummy = { on: false, src: null, chains: [], drawn: 0, z: 0, first: null };
+  const LASER_DUMMY_RE = /^\s*(?:N\d+\s*)?G0?1\s*\(\s*([-+]?(?:\d+\.?\d*|\.\d+))\s*,\s*([-+]?(?:\d+\.?\d*|\.\d+))\s*,/i;
+  function laserArcPts(p0, p1, c, cw, out) {
+    const r = Math.hypot(p0.x - c.x, p0.y - c.y); if (!(r > 1e-9)) { out.push({ x: p1.x, y: p1.y }); return; }
+    let a0 = Math.atan2(p0.y - c.y, p0.x - c.x), a1 = Math.atan2(p1.y - c.y, p1.x - c.x);
+    if (cw) { while (a1 >= a0 - 1e-12) a1 -= 2 * Math.PI; } else { while (a1 <= a0 + 1e-12) a1 += 2 * Math.PI; }
+    if (Math.hypot(p1.x - p0.x, p1.y - p0.y) < 1e-6) a1 = a0 + (cw ? -2 : 2) * Math.PI;
+    const n = Math.max(2, Math.min(720, Math.ceil(Math.abs(a1 - a0) / (Math.PI / 90))));
+    for (let k = 1; k < n; k++) { const a = a0 + (a1 - a0) * k / n; out.push({ x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a) }); }
+    out.push({ x: p1.x, y: p1.y });
+  }
+  function laserArcCenterR(p0, p1, R, cw) {
+    const dx = p1.x - p0.x, dy = p1.y - p0.y, d = Math.hypot(dx, dy); if (!(d > 1e-9)) return null;
+    const rr = Math.abs(R), h = Math.sqrt(Math.max(0, rr * rr - d * d / 4)), mx = (p0.x + p1.x) / 2, my = (p0.y + p1.y) / 2;
+    let side = cw ? -1 : 1; if (R < 0) side = -side;
+    return { x: mx - side * h * dy / d, y: my + side * h * dx / d };
+  }
+  function laserParseRaw(text) {
+    const out = [], L = text.split(/\r?\n/), num = (l, k) => { const m = new RegExp('(?:^|[^A-Z])' + k + '\\s*=?\\s*([-+]?(?:\\d+\\.?\\d*|\\.\\d+))', 'i').exec(l); return m ? +m[1] : null; };
+    let cur = null, kind = null, moro = null, bies = null;
+    const motion = (l, st) => {
+      const g = /(?:^|[^A-Z0-9])G0?([0-3])(?![0-9])/i.exec(l); if (g) st.g = +g[1];
+      const x = num(l, 'X'), y = num(l, 'Y'); if (x == null && y == null) return;
+      const p = { x: (x != null ? x : st.x) + st.ox, y: (y != null ? y : st.y) + st.oy }, prev = st.pts[st.pts.length - 1];
+      if (x != null) st.x = x; if (y != null) st.y = y;
+      if (prev && (st.g === 2 || st.g === 3)) {
+        const I = num(l, 'I'), J = num(l, 'J'), R = num(l, 'R'), cw = st.g === 2;
+        const c = I != null || J != null ? { x: (I != null ? I : st.x) + st.ox, y: (J != null ? J : st.y) + st.oy } : (R != null ? laserArcCenterR(prev, p, R, cw) : null);
+        if (c) { laserArcPts(prev, p, c, cw, st.pts); return; }
+      }
+      st.pts.push(p);
+    };
+    L.forEach(l0 => {
+      const l = l0.replace(/;.*$/, '');
+      if (bies) {
+        if (/END_LASER/i.test(l)) { if (bies.pts.length > 2) { const a = bies.pts[0], b = bies.pts[bies.pts.length - 1]; if (Math.hypot(a.x - b.x, a.y - b.y) > 1e-6) bies.pts.push({ x: a.x, y: a.y }); } out.push(bies.pts); bies = null; return; }
+        const xo = num(l, 'XO'), yo = num(l, 'YO');
+        if (xo != null || yo != null) { if (xo != null) bies.ox = xo; if (yo != null) bies.oy = yo; return; }
+        motion(l, bies); return;
+      }
+      if (/(^|[^A-Z_])START_LASER\b/i.test(l)) { cur = null; moro = null; bies = { g: 1, x: 0, y: 0, ox: 0, oy: 0, pts: [] }; return; }
+      const m = LASER_DUMMY_RE.exec(l0);
+      if (m) { moro = null; if (!cur || kind !== 'hh') { cur = []; kind = 'hh'; out.push(cur); } cur.push({ x: +m[1], y: +m[2] }); return; }
+      if (/^\s*(?:N\d+\s*)?\{\s*T\d+/i.test(l0)) {
+        cur = null; if (!moro) { moro = { g: 1, x: 0, y: 0, ox: 0, oy: 0, pts: [] }; out.push(moro.pts); }
+        motion(l0.replace(/^\s*(?:N\d+\s*)?\{\s*T\d+/i, ' ').replace(/\}\s*$/, ''), moro); return;
+      }
+      if (l0.trim() !== '') { cur = null; moro = null; }
+    });
+    if (bies && bies.pts.length) out.push(bies.pts);
+    return out.filter(c => c.length >= 2);
+  }
+  function laserDummyChains() {
+    const text = typeof rawProgramText === 'string' ? rawProgramText : null;
+    const mt = text && activeMachineTypeName && activeMachineTypeName.toLowerCase() !== 'iso' ? machineTypes.find(t => t.name.toLowerCase() === activeMachineTypeName.toLowerCase()) : null;
+    const key = mt ? mt.name + '|' + JSON.stringify(mt.calcRules) + '|' + mt.ijMode : 'ISO';
+    if (laserDummy.src === text && laserDummy.key === key) return laserDummy.chains;
+    let C = text ? laserParseRaw(text) : [];
+    if (C.length && mt && mt.calcRules && mt.calcRules.length) {
+      const flat = []; C.forEach(c => c.forEach(p => flat.push(p)));
+      const syn = flat.map(p => 'G1 X' + p.x.toFixed(4) + ' Y' + p.y.toFixed(4));
+      try {
+        const res = applyAxisCalc(text + '\n' + syn.join('\n'), mt.calcRules, true, machineCalcOpts(mt)).split(/\r?\n/).slice(-syn.length);
+        res.forEach((l, i) => { const x = /X\s*([-+]?[\d.]+)/i.exec(l), y = /Y\s*([-+]?[\d.]+)/i.exec(l); if (x) flat[i].x = +x[1]; if (y) flat[i].y = +y[1]; });
+      } catch (e) {  }
+    }
+    laserDummy.src = text; laserDummy.key = key; laserDummy.chains = C;
+    return C;
+  }
+  function laserDummySync() {
+    const has = laserDummyChains().length > 0, b = el('btnLaserDummy'), sp = el('laserDummySep');
+    if (!has) laserDummy.on = false;
+    if (b) { const d = has ? '' : 'none'; if (b.style.display !== d) { b.style.display = d; sp.style.display = d; } b.classList.toggle('active', laserDummy.on); b.setAttribute('aria-pressed', laserDummy.on ? 'true' : 'false'); }
+  }
+  function drawLaserDummy(proj) {
+    laserDummy.drawn = 0; laserDummy.first = null;
+    if (!laserDummy.on || finishedView) return;
+    const C = laserDummyChains(); if (!C.length) return;
+    const z = dxfThickness > 0 ? dxfThickness : 0; laserDummy.z = z;
+    ctx.save(); ctx.globalAlpha = 1; ctx.setLineDash([]); ctx.strokeStyle = '#ff1a1a'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    C.forEach(c => {
+      ctx.beginPath(); let pen = false;
+      c.forEach(p => { const q = proj(toRender({ x: p.x, y: p.y, z })); if (!q) { pen = false; return; } if (!laserDummy.first) laserDummy.first = { x: q.x, y: q.y }; if (pen) ctx.lineTo(q.x, q.y); else { ctx.moveTo(q.x, q.y); pen = true; } laserDummy.drawn++; });
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+  window.__laserDummyChain = () => (laserDummyChains()[0] || []).map(p => ({ x: p.x, y: p.y }));
+  window.__laserDummy = () => { const C = laserDummyChains(), b = el('btnLaserDummy'); const all = [].concat(...C); return { bbox: all.length ? [Math.min(...all.map(p => p.x)), Math.min(...all.map(p => p.y)), Math.max(...all.map(p => p.x)), Math.max(...all.map(p => p.y))] : null, lens: C.map(c => c.length), n: C.reduce((a, c) => a + c.length, 0), chains: C.length, on: laserDummy.on, visible: !!b && b.style.display !== 'none', sep: el('laserDummySep').style.display !== 'none', drawn: laserDummy.drawn, z: laserDummy.z, first: laserDummy.first, pts: C[0] ? C[0].slice(0, 3) : [] }; };
   function renderFrame() {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+    laserDummySync();
 
     if (typeof mpUpdateDisplay === 'function') mpUpdateDisplay();
     const camPos = cameraPosition();
@@ -17087,6 +17196,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     ctx.restore();
 
     if (points.length && !finishedView) { drawMarker(proj); drawToolOccluded(proj, camPos, basis, w, h); }
+    drawLaserDummy(proj);
     drawMeasure(proj);
     drawAngleMeasure(proj);
     drawLineSelection(proj);
@@ -25554,17 +25664,32 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       if (actions) el('settingsHiddenActions').appendChild(actions);
       if (s.key === 'machineTypes') {
         const hint = body.querySelector('p.panel-hint:not([id])');
+        body.insertBefore(body.querySelector('#machineTypeDupWarning'), body.firstChild);
         body.insertBefore(body.querySelector('.mt-hl-wrap'), body.firstChild);
-        body.insertBefore(body.querySelector('#machineTypeDupWarning'), body.children[1] || null);
-        body.appendChild(body.querySelector('#machineTypeAzBar'));
-        if (hint) body.appendChild(hint);
+        body.insertBefore(body.querySelector('#machineTypeAzBar'), body.firstChild);
+        if (hint) hint.remove();
       } else if (s.key === 'opNames') {
-        body.insertBefore(body.querySelector('#opNamesEditArea'), body.firstChild);
+        const hint = body.querySelector('p.panel-hint:not([id])');
+        if (hint) { hint.id = 'opNamesHint'; body.insertBefore(hint, body.firstChild); }
+        body.insertBefore(body.querySelector('#opNamesEditArea'), hint ? hint.nextSibling : body.firstChild);
       }
       if (!s.noHead) sec.appendChild(head);
       sec.appendChild(body);
       el(s.host).appendChild(sec);
     });
+    window.settingsMtOpAlign = function () {
+      const az = el('machineTypeAzBar'), hint = el('opNamesHint'), t1 = el('machineTypeEditArea'), t2 = el('opNamesEditArea');
+      if (!az || !hint || !t1 || !t2 || !t2.closest('#settingsColOpNames')) return;
+      az.style.paddingBottom = ''; hint.style.paddingBottom = '';
+      if (!t1.offsetParent || !t2.offsetParent) return;
+      const d = t1.getBoundingClientRect().top - t2.getBoundingClientRect().top;
+      if (Math.abs(d) < 0.5) return;
+      if (d > 0) hint.style.paddingBottom = d + 'px'; else az.style.paddingBottom = (-d) + 'px';
+    };
+    try {
+      const ro = new ResizeObserver(() => settingsMtOpAlign());
+      ['machineTypeAzBar', 'machineTypeDupWarning', 'opNamesHint', 'settingsColMachineTypes', 'settingsColOpNames'].forEach(id => { const x = el(id); if (x) ro.observe(x); });
+    } catch (e) {  }
     el('settingsPaneGeneral').appendChild(el('settingsGeneralExtras'));
     settingsPanel.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('.settings-sec button, .settings-sec input[type="radio"], .settings-sec input[type="checkbox"]');
@@ -29745,6 +29870,7 @@ Max Mustermann (Anschrift wie oben)`,
   }
   btnCodeJump.addEventListener('click', toggleCodeJump);
 
+  el('btnLaserDummy').addEventListener('click', () => { if (!laserDummyChains().length) return; laserDummy.on = !laserDummy.on; laserDummySync(); requestRender(); });
   chkShowRapid.addEventListener('change', (e) => {
     showRapid = e.target.checked;
     requestRender();
