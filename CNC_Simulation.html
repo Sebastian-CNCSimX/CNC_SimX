@@ -4177,7 +4177,7 @@ IJMODE=absolute
         <label class="scale-option"><input type="radio" name="gutAbfallShow" value="1"> <span data-i18n-en="on">an</span></label>
         <label class="scale-option"><input type="radio" name="gutAbfallShow" value="0"> <span data-i18n-en="off">aus</span></label>
       </div>
-      <p class="panel-hint" data-i18n-en="on: separated pieces from the area set below (seen from above) lie in the storage area in front of the table – good parts red, offcuts grey dashed. off: good parts only.">an: abgetrennte Teile ab der unten eingestellten Fläche (von oben gesehen) liegen in der Ablage vor dem Tisch – Gutteile rot, Restteile grau gestrichelt. aus: nur Gutteile.</p>
+      <p class="panel-hint" data-i18n-en="on: separated pieces from the area set below (seen from above) are placed in the storage area – good parts red in front of the table, offcuts grey dashed behind the table. off: good parts only.">an: abgetrennte Teile ab der unten eingestellten Fläche (von oben gesehen) kommen in die Ablage – Gutteile rot vor dem Tisch, Restteile grau gestrichelt hinter dem Tisch. aus: nur Gutteile.</p>
       <div class="gut-abfall-area" id="gutAbfallAreaRow"><label for="gutAbfallMinArea" data-i18n-en="Part area of displayed parts:">Teilefläche angezeigter Teile:</label><input class="filename-input" id="gutAbfallMinArea" type="text" inputmode="decimal"><span>mm²</span></div>
       <p class="panel-hint" data-i18n-en="At least 1 mm². If the value is too large, nothing is shown.">Mindestens 1 mm². Ist der Wert zu groß, wird nichts angezeigt.</p>
     </div>
@@ -9518,7 +9518,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 446;
+  const APP_RELEASE_NUMBER = 447;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9527,8 +9527,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '08.12.2026, 20:56 Uhr';
-  const APP_VERSION = '26.12.29';
+  const APP_RELEASE_TIMESTAMP = '09.12.2026, 08:19 Uhr';
+  const APP_VERSION = '26.12.30';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -14579,6 +14579,14 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   })();
 
   const CHANGELOG_ENTRIES = [
+    { release: 447, version: '26.12.30', date: '09.12.2026', items: [
+      { de: 'Abtragsimulation: Gutteile liegen in der Ablage vor dem Tisch, Restteile (Abfall) jetzt hinter dem Tisch – je eine Reihe ab links.',
+        en: 'Removal simulation: good parts lie in the storage area in front of the table, offcuts (waste) now behind the table – one row each starting on the left.' },
+      { de: 'Abtragsimulation: Beim Zurückspringen (Abspielleiste, Codesprung) taucht das Restholz nicht mehr kurz auf dem Tisch auf – das alte Bild bleibt stehen, bis der neue Stand berechnet ist.',
+        en: 'Removal simulation: when jumping back (playback bar, code jump) the offcuts no longer briefly reappear on the table – the previous picture stays until the new state is calculated.' },
+      { de: '„CNC-Programm laden und fertiges Teil anzeigen“ zeigt nur das fertige Teil und abgefallene Gutteile – ohne Maschinentisch, Sauger und Restteile.',
+        en: '"Load CNC program and show finished part" shows only the finished part and separated good parts – without machine table, suction cups and offcuts.' },
+    ] },
     { release: 446, version: '26.12.29', date: '08.12.2026', items: [
       { de: 'Profilwerkzeuge (Werkzeugprofil, z. B. Kugel- oder Omegafräser) tragen im Abtrag wieder die ganze Bahn ab – seit Version 26.12.20 entstanden nur einzelne Löcher.',
         en: 'Profile tools (tool profile, e.g. ball or omega cutter) again remove the whole path in the material removal – since version 26.12.20 only single holes were created.' },
@@ -19580,11 +19588,11 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     let nT = 0; chunks.forEach(c => { nT += c.nT; });
     let len = 0; const R2 = dex.D.rays[2]; for (let m = 0; m < R2.length; m++) { const r = R2[m]; for (let q = 0; q < r.length; q += 2) len += r[q + 1] - r[q]; }
     dex.vol = Math.round(len * dex.h * dex.h / 100) / 10;
-    return { tris: [], walls: [], faces3: null, rings: [], levels: [], bores: null, abtrag: true, dexel: { chunks, box: dex.box, nT, mesher: dex.mesher } };
+    return { tris: [], walls: [], faces3: null, rings: [], levels: [], bores: null, abtrag: true, dexel: { chunks, box: dex.box, nT, mesher: dex.mesher, gut: dex.mesher.gut() } };
   }
   function abdexSend(dex, n) {
     if (dex.ccTimer) { clearTimeout(dex.ccTimer); dex.ccTimer = 0; }
-    if (n < dex.shown) { dex.mesher.clearDrop(); dex.dropped = 0; }
+    if (n < dex.shown) { dex.mesher.clearDrop(); dex.dropped = 0; dex.holdView = true; }
     dex.ccN = -1;
     dex.req++;
     dex.inflight = { req: dex.req, n, got: 0, t0: performance.now() };
@@ -19638,10 +19646,14 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     dex.meshing = false;
     dex.lastMeshMs = dex.meshAcc; dex.meshAcc = 0; dex.lastMeshAt = performance.now();
     dex.shown = dex.meshN;
+    if (dex.holdView && dex.mesh && !playing) { dex.holdNoShow = (dex.holdNoShow || 0) + 1; }
+    else {
+    dex.holdView = false;
     dex.mesh = abdexMeshObject(dex);
     dex.nMesh = (dex.nMesh || 0) + 1;
     abtragMeshTarget = -1;
     requestRender();
+    }
     abdexKick(dex);
     abdexProgressUI(dex);
     if (!dex.inflight && dex.shown === dex.want && dex.ccN !== dex.shown) {
@@ -19652,7 +19664,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         dex.ccN = dex.shown;
         dex.dropped = window.__abdexNoCC ? 0 : dex.mesher.settleDrop();
         gutAfterSettle(dex);
-        if (dex.mesher.changed()) { dex.meshN = dex.shown; abdexMeshStep(dex); } else { abtragMeshTarget = -1; requestRender(); }
+        if (dex.mesher.changed() || dex.holdView) { dex.holdView = false; dex.meshN = dex.shown; abdexMeshStep(dex); }
+        else { if (dex.mesh && dex.mesh.dexel) dex.mesh.dexel.gut = dex.mesher.gut(); abtragMeshTarget = -1; requestRender(); }
       }, 200);
     }
   }
@@ -21149,7 +21162,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
           }
         }
         if (pieceOf) { const st = (window.__mpDexPass = window.__mpDexPass || {})[mpPassPiece] || (window.__mpDexPass[mpPassPiece] = { kept: 0, total: 0 }); st.total += ch.nT; for (let t = 0; t < ch.nT; t++) if (mpPassHas(pieceOf.arr[t])) st.kept++; }
-        const gutG = mesh.dexel.mesher ? mesh.dexel.mesher.gut() : null, gutOf = gutG ? gutTriArr(ch, gutG) : null;
+        const gutG = mesh.dexel.gut !== undefined ? mesh.dexel.gut : (mesh.dexel.mesher ? mesh.dexel.mesher.gut() : null), gutOf = gutG ? gutTriArr(ch, gutG) : null;
         if (gutPassId >= 0 && !gutOf) continue;
         for (let t = 0; t < ch.nT; t++) {
           if (pieceOf && !mpPassHas(pieceOf.arr[t])) continue;
@@ -22655,7 +22668,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     return t;
   }
   var tablePlane = loadTablePlane();
-  function saveTablePlane() { try { window.localStorage.setItem(TABLE_LS_KEY, JSON.stringify(tablePlane)); } catch (e) {  } }
+  if (finishedView) tablePlane.on = false;
+  function saveTablePlane() { if (finishedView) return; try { window.localStorage.setItem(TABLE_LS_KEY, JSON.stringify(tablePlane)); } catch (e) {  } }
   function tablePartAvailable() { return !!(dxfGeometry && dxfKonturLoop && dxfKonturLoop.length >= 3); }
   function tableAvailable() { return tablePartAvailable() || machineTableAvailable(); }
   function tablePlaneVisible() { return !!(tablePlane && tablePlane.on && tableAvailable()); }
@@ -24699,10 +24713,20 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     gutTriCache.set(ch, { col: G.col, arr });
     return arr;
   }
-  function gutLayout(ids, reg) {
-    let cx = 0;
+  function gutBackY(dex) {
+    let y = dex && dex.box ? dex.box.y1 : 0;
+    try { if (machineTableAvailable()) (machineTableBoxes() || []).forEach(b => { if (b.kind === 'plate' || b.kind === 'beam') y = Math.max(y, b.y1); }); } catch (e) {  }
+    return y - GUT_Y;
+  }
+  function gutLayout(ids, reg, backY) {
+    let cx = 0, cr = 0;
     return ids.map(id => reg[id]).filter(Boolean).sort((a, b) => a.id - b.id).map(g => {
       const w = g.x1 - g.x0 + 2 * GUT_MARGIN, d = g.y1 - g.y0 + 2 * GUT_MARGIN;
+      if (g.rest && backY != null) {
+        const r = { id: g.id, x0: cr, x1: cr + w, y0: backY, y1: backY + d, z: g.z0, sx: cr + GUT_MARGIN - g.x0, sy: backY + GUT_MARGIN - g.y0, rest: true };
+        cr += w + GUT_GAP;
+        return r;
+      }
       const r = { id: g.id, x0: cx, x1: cx + w, y1: GUT_Y, y0: GUT_Y - d, z: g.z0, sx: cx + GUT_MARGIN - g.x0, sy: GUT_Y - GUT_MARGIN - g.y1 };
       cx += w + GUT_GAP;
       return r;
@@ -24710,8 +24734,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   }
   function gutCurrent() {
     const dex = abtragOn && abtragState && abtragState.dex && !abtragState.dex.disposed ? abtragState.dex : null;
-    const G = dex ? dex.mesher.gut() : null;
-    return G ? { dex, G, L: gutLayout(G.ids, dex.gutReg) } : null;
+    const G = dex ? (dex.mesh && dex.mesh.dexel && dex.mesh.dexel.gut !== undefined ? dex.mesh.dexel.gut : dex.mesher.gut()) : null;
+    if (!G) return null;
+    const ids = finishedView ? G.ids.filter(id => !(dex.gutReg[id] || {}).rest) : G.ids;
+    return { dex, G, L: gutLayout(ids, dex.gutReg, gutBackY(dex)) };
   }
   function gutAblagePasses(basis, w, h, projRaw) {
     const cur = gutCurrent();
@@ -25362,7 +25388,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   });
   el('tablePlaneTransparencySlider').addEventListener('input', e => { tablePlane.transp = +e.target.value; el('tablePlaneTransparencyValue').textContent = tablePlane.transp + '%'; tableChanged(false); });
   el('btnPartCreateOk').addEventListener('click', () => setTimeout(() => { updateTableUI(); if (tablePlaneVisible()) tableChanged(true); }, 0));
-  document.addEventListener('cncsim:settings-imported', () => { tablePlane = loadTablePlane(); updateTableUI(); tableRebake(); });
+  document.addEventListener('cncsim:settings-imported', () => { tablePlane = loadTablePlane(); if (finishedView) tablePlane.on = false; updateTableUI(); tableRebake(); });
   updateTableUI();
   window.__table = { state: () => Object.assign({}, tablePlane), available: tableAvailable, topZ: tableTopZ, info: () => window.__lastTableInfo || null,
     collision: () => ({ open: el('tableCollisionPanel').classList.contains('open'), acked: tableCollisionAcked, text: el('tableCollisionText').textContent }), ok: tableCollisionClose };
