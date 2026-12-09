@@ -3410,8 +3410,13 @@ IJMODE=absolute
     </div>
     <div class="shortcut-col" id="shortcutColFiles">
       <div class="shortcut-row"><span class="shortcut-key" data-sc="loadCnc">Strg + O</span><span class="shortcut-desc" data-i18n-en="Load CNC program">CNC-Programm laden</span></div>
+      
+      <div class="shortcut-row"><span class="shortcut-key" data-sc="loadCncPart">O</span><span class="shortcut-desc" data-i18n-en="Load CNC program with part">CNC-Programm mit Bauteil laden</span></div>
+      <div class="shortcut-row"><span class="shortcut-key" data-sc="finishedLoad">Shift + E</span><span class="shortcut-desc" data-i18n-en="Load CNC program and show finished part">CNC-Programm laden und fertiges Teil anzeigen</span></div>   
       <div class="shortcut-sep"></div>
       <div class="shortcut-row"><span class="shortcut-key" data-sc="loadDxf">Shift + O</span><span class="shortcut-desc" data-i18n-en="Load DXF">DXF laden</span></div>
+      <div class="shortcut-row"><span class="shortcut-key" data-sc="partCreate">Strg + E</span><span class="shortcut-desc" data-i18n-en="Create part">Bauteil erstellen</span></div>
+      <div class="shortcut-row"><span class="shortcut-key" data-sc="clearAll">Shift + Entf</span><span class="shortcut-desc" data-i18n-en="Delete part + CNC">Bauteil + CNC löschen</span></div>
       
       <div class="shortcut-sep"></div>
       <div class="shortcut-row"><span class="shortcut-key" data-sc="toolProfile">Strg + Alt + W</span><span class="shortcut-desc" data-i18n-en="Edit tool profile">Werkzeugprofil editieren</span></div>
@@ -9513,7 +9518,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 445;
+  const APP_RELEASE_NUMBER = 446;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9522,8 +9527,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '08.12.2026, 17:00 Uhr';
-  const APP_VERSION = '26.12.28';
+  const APP_RELEASE_TIMESTAMP = '08.12.2026, 20:56 Uhr';
+  const APP_VERSION = '26.12.29';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -14574,6 +14579,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   })();
 
   const CHANGELOG_ENTRIES = [
+    { release: 446, version: '26.12.29', date: '08.12.2026', items: [
+      { de: 'Profilwerkzeuge (Werkzeugprofil, z. B. Kugel- oder Omegafräser) tragen im Abtrag wieder die ganze Bahn ab – seit Version 26.12.20 entstanden nur einzelne Löcher.',
+        en: 'Profile tools (tool profile, e.g. ball or omega cutter) again remove the whole path in the material removal – since version 26.12.20 only single holes were created.' },
+      { de: 'Neue Tastenkürzel: „O“ = CNC-Programm mit Bauteil laden, „Shift + E“ = CNC-Programm laden und fertiges Teil anzeigen, „Strg + E“ = Bauteil erstellen – wie alle Kürzel unter Einstellungen → Shortcuts änderbar. Die Liste „? → Shortcuts“ (F1) zeigt jetzt auch „Bauteil + CNC löschen“.',
+        en: 'New shortcuts: "O" = load CNC program with part, "Shift + E" = load CNC program and show finished part, "Ctrl + E" = create part – changeable like all shortcuts under Settings → Shortcuts. The list "? → Shortcuts" (F1) now also shows "Delete part + CNC".' }
+    ] },
     { release: 445, version: '26.12.28', date: '08.12.2026', items: [
       { de: 'Abtragsimulation: Detailgrad des Volumenkörpers einstellbar (Grob, Normal, Fein, Sehr fein) unter Einstellungen → Allgemein, mit Hinweis zur Rechenzeit. Wird mit „Alle Einstellungen sichern/laden“ gesichert.',
         en: 'Removal simulation: level of detail of the solid adjustable (coarse, normal, fine, very fine) under Settings → General, with a note on calculation time. Included in "Save/Load all settings".' }
@@ -18833,8 +18844,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
             let any = false; for (let m = 0; m < rn; m += 2) if (r[m + 1] > tLo && r[m] < tHi) { any = true; break; }
             if (!any) continue;
             O[p] = org[p] + ip * h; O[q] = yq; O[k] = 0;
-            let sp = null;
-            if (mk) { if (k === 2) { if (!mkIn(mk, O[0], O[1])) continue; } else { sp = mkSpans(mk, k === 0 ? 0 : 1, k === 0 ? O[1] : O[0]); if (!sp.length) continue; } }
+            let msk = null;
+            if (mk) { if (k === 2) { if (!mkIn(mk, O[0], O[1])) continue; } else { msk = mkSpans(mk, k === 0 ? 0 : 1, k === 0 ? O[1] : O[0]); if (!msk.length) continue; } }
             let did = false;
             if (multi) {
               const T = tree;
@@ -18844,12 +18855,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
                 const leaf = T.lo[nd] + 1 === T.hi[nd];
                 if (leaf) { const s4 = T.lo[nd] * 4; if (!rayIv(S, O, slices[s4], slices[s4 + 1], slices[s4 + 2], slices[s4 + 3], IV)) continue; }
                 else if (!rayIv(S, O, T.d0[nd], T.d1[nd], T.r[nd], T.r[nd], IV)) continue;
-                if (leaf) { if (subM(r, IV[0], IV[1], sp)) did = true; continue; }
+                if (leaf) { if (subM(r, IV[0], IV[1], msk)) did = true; continue; }
                 let hit = false; for (let m = 0; m < r.length; m += 2) if (r[m + 1] > IV[0] && r[m] < IV[1]) { hit = true; break; }
                 if (!hit) continue;
                 stk[sp++] = T.left[nd]; stk[sp++] = T.right[nd];
               }
-            } else if (rayIv(S, O, slices[0], slices[1], slices[2], slices[3], IV)) { if (subM(r, IV[0], IV[1], sp)) did = true; }
+            } else if (rayIv(S, O, slices[0], slices[1], slices[2], slices[3], IV)) { if (subM(r, IV[0], IV[1], msk)) did = true; }
             if (did) onChange(k, idx);
           }
         }
@@ -29573,7 +29584,10 @@ Max Mustermann (Anschrift wie oben)`,
     { id: 'measure', grp: 'view', def: 'Shift+KeyL', de: 'Längenmessung an/aus', en: 'Measure length on/off', act: () => { toggleMeasure(); } },
     { id: 'angle', grp: 'view', def: 'Shift+KeyW', de: 'Winkelmessung an/aus', en: 'Measure angle on/off', act: () => { toggleMeasureAngle(); } },
     { id: 'loadCnc', grp: 'load', def: 'Ctrl+KeyO', de: 'CNC-Programm laden', en: 'Load CNC program', act: () => { fileInputIntent = 'load'; el('fileInput').click(); } },
+    { id: 'loadCncPart', grp: 'load', def: 'KeyO', dlg: true, de: 'CNC-Programm mit Bauteil laden', en: 'Load CNC program with part', act: () => { el('btnLoadFileWithPartIcon').click(); } },
+    { id: 'finishedLoad', grp: 'load', def: 'Shift+KeyE', dlg: true, de: 'CNC-Programm laden und fertiges Teil anzeigen', en: 'Load CNC program and show finished part', act: () => { if (el('btnFinishedLoadIcon').disabled) return false; el('btnFinishedLoadIcon').click(); } },
     { id: 'loadDxf', grp: 'load', def: 'Shift+KeyO', de: 'DXF laden', en: 'Load DXF', act: () => { el('dxfFileInput').click(); } },
+    { id: 'partCreate', grp: 'load', def: 'Ctrl+KeyE', dlg: true, de: 'Bauteil erstellen', en: 'Create part', act: () => { if (el('btnPartCreateIcon').disabled) return false; el('btnPartCreateIcon').click(); } },
     { id: 'clearAll', grp: 'load', def: 'Shift+Delete', dlg: true, de: 'Bauteil + CNC löschen', en: 'Delete part + CNC', act: () => { if (el('btnClearAllIcon').disabled) return false; clearPartAndProgram(); } },
   ];
   const SC_GROUPS = [
