@@ -3196,7 +3196,7 @@ IJMODE=absolute
 <tr><td><code>SCM absolut</code></td><td>Bauteilunterseite Z 0.</td></tr>
 <tr><td><code>SCM Movepart</code></td><td>Saugerblöcke „Move Part“ werden nacheinander gefahren.</td></tr>
 <tr><td><code>Reichenbacher Pintisch</code></td><td>Reichenbacher mit <code>PINTABLE=1</code>: Wangen fahren per <code>TRANS</code> hoch und wieder runter.</td></tr>
-<tr><td><code>…HOMAG…</code></td><td>Saugerblöcke <code>&lt;115 \SaugerK\</code> werden im Maschinentisch gezeigt.</td></tr>
+<tr><td><code>…HOMAG…</code></td><td>Saugerblöcke <code>&lt;115 \SaugerK\</code> werden im Maschinentisch gezeigt. Ein Block <code>&lt;116 \NC-Code\</code> mit <code>NM="movepart…"</code> ist eine Saugerfahrt: die folgenden Saugerblöcke sind die neue Lage, das Bauteil fährt um <code>G92 G91 X… Y…</code> des nächsten Makros mit (wie „SCM Movepart“).</td></tr>
 <tr><td><code>Biesse CIX</code></td><td>CIX-Programme (Makro-Kopf wird übersprungen).</td></tr>
 </table>
 
@@ -3253,7 +3253,7 @@ IJMODE=absolute
 <tr><td><code>SCM absolut</code></td><td>Bottom of the part at Z 0.</td></tr>
 <tr><td><code>SCM Movepart</code></td><td>Vacuum cup blocks "Move Part" are moved one after another.</td></tr>
 <tr><td><code>Reichenbacher Pintisch</code></td><td>Reichenbacher with <code>PINTABLE=1</code>: side stringers move up via <code>TRANS</code> and down again.</td></tr>
-<tr><td><code>…HOMAG…</code></td><td>Vacuum cup blocks <code>&lt;115 \SaugerK\</code> are shown on the machine table.</td></tr>
+<tr><td><code>…HOMAG…</code></td><td>Vacuum cup blocks <code>&lt;115 \SaugerK\</code> are shown on the machine table. A block <code>&lt;116 \NC-Code\</code> with <code>NM="movepart…"</code> is a vacuum cup move: the following cup blocks are the new position, the workpiece moves along by <code>G92 G91 X… Y…</code> of the next macro (like "SCM Movepart").</td></tr>
 <tr><td><code>Biesse CIX</code></td><td>CIX programs (the macro header is skipped).</td></tr>
 </table>
 <h4>Comments in the CNC program</h4>
@@ -9557,7 +9557,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 449;
+  const APP_RELEASE_NUMBER = 450;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9566,8 +9566,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '09.12.2026, 12:34 Uhr';
-  const APP_VERSION = '26.12.32';
+  const APP_RELEASE_TIMESTAMP = '09.12.2026, 14:49 Uhr';
+  const APP_VERSION = '26.12.33';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -14655,6 +14655,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   })();
 
   const CHANGELOG_ENTRIES = [
+    { release: 450, version: '26.12.33', date: '09.12.2026', items: [
+      { de: 'HOMAG: Saugerfahrt („movepart“ im NC-Code-Block) wird wie bei „SCM Movepart“ dargestellt – Bauteil und Sauger starten vorne und fahren beim Abspielen in die neue Lage (Weg aus G92 G91 des nächsten Makros), dann wird gefräst.',
+        en: 'HOMAG: vacuum cup move ("movepart" in the NC code block) is shown like "SCM Movepart" – workpiece and cups start at the front and move to the new position during playback (distance from G92 G91 of the next macro), then milling starts.' },
+    ] },
     { release: 449, version: '26.12.32', date: '09.12.2026', items: [
       { de: 'Arbeitsgangnamen: Die Vorgabeliste enthält jetzt „*Innen*kleiner*Radius*“ und „*Au*en*gro*er*Radius*“ – damit werden alle Arbeitsgänge für Innen- und Außenseite (kleiner/großer Radius) erkannt und mit ihrem Namen aus dem Programm angezeigt. Eigene Listen bekommen die beiden Einträge unten angehängt.',
         en: 'Processing step names: the default list now contains "*Innen*kleiner*Radius*" and "*Au*en*gro*er*Radius*" – all inner/outer side steps (small/large radius) are recognised and shown with their name from the program. Own lists get the two entries appended at the bottom.' },
@@ -16128,6 +16132,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function isScmFamilyName(name) { return /^scm/i.test(String(name || '').trim()); }
   function isScmAbsolutName(name) { return /^scm\s+absolut$/i.test(String(name || '').trim()); }
   function isScmMovepartName(name) { return /^scm\s+movepart$/i.test(String(name || '').trim()); }
+  function isHomagMovepart(mt) { return !!(mt && mt.homag && mt.homagMp && isHomagName(activeMachineTypeName)); }
   function machineCalcOpts(mt) { return { hAsZ: !!(mt && isScmFamilyName(mt.name)), ijAbsolute: !!(mt && mt.ijMode === 'absolute'), parenIsComment: !(mt && CNCSwap.rulesUseParensAsCode(mt.switchRules)) }; }
   var calcMissingWarnedFor = null;
   function displayCurrentProgram() {
@@ -24228,11 +24233,16 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     let area = null, dz = null, curBlock = null, homag = false, dxH = null;
     const biesse = { pnox: new Map(), pcr: new Map(), npX: null, npY: null, dz: null };
     let holzher = null;
+    let homagMpAt = null, homagMp = false;
     const lines = text.split(/\r?\n/);
     for (let li = 0; li < lines.length; li++) {
       const l = lines[li];
       let m;
       if (/^\s*CALL\s+SETPOS_SD\b/i.test(l)) { if (!holzher && holzherSetposNumeric(l)) holzher = holzherParseSetpos(l); continue; }
+      if (/^\s*<116\s+\\NC-Code\\/.test(l)) {
+        for (let k = li + 1; k < lines.length && !/^\s*[<\[]/.test(lines[k]); k++) if (/^\s*NM\s*=\s*"[^"]*movepart/i.test(lines[k])) { homagMpAt = li; break; }
+        continue;
+      }
       if (/^\s*<115\s+\\SaugerK\\/.test(l)) {
         const kv = {}; let k = li + 1;
         for (; k < lines.length && !/^\s*[<\[]/.test(lines[k]); k++) { const mm = lines[k].match(/^\s*(\w+)\s*=\s*"?(-?[\d.]+)"?/); if (mm) kv[mm[1].toUpperCase()] = mm[2]; }
@@ -24244,8 +24254,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         homag = true;
         const hb = { n: beams.length + 1, x: xa, y: ys, ty };
         beams.push(hb);
-        if (!curBlock) { curBlock = { line: li, beams: [] }; blocks.push(curBlock); }
-        curBlock.beams.push(Object.assign({}, hb));
+        if (!curBlock || homagMpAt != null) {
+          curBlock = { line: homagMpAt != null ? homagMpAt : li, beams: [], mp: homagMpAt != null }; blocks.push(curBlock);
+          if (homagMpAt != null) homagMp = true;
+          homagMpAt = null;
+        }
+        curBlock.beams.push(Object.assign({}, hb, { n: curBlock.beams.length + 1 }));
         continue;
       }
       if ((m = l.match(/^\s*(?:N\d+\s+)?PNOX\s*\(\s*(\d+)\s*\)\s*=\s*(-?[\d.]+)/i))) { biesse.pnox.set(+m[1], +m[2]); continue; }
@@ -24275,7 +24289,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (biesseRaw && !beams.length) return { x: table.X > 0 ? table.X : null, y: table.Y > 0 ? table.Y : null, beams: [], area: 'AD', dz: biesse.dz, blocks: [], homag: false, biesse: biesseRaw };
     if (holzher && !beams.length && !homag) return { x: table.X > 0 ? table.X : null, y: table.Y > 0 ? table.Y : null, beams: holzher, area: 'AD', dz, blocks: [{ line: 0, beams: holzher.map(b => Object.assign({}, b)) }], homag: false, holzher: true };
     if (!(table.X > 0 || table.Y > 0) && !beams.length) return null;
-    return { x: table.X > 0 ? table.X : null, y: table.Y > 0 ? table.Y : null, beams, area: area || 'AD', dz, blocks, homag, dx: dxH };
+    return { x: table.X > 0 ? table.X : null, y: table.Y > 0 ? table.Y : null, beams, area: area || 'AD', dz, blocks, homag, dx: dxH, homagMp: homag && homagMp && blocks.length > 1 };
   }
   var homagKennungFor = null;
   var tablePostCupsFor = null;
@@ -24406,7 +24420,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (machineTable && machineTable.holzher) holzherApply(text);
     if (machineTable && !machineTable.homag && !machineTable.biesse && !machineTable.holzher && isTablePostProgram()) tablePostApplyCups(text);
     mtSyncBeam();
-    if (machineTable && isScmMovepartName(activeMachineTypeName) && machineTable.blocks.length > 1) { machineTable.beamsAll = machineTable.beams; machineTable.beams = machineTable.blocks[0].beams; machineTable.movepart = true; }
+    if (machineTable && (isScmMovepartName(activeMachineTypeName) || isHomagMovepart(machineTable)) && machineTable.blocks.length > 1) { machineTable.beamsAll = machineTable.beams; machineTable.beams = machineTable.blocks[0].beams; machineTable.movepart = true; }
   }
   function partBottomZ() {
     if (tablePartAvailable()) {
@@ -24890,17 +24904,18 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     mpModel = null; mpCamShift = null; mpShown = null; mpAnim = null; mpBoxCache = null;
     const mt = machineTable;
     if (mt && mt.blocks && mt.blocks.length > 1) {
-      const on = isScmMovepartName(activeMachineTypeName);
+      const on = isScmMovepartName(activeMachineTypeName) || isHomagMovepart(mt);
       if (on && !mt.movepart) { mt.beamsAll = mt.beams; mt.beams = mt.blocks[0].beams; mt.movepart = true; }
       else if (!on && mt.movepart) { mt.beams = mt.beamsAll || mt.beams; mt.movepart = false; }
     }
-    if (!mt || !mt.movepart || !current || !isScmMovepartName(activeMachineTypeName)) return;
+    if (!mt || !mt.movepart || !current || !(isScmMovepartName(activeMachineTypeName) || isHomagMovepart(mt))) return;
     const B = mt.blocks, nS = B.length;
     const pos = B.map(b => { const m = new Map(); b.beams.forEach(be => be.y.forEach((y, r) => m.set(be.n + ':' + r, { x: be.x, y }))); return m; });
     const cupKeys = Array.from(pos[0].keys());
     const delta = (k, key) => { const a = pos[0].get(key), b = pos[k].get(key); return a && b ? { x: b.x - a.x, y: b.y - a.y } : null; };
     const hl = (rawProgramText || '').split(/\r?\n/).find(l => /^\s*H\s/.test(l)) || '';
-    const DX = +((hl.match(/\bDX=(-?[\d.]+)/) || [])[1]), DY = +((hl.match(/\bDY=(-?[\d.]+)/) || [])[1]);
+    let DX = +((hl.match(/\bDX=(-?[\d.]+)/) || [])[1]), DY = +((hl.match(/\bDY=(-?[\d.]+)/) || [])[1]);
+    if (mt.homag) { const t0 = rawProgramText || ''; DX = +((/^\s*LA\s*=\s*"?(-?[\d.]+)/m.exec(t0) || [])[1]); DY = +((/^\s*BR\s*=\s*"?(-?[\d.]+)/m.exec(t0) || [])[1]); }
     const stock = DX > 0 && DY > 0 ? [[0, 0], [DX, 0], [DX, DY], [0, DY], [0, 0]] : null;
     const cupsOn = stock ? cupKeys.filter(k => { const c = pos[0].get(k); return c.x >= 0 && c.x <= DX && c.y >= 0 && c.y <= DY; }) : cupKeys;
     const modeD = (k, keys) => {
@@ -24909,6 +24924,17 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       return { d: best || { x: 0, y: 0 }, kinds: cnt.size };
     };
     const uni = []; for (let k = 0; k < nS; k++) { const r = modeD(k, cupsOn.length ? cupsOn : cupKeys); uni.push(r); }
+    if (mt.homag) {
+      const L0 = current.lines || [];
+      const g92 = (a, b) => {
+        for (let i = Math.max(0, a); i < L0.length && i < b; i++) {
+          const m = /^\s*(?:N\d+\s*)?G92\s+G91\b(.*)$/i.exec(String(L0[i] || ''));
+          if (m) { const g = c => { const q = new RegExp('\\b' + c + '\\s*=?\\s*(-?[\\d.]+)', 'i').exec(m[1]); return q ? +q[1] : 0; }; return { x: g('X'), y: g('Y') }; }
+        }
+        return null;
+      };
+      for (let k = 1; k < nS; k++) uni[k] = { d: g92(B[k].line, k + 1 < nS ? B[k + 1].line : Infinity) || uni[k].d, kinds: 1 };
+    }
     const stateAt = line => { let k = 0; for (let j = 0; j < nS; j++) if (B[j].line <= line) k = j; return k; };
     const L = current.lines, oAt = new Array(L.length); let ox = 0, oy = 0;
     for (let i = 0; i < L.length; i++) {
