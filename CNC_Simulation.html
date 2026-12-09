@@ -3182,6 +3182,7 @@ IJMODE=absolute
 <tr><td><code>SWIVELADIR=1</code><br><code>SWIVELCDIR=-1</code></td><td>Kardankopf: Drehsinn des Kippwinkels A/B bzw. von C (1 oder −1, Standard 1).</td></tr>
 <tr><td><code>Z_SAFETYSAW4AXIS=500</code></td><td>4-Achs-Säge (Säge mit „4-Achs“ im Werkzeugkommentar): bis zur ersten Z-Zeile und am Ende auf Materialoberkante + Wert, senkrecht über dem Startpunkt.</td></tr>
 <tr><td><code>PRK=300</code></td><td><code>Z=PRK</code> („so hoch wie möglich“) fährt auf Werkstückoberkante + Wert (Biesse).</td></tr>
+<tr><td><code>G47_Z=300</code></td><td><code>G47</code> (Robot aus) bis <code>G48</code>: Z ist die Maschinen-Sicherheitsposition = Werkstückoberkante + Wert; <code>G1 G47 Z-30</code> fährt auf Wert − 30 mm, <code>Z:P12430-1</code> auf Wert − 1 mm (MAKA).</td></tr>
 <tr><td><code>G0_SCM_Z=200</code></td><td>Nur Maschinentypen mit „SCM“ im Namen: Jeder Eilgang (G0) fährt erst senkrecht auf Werkstückoberkante + Wert, dann quer, dann senkrecht auf das Ziel – so wird er gezeichnet und auf Kollision geprüft. Ohne die Zeile wird der Eilgang als gerade Linie geprüft.</td></tr>
 <tr><td><code>G0_REAL=40000</code></td><td>Eilgang in mm/min für die Echtzeit-Wiedergabe bei 1x (Release 431). Ohne die Zeile gilt 40000.</td></tr>
 <tr><td><code>FEED_SCALE=1</code></td><td>Faktor für den Vorschub aus dem Programm (F bzw. V × Faktor = mm/min), z. B. 1000, wenn die Maschine in m/min programmiert wird. Gilt nur bei 1x; im Feld „F ×“ neben den Geschwindigkeiten änderbar. Ohne die Zeile gilt 1.</td></tr>
@@ -3239,6 +3240,7 @@ IJMODE=absolute
 <tr><td><code>SWIVELADIR=1</code><br><code>SWIVELCDIR=-1</code></td><td>Cardanic head: direction of the tilt angle A/B or of C (1 or −1, default 1).</td></tr>
 <tr><td><code>Z_SAFETYSAW4AXIS=500</code></td><td>4-axis saw (saw with "4-Achs" in the tool comment): up to the first Z line and at the end at material top + value, vertically above the start point.</td></tr>
 <tr><td><code>PRK=300</code></td><td><code>Z=PRK</code> ("as high as possible") moves to workpiece top + value (Biesse).</td></tr>
+<tr><td><code>G47_Z=300</code></td><td><code>G47</code> (robot off) up to <code>G48</code>: Z is the machine safety position = workpiece top + value; <code>G1 G47 Z-30</code> moves to value − 30 mm, <code>Z:P12430-1</code> to value − 1 mm (MAKA).</td></tr>
 <tr><td><code>G0_SCM_Z=200</code></td><td>Only machine types with "SCM" in the name: every rapid move (G0) first goes straight up to workpiece top + value, then across, then straight down to the target – drawn and checked for collisions that way. Without the line the rapid move is checked as a straight line.</td></tr>
 <tr><td><code>G0_REAL=40000</code></td><td>Rapid feed in mm/min for real-time playback at 1x (release 431). Without the line 40000 applies.</td></tr>
 <tr><td><code>FEED_SCALE=1</code></td><td>Factor for the feed from the program (F or V × factor = mm/min), e.g. 1000 if the machine is programmed in m/min. Only applies at 1x; can be changed in the "F ×" field next to the speeds. Without the line 1 applies.</td></tr>
@@ -3359,7 +3361,7 @@ IJMODE=absolute
 <div class="paste-panel" id="opNamesEditPanel">
   <div class="paste-card">
     <h3 data-i18n-en="Edit processing step names">Arbeitsgangnamen bearbeiten</h3>
-    <p class="panel-hint" data-i18n-en-html="One label per line. Recognized without any separating lines before or after it (case is ignored; optional comment characters &lt;span class=&quot;k&quot;&gt;;&lt;/span&gt; &lt;span class=&quot;k&quot;&gt;#&lt;/span&gt; &lt;span class=&quot;k&quot;&gt;//&lt;/span&gt; at the beginning are ignored).">Eine Bezeichnung je Zeile. Wird ohne Trennzeilen davor/dahinter erkannt (Groß-/Kleinschreibung wird ignoriert, optionale Kommentarzeichen <span class="k">;</span> <span class="k">#</span> <span class="k">//</span> davor werden ignoriert).</p>
+    <p class="panel-hint" data-i18n-en-html="One label per line. Recognized without any separating lines before or after it (case is ignored; optional comment characters &lt;span class=&quot;k&quot;&gt;;&lt;/span&gt; &lt;span class=&quot;k&quot;&gt;#&lt;/span&gt; &lt;span class=&quot;k&quot;&gt;//&lt;/span&gt; at the beginning are ignored). &lt;span class=&quot;k&quot;&gt;*&lt;/span&gt; = any characters, e.g. &lt;span class=&quot;k&quot;&gt;D*bel&lt;/span&gt; or &lt;span class=&quot;k&quot;&gt;Innen (kleiner Radius)*&lt;/span&gt; – then the name from the program is shown.">Eine Bezeichnung je Zeile. Wird ohne Trennzeilen davor/dahinter erkannt (Groß-/Kleinschreibung wird ignoriert, optionale Kommentarzeichen <span class="k">;</span> <span class="k">#</span> <span class="k">//</span> davor werden ignoriert). <span class="k">*</span> = beliebige Zeichen, z. B. <span class="k">D*bel</span> oder <span class="k">Innen (kleiner Radius)*</span> – dann wird der Name aus dem Programm angezeigt.</p>
     <textarea id="opNamesEditArea" placeholder="Arbeitsgangname, eine Bezeichnung je Zeile…" spellcheck="false"></textarea>
     <div class="paste-actions">
       <button class="btn ghost" id="btnOpNamesEditCancel" type="button" data-i18n-en="Cancel">Abbrechen</button>
@@ -5704,11 +5706,25 @@ IJMODE=absolute
   }
   const umlautFold = t => t.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
   const toolChangeFollows = (lines, i) => { for (let j = i + 1; j < lines.length && j < i + 4; j++) { const t = lines[j].trim(); if (!t) continue; return /WERKZEUGWECHSEL|^XT\s/i.test(t); } return false; };
+  const namedKey = t => umlautFold(String(t).toLowerCase()).replace(/[()]/g, ' ').replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ').trim();
+  const namedWildCache = new Map();
+  function namedWildRe(entry) {
+    let r = namedWildCache.get(entry);
+    if (!r) { r = new RegExp('^' + namedKey(entry).replace(/\s*\*\s*/g, '*').split('*').map(x => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$'); namedWildCache.set(entry, r); }
+    return r;
+  }
+  function namedCommentText(l0) {
+    if (/^(;|#|\/\/)/.test(l0)) return stripLineCommentMarker(l0);
+    if (l0[0] === '(') { const e = l0.lastIndexOf(')'); return (e > 0 ? l0.slice(1, e) : l0.slice(1)).trim(); }
+    const cp = commentPartOf(l0);
+    return cp === null ? null : cp.trim();
+  }
   MACHINES.NAMED = {
     label: 'Namensliste',
     findStart(lines, fromIdx, opNames) {
       if (!opNames || !opNames.length) return null;
-      const lower = opNames.map(n => umlautFold(n.toLowerCase().replace(/\s+/g, ' ').trim()));
+      const lower = opNames.map(namedKey);
+      const wild = opNames.map((n, k) => k).filter(k => opNames[k].indexOf('*') !== -1).sort((a, b) => opNames[b].length - opNames[a].length);
       const norm = opNames.map(normSpaces);
       const byLen = norm.map((n, k) => k).filter(k => norm[k]).sort((a, b) => norm[b].length - norm[a].length);
       for (let i = fromIdx; i < lines.length; i++) {
@@ -5716,11 +5732,15 @@ IJMODE=absolute
         if (!l0) continue;
         const stripped = stripLineCommentMarker(l0);
         if (!stripped) continue;
-        const sl = umlautFold(stripped.toLowerCase().replace(/\s+/g, ' '));
+        const sl = namedKey(stripped);
         const idx = lower.indexOf(sl);
-        if (idx !== -1) return { startIdx: i, blockEndIdx: i, title: stripped };
+        if (idx !== -1) return { startIdx: i, blockEndIdx: i, title: stripped[0] === '(' ? opNames[idx].trim() : stripped };
         const mNum = sl.match(/^(.*\S)\s+\d+$/);
         if (mNum && lower.indexOf(mNum[1]) !== -1 && toolChangeFollows(lines, i)) return { startIdx: i, blockEndIdx: i, title: stripped };
+        if (wild.length) {
+          const ct = namedCommentText(l0);
+          if (ct) { const ck = namedKey(ct); for (const k of wild) if (namedWildRe(opNames[k]).test(ck)) return { startIdx: i, blockEndIdx: i, title: ct.replace(/\s+/g, ' ').trim() }; }
+        }
         const cp = commentPartOf(l0);
         if (cp === null) continue;
         const c = cp.replace(/\s+/g, ' ').toLowerCase();
@@ -8930,8 +8950,9 @@ IJMODE=absolute
     return Array.from(map, ([search, replace]) => (hardSet.has(search) ? { search, replace, hard: true } : { search, replace }));
   }
 
-  function computeCommentMask(text, braceIsComment) {
+  function computeCommentMask(text, braceIsComment, parenIsComment) {
     if (braceIsComment === undefined) braceIsComment = true;
+    if (parenIsComment === undefined) parenIsComment = true;
     const n = text.length;
     const mask = new Uint8Array(n);
     const markRange = (start, end) => {
@@ -8970,10 +8991,27 @@ IJMODE=absolute
       const braceRe = /\{[^{}]*\}/g;
       while ((m = braceRe.exec(text))) markRange(m.index, m.index + m[0].length);
     }
+    if (parenIsComment) {
+      let ls = 0;
+      while (ls < n) {
+        let le = text.indexOf('\n', ls); if (le === -1) le = n;
+        for (let p = text.indexOf('(', ls); p !== -1 && p < le; p = text.indexOf('(', p + 1)) {
+          if (mask[p]) continue;
+          const pre = text.slice(ls, p);
+          if (!(/^\s*(?:N\d+)?\s*$/i.test(pre) || /\s$/.test(pre))) continue;
+          let q = text.indexOf(')', p + 1); q = (q === -1 || q > le) ? le : q + 1;
+          markRange(p, q); p = q - 1;
+        }
+        ls = le + 1;
+      }
+    }
     return mask;
   }
   function rulesUseBracesAsCode(rules) {
     return !!(rules && rules.some(r => r.search.indexOf('{') !== -1 || r.search.indexOf('}') !== -1));
+  }
+  function rulesUseParensAsCode(rules) {
+    return !!(rules && rules.some(r => r.search.indexOf('(') !== -1 || r.search.indexOf(')') !== -1));
   }
   function isRangeUncommented(mask, start, len) {
     for (let i = start; i < start + len; i++) {
@@ -8991,7 +9029,7 @@ IJMODE=absolute
       if (!byFirstChar.has(c)) byFirstChar.set(c, []);
       byFirstChar.get(c).push(r);
     });
-    const mask = computeCommentMask(text, !rulesUseBracesAsCode(rules));
+    const mask = computeCommentMask(text, !rulesUseBracesAsCode(rules), !rulesUseParensAsCode(rules));
 
     let out = '';
     let i = 0;
@@ -9091,7 +9129,7 @@ IJMODE=absolute
       if (rule.axis === 'H' && !opts.hAsZ) return;
       if (rule.expr !== undefined) {
         const re = makeAxisValueRe(rule.axis);
-        const mask = computeCommentMask(out, braceIsComment);
+        const mask = computeCommentMask(out, braceIsComment, opts.parenIsComment !== false);
         out = out.replace(re, (full, axis, ws, num, matchOffset) => {
           if (!isRangeUncommented(mask, matchOffset, full.length)) return full;
           if (axis === 'H' && /^[ \t]*$/.test(out.slice(out.lastIndexOf('\n', matchOffset) + 1, matchOffset))) return full;
@@ -9103,14 +9141,14 @@ IJMODE=absolute
       if (!isOffsetRule && rule.factor === 1) return;
       if (isOffsetRule && (!rule.offset || rule.offset === 0)) return;
       const re = makeAxisValueRe(rule.axis);
-      const mask = computeCommentMask(out, braceIsComment);
+      const mask = computeCommentMask(out, braceIsComment, opts.parenIsComment !== false);
       out = out.replace(re, (full, axis, ws, num, matchOffset) => {
         if (!isRangeUncommented(mask, matchOffset, full.length)) return full;
         return axis + ws + (isOffsetRule ? offsetNumberText(num, rule.offset) : scaleNumberText(num, rule.factor));
       });
     });
     if (opts.hAsZ) {
-      const mask = computeCommentMask(out, braceIsComment);
+      const mask = computeCommentMask(out, braceIsComment, opts.parenIsComment !== false);
       out = out.replace(/\bH(\s*-?\d)/g, (full, rest, off) => (isRangeUncommented(mask, off, full.length) ? 'Z' + rest : full));
     }
     applyAxisCalc.lastMissing = Array.from(missing);
@@ -9227,6 +9265,7 @@ IJMODE=absolute
         zSafetySaw4: parseSwivelParam(blockLines, 'Z_SAFETYSAW4AXIS'),
         prk: parseSwivelParam(blockLines, 'PRK'),
         g0ScmZ: parseSwivelParam(blockLines, 'G0_SCM_Z'),
+        g47Z: parseSwivelParam(blockLines, 'G47_Z'),
         g0Real: parseSwivelParam(blockLines, 'G0_REAL'),
         feedScale: parseSwivelParam(blockLines, 'FEED_SCALE'),
         pintable: parseSwivelParam(blockLines, 'PINTABLE')
@@ -9268,7 +9307,7 @@ IJMODE=absolute
     return dupes;
   }
 
-  return { parseSwapRules, applySwapRules, negateYZ, applyAxisCalc, parseCalcRules, evalSimpleExpr, readHeaderVars, computeArcChiralityFlip, parseMachineTypes, findDuplicateMachineTypeNames, computeCommentMask, rulesUseBracesAsCode, isRangeUncommented, sortMachineTypeBlocksAlphabetically, parseSwivelAngle, parseIJMode, parseCornerRadiusMarker };
+  return { parseSwapRules, applySwapRules, negateYZ, applyAxisCalc, parseCalcRules, evalSimpleExpr, readHeaderVars, computeArcChiralityFlip, parseMachineTypes, findDuplicateMachineTypeNames, computeCommentMask, rulesUseBracesAsCode, rulesUseParensAsCode, isRangeUncommented, sortMachineTypeBlocksAlphabetically, parseSwivelAngle, parseIJMode, parseCornerRadiusMarker };
 });
 </script><script>
 (function (root, factory) {
@@ -9518,7 +9557,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 447;
+  const APP_RELEASE_NUMBER = 448;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9527,8 +9566,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '09.12.2026, 08:19 Uhr';
-  const APP_VERSION = '26.12.30';
+  const APP_RELEASE_TIMESTAMP = '09.12.2026, 10:11 Uhr';
+  const APP_VERSION = '26.12.31';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -9827,6 +9866,7 @@ Y*1
 Z*1
 [/CALCMACHINE]
 CORNERRADIUS=P71:
+G47_Z=300
 G0_REAL=40000
 FEED_SCALE=1
 [/MACHINETYPE Name="MAKA"]
@@ -9982,7 +10022,7 @@ FEED_SCALE=1
   function loadPersistedMachineTypesConfig() {
     try {
       const saved = window.localStorage.getItem(LS_KEY_MACHINETYPES_CONFIG);
-      return saved != null ? migrateReichenbacherPintisch437(migrateFeedReal431(migrateHolzHerTable430(migrateScmG0Z426(migrateBiesseNpv416(migrateBiessePrk414(migrateHomagSaw411(migrateScmMovepartO401(migrateScmMovepart400(migrateScmH397(migrateScmC0Rule(migrateScmC1Rule(migrateScmORule(migrateFormat4WRules(migrateFormat4SwivelBlock(migrateBiesseCixBlock(saved)))))))))))))))) : DEFAULT_MACHINETYPES_TEXT;
+      return saved != null ? migrateMakaG47Z448(migrateReichenbacherPintisch437(migrateFeedReal431(migrateHolzHerTable430(migrateScmG0Z426(migrateBiesseNpv416(migrateBiessePrk414(migrateHomagSaw411(migrateScmMovepartO401(migrateScmMovepart400(migrateScmH397(migrateScmC0Rule(migrateScmC1Rule(migrateScmORule(migrateFormat4WRules(migrateFormat4SwivelBlock(migrateBiesseCixBlock(saved))))))))))))))))) : DEFAULT_MACHINETYPES_TEXT;
     } catch (e) {
       return DEFAULT_MACHINETYPES_TEXT;
     }
@@ -10167,6 +10207,21 @@ FEED_SCALE=1
     });
     if (out !== text) { try { window.localStorage.setItem(LS_KEY_MACHINETYPES_CONFIG, out); } catch (e) {  } }
     try { window.localStorage.setItem(LS_KEY_MIGRATION_SCM_G0Z426, '1'); } catch (e) {  }
+    return out;
+  }
+  var LS_KEY_MIGRATION_MAKA_G47Z448 = 'cncsim.migration.makaG47z448';
+  function migrateMakaG47Z448(text) {
+    try { if (window.localStorage.getItem(LS_KEY_MIGRATION_MAKA_G47Z448)) return text; } catch (e) { return text; }
+    let out = text;
+    const openTag = '[MACHINETYPE Name="MAKA"]', endTag = '[/MACHINETYPE Name="MAKA"]';
+    const start = out.indexOf(openTag), end = start === -1 ? -1 : out.indexOf(endTag, start);
+    if (start !== -1 && end !== -1 && !/^\s*G47_Z\s*=/im.test(out.slice(start, end))) {
+      const nl = out.indexOf('\r\n') !== -1 ? '\r\n' : '\n';
+      const before = out.slice(0, end), sep = /\r?\n$/.test(before) ? '' : nl;
+      out = before + sep + 'G47_Z=300' + nl + out.slice(end);
+      try { window.localStorage.setItem(LS_KEY_MACHINETYPES_CONFIG, out); } catch (e) {  }
+    }
+    try { window.localStorage.setItem(LS_KEY_MIGRATION_MAKA_G47Z448, '1'); } catch (e) {  }
     return out;
   }
   function migrateBiessePrk414(text) {
@@ -11641,6 +11696,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   }
 
   var motionParkZ = null;
+  var motionG47Z = null;
   var motionOriginLookahead = false;
   function quotedRanges(line) {
     const r = []; let a = -1;
@@ -11695,7 +11751,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       for (let k = 0; k < lines.length; k++) {
         const l = lines[k];
         if (!ORIGIN_RESET_RE.test(l) || tableOLine(startLineIdx + k)) continue;
-        const cm = CNCSwap.computeCommentMask(l, !braceCommentsOff);
+        const cm = CNCSwap.computeCommentMask(l, !braceCommentsOff, !parenCommentsOff);
         AXIS_RE.lastIndex = 0; let mm, any = false;
         while ((mm = AXIS_RE.exec(l))) {
           if (!CNCSwap.isRangeUncommented(cm, mm.index, mm[0].length)) continue;
@@ -11711,8 +11767,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       if (isOriginReset && tableOLine(startLineIdx + i)) continue;
       state.incremental = scanIncremental(line, state.incremental);
       const prevX = state.x + state.offsetX, prevY = state.y + state.offsetY, prevZ = state.z + state.offsetZ;
-      const commentMask = CNCSwap.computeCommentMask(line, !braceCommentsOff);
+      const commentMask = CNCSwap.computeCommentMask(line, !braceCommentsOff, !parenCommentsOff);
       const quoted = line.indexOf('"') !== -1 ? quotedRanges(line) : null;
+      if (motionG47Z != null) {
+        const g4 = /(?<![A-Z])G4([78])(?![0-9])/gi; let gm;
+        while ((gm = g4.exec(line))) if (CNCSwap.isRangeUncommented(commentMask, gm.index, gm[0].length)) state.g47 = gm[1] === '7';
+      } else state.g47 = false;
       AXIS_RE.lastIndex = 0;
       let m, found = false;
       while ((m = AXIS_RE.exec(line))) {
@@ -11724,6 +11784,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         const val = parseFloat(m[2] !== undefined ? m[2] : m[4]);
         if (isOriginReset && (axis === 'x' || axis === 'y' || axis === 'z')) {
           state['offset' + axis.toUpperCase()] = val;
+        } else if (state.g47 && axis === 'z') {
+          state.z = motionG47Z + val - state.offsetZ;
         } else if (state.incremental && (axis === 'x' || axis === 'y' || axis === 'z')) {
           state[axis] = state[axis] + val;
         } else {
@@ -11734,6 +11796,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       if (motionParkZ != null && !isOriginReset) {
         const pk = /\bZ\s*=\s*PRK\b/i.exec(line);
         if (pk && CNCSwap.isRangeUncommented(commentMask, pk.index, pk[0].length)) { state.z = motionParkZ - state.offsetZ; found = true; usedAxes.add('Z'); }
+      }
+      if (state.g47 && !isOriginReset) {
+        const zp = /\bZ\s*:\s*P\d+\s*([+-]\s*\d+(?:\.\d*)?)?/i.exec(line);
+        if (zp && CNCSwap.isRangeUncommented(commentMask, zp.index, zp[0].length)) { state.z = motionG47Z + (zp[1] ? parseFloat(zp[1].replace(/\s+/g, '')) : 0) - state.offsetZ; found = true; usedAxes.add('Z'); }
       }
       state.rapid = scanRapid(line, state.rapid);
       FEED_RE.lastIndex = 0;
@@ -14579,6 +14645,14 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   })();
 
   const CHANGELOG_ENTRIES = [
+    { release: 448, version: '26.12.31', date: '09.12.2026', items: [
+      { de: 'Maschinentypen: G47 (Robot aus) bis G48 fährt Z in der Maschinen-Sicherheitsposition – neuer Parameter „G47_Z=“ (Werkstückoberkante + Wert, MAKA: 300). „G1 G47 Z-30“ = 30 mm darunter, „Z:P…-1“ = 1 mm darunter.',
+        en: 'Machine types: G47 (robot off) up to G48 moves Z in the machine safety position – new parameter "G47_Z=" (workpiece top + value, MAKA: 300). "G1 G47 Z-30" = 30 mm below, "Z:P…-1" = 1 mm below.' },
+      { de: 'Austausch über Maschinentypen: Text in runden Klammern (Kommentar, z. B. „( HANDLAUF B )“) wird nicht mehr getauscht und nicht als Bewegung gelesen – außer bei Maschinentypen, deren Regeln selbst Klammern enthalten.',
+        en: 'Replacement via machine types: text in round brackets (comment, e.g. "( HANDLAUF B )") is no longer replaced or read as a movement – except for machine types whose rules contain brackets themselves.' },
+      { de: 'Arbeitsgangnamen: „*“ als Platzhalter (z. B. „D*bel“, „Innen (kleiner Radius)*“) – dann wird der Name aus dem Programm angezeigt. Klammern, Leerzeichen um „/“ und ä/ae, ß/ss zählen beim Vergleich nicht.',
+        en: 'Processing step names: "*" as wildcard (e.g. "D*bel", "Innen (kleiner Radius)*") – the name from the program is then shown. Brackets, spaces around "/" and ä/ae, ß/ss are ignored when comparing.' },
+    ] },
     { release: 447, version: '26.12.30', date: '09.12.2026', items: [
       { de: 'Abtragsimulation: Gutteile liegen in der Ablage vor dem Tisch, Restteile (Abfall) jetzt hinter dem Tisch – je eine Reihe ab links.',
         en: 'Removal simulation: good parts lie in the storage area in front of the table, offcuts (waste) now behind the table – one row each starting on the left.' },
@@ -15807,6 +15881,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   }
 
   let braceCommentsOff = false;
+  let parenCommentsOff = false;
   const BIESSE_CIX_NAME = 'Biesse CIX';
   let lastBiesseCixRemoved = 0;
   function trimBiesseCixPreamble(text) {
@@ -16039,7 +16114,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function isScmFamilyName(name) { return /^scm/i.test(String(name || '').trim()); }
   function isScmAbsolutName(name) { return /^scm\s+absolut$/i.test(String(name || '').trim()); }
   function isScmMovepartName(name) { return /^scm\s+movepart$/i.test(String(name || '').trim()); }
-  function machineCalcOpts(mt) { return { hAsZ: !!(mt && isScmFamilyName(mt.name)), ijAbsolute: !!(mt && mt.ijMode === 'absolute') }; }
+  function machineCalcOpts(mt) { return { hAsZ: !!(mt && isScmFamilyName(mt.name)), ijAbsolute: !!(mt && mt.ijMode === 'absolute'), parenIsComment: !(mt && CNCSwap.rulesUseParensAsCode(mt.switchRules)) }; }
   var calcMissingWarnedFor = null;
   function displayCurrentProgram() {
     if (rawProgramText == null) return;
@@ -16055,6 +16130,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       : null;
     let text = rawProgramText;
     braceCommentsOff = !!(activeMt && CNCSwap.rulesUseBracesAsCode(activeMt.switchRules));
+    parenCommentsOff = !!(activeMt && CNCSwap.rulesUseParensAsCode(activeMt.switchRules));
     if (activeMt) {
       if (activeMt.switchRules.length) text = applySwapRules(text, activeMt.switchRules);
       const calcOpts = machineCalcOpts(activeMt);
@@ -16667,6 +16743,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const activeChiralityFlip = CNCSwap.computeArcChiralityFlip(activeMtForIJ && activeMtForIJ.calcRules);
     const activeCornerRadiusMarkerRegex = buildCornerRadiusMarkerRegex(activeMtForIJ && activeMtForIJ.cornerRadiusMarker);
     motionParkZ = activeMtForIJ && typeof activeMtForIJ.prk === 'number' && isFinite(activeMtForIJ.prk) ? materialTopZ() + activeMtForIJ.prk : null;
+    motionG47Z = activeMtForIJ && typeof activeMtForIJ.g47Z === 'number' && isFinite(activeMtForIJ.g47Z) ? materialTopZ() + activeMtForIJ.g47Z : null;
     motionOriginLookahead = !!(activeMtForIJ && isBiesseTableName(activeMtForIJ.name));
     return { activeIJMode, activeChiralityFlip, activeCornerRadiusMarkerRegex, activeMt: activeMtForIJ };
   }
@@ -16825,9 +16902,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const mt = mtName && mtName.toLowerCase() !== 'iso' ? machineTypes.find(m => m.name.toLowerCase() === mtName.toLowerCase()) : null;
     let raw = rawText;
     if (mtName === BIESSE_CIX_NAME) raw = trimBiesseCixPreamble(raw).text;
-    const prevBrace = braceCommentsOff;
+    const prevBrace = braceCommentsOff, prevParen = parenCommentsOff;
     try {
       braceCommentsOff = !!(mt && CNCSwap.rulesUseBracesAsCode(mt.switchRules));
+      parenCommentsOff = !!(mt && CNCSwap.rulesUseParensAsCode(mt.switchRules));
       let text = raw;
       if (mt) {
         if (mt.switchRules.length) text = applySwapRules(text, mt.switchRules);
@@ -16835,7 +16913,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       }
       const cur = CNCParser.parse(text, raw, opNameList);
       return { res: computeApproxMillingTime(cur), ops: countDetectedOps(cur) };
-    } finally { braceCommentsOff = prevBrace; }
+    } finally { braceCommentsOff = prevBrace; parenCommentsOff = prevParen; }
   }
   function computeListMillingTime() {
     if (programList.length < 2) return { ok: false };
