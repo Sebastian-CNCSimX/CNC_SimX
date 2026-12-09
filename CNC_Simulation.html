@@ -9557,7 +9557,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 448;
+  const APP_RELEASE_NUMBER = 449;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9566,8 +9566,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '09.12.2026, 10:11 Uhr';
-  const APP_VERSION = '26.12.31';
+  const APP_RELEASE_TIMESTAMP = '09.12.2026, 12:34 Uhr';
+  const APP_VERSION = '26.12.32';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -11424,10 +11424,14 @@ Köpfe sägen
 Koepfe saegen
 Bohrungen horizontal
 Koepfe fraesen
+*Innen*kleiner*Radius*
+*Au*en*gro*er*Radius*
 `;
   // SIM_SAVE:OPNAMES_DEFAULT:END
   const OPNAMES_ADDED_331 = ['Zapfen', 'Köpfe sägen', 'Koepfe saegen', 'Bohrungen horizontal', 'Koepfe fraesen'];
   const LS_KEY_OPNAMES_MIG331 = 'cncsim.migration.opNames331';
+  const OPNAMES_ADDED_449 = ['*Innen*kleiner*Radius*', '*Au*en*gro*er*Radius*'];
+  const LS_KEY_OPNAMES_MIG449 = 'cncsim.migration.opNames449';
 
   function parseOpNameList(text) {
     const seen = new Set();
@@ -11450,6 +11454,12 @@ Koepfe fraesen
         const add = OPNAMES_ADDED_331.filter(n => !have.has(n));
         if (add.length) { saved = saved.replace(/\s*$/, '') + '\n' + add.join('\n') + '\n'; window.localStorage.setItem(LS_KEY_OPNAMES, saved); }
         window.localStorage.setItem(LS_KEY_OPNAMES_MIG331, '1');
+      }
+      if (saved != null && window.localStorage.getItem(LS_KEY_OPNAMES_MIG449) == null) {
+        const have = new Set(saved.split(/\r?\n/).map(t => t.trim()));
+        const add = OPNAMES_ADDED_449.filter(n => !have.has(n));
+        if (add.length) { saved = saved.replace(/\s*$/, '') + '\n' + add.join('\n') + '\n'; window.localStorage.setItem(LS_KEY_OPNAMES, saved); }
+        window.localStorage.setItem(LS_KEY_OPNAMES_MIG449, '1');
       }
       return saved != null ? saved : DEFAULT_OPNAME_TEXT;
     } catch (e) {
@@ -14645,6 +14655,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   })();
 
   const CHANGELOG_ENTRIES = [
+    { release: 449, version: '26.12.32', date: '09.12.2026', items: [
+      { de: 'Arbeitsgangnamen: Die Vorgabeliste enthält jetzt „*Innen*kleiner*Radius*“ und „*Au*en*gro*er*Radius*“ – damit werden alle Arbeitsgänge für Innen- und Außenseite (kleiner/großer Radius) erkannt und mit ihrem Namen aus dem Programm angezeigt. Eigene Listen bekommen die beiden Einträge unten angehängt.',
+        en: 'Processing step names: the default list now contains "*Innen*kleiner*Radius*" and "*Au*en*gro*er*Radius*" – all inner/outer side steps (small/large radius) are recognised and shown with their name from the program. Own lists get the two entries appended at the bottom.' },
+    ] },
     { release: 448, version: '26.12.31', date: '09.12.2026', items: [
       { de: 'Maschinentypen: G47 (Robot aus) bis G48 fährt Z in der Maschinen-Sicherheitsposition – neuer Parameter „G47_Z=“ (Werkstückoberkante + Wert, MAKA: 300). „G1 G47 Z-30“ = 30 mm darunter, „Z:P…-1“ = 1 mm darunter.',
         en: 'Machine types: G47 (robot off) up to G48 moves Z in the machine safety position – new parameter "G47_Z=" (workpiece top + value, MAKA: 300). "G1 G47 Z-30" = 30 mm below, "Z:P…-1" = 1 mm below.' },
