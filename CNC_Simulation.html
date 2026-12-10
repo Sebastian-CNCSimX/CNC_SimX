@@ -3156,6 +3156,9 @@
 <h4>„Werkzeug benutzen, wenn im Programm steht …“</h4>
 <p>Ein Text je Zeile. Verglichen wird die ganze Programmzeile (auch Kommentare) ohne Satznummer <code>N…</code> und ohne Leerzeichen am Rand. Ohne <code>*</code> muss die Zeile genau so lauten, <code>*</code> steht für beliebigen Text, z. B. <code>*T2M6*</code> oder <code>*ST1="SCHRUPP_16"*</code>. Groß-/Kleinschreibung zählt nicht, <code>_</code> und <code>-</code> schon.</p>
 <p>Derselbe Text darf nur bei einem Werkzeug stehen (sonst lässt sich nicht speichern). Passt eine Zeile über <code>*</code> zu zwei Werkzeugen, gilt das obere der Liste (mit Hinweis). „Kopieren“ übernimmt die Texte nicht. Der Austausch wirkt beim Laden und sofort nach dem Speichern.</p>
+
+<h4>Werkzeugtabellen (Kunden)</h4>
+<p>Jeder Kunde kann eine eigene Werkzeugtabelle haben (Zeile „Werkzeugtabelle“ über der Liste). „Werkzeugtabelle laden …“ liest eine Compass-Werkzeugtabelle ein; Werkzeuge, deren Art die Simulation noch nicht kennt, werden mit Meldung übersprungen. Je Tabelle gibt es ein Schema für den Werkzeugwechsel, z. B. <code>*T{T}M6*</code> – <code>{T}</code> steht für die T-Nr. des Werkzeugs. Beim Laden eines Programms wird die Tabelle zusammen mit dem Maschinentyp gewählt: Dann gelten nur ihre Werkzeuge (Stufe 3), die übrige Werkzeugliste wird nicht benutzt. Fehlt eine T-Nr. in der Tabelle, kommt ein Hinweis. „Exportieren“/„Importieren“ gibt eine Tabelle an eine andere Simulation weiter.</p>
 <h4>Zeichen in der Liste</h4>
 <table>
 <tr><td><code>(*)</code></td><td>Werkzeugprofil über DXF</td></tr>
@@ -3177,6 +3180,8 @@
 <h4>"Use tool when the program contains …"</h4>
 <p>One text per line. The whole program line is compared (comments included), without the block number <code>N…</code> and without spaces at the edges. Without <code>*</code> the line must match exactly, <code>*</code> stands for any text, e.g. <code>*T2M6*</code> or <code>*ST1="SCHRUPP_16"*</code>. Upper/lower case does not matter, <code>_</code> and <code>-</code> do.</p>
 <p>The same text may only be set for one tool (otherwise saving is not possible). If a line matches two tools via <code>*</code>, the one higher in the list applies (with a hint). "Copy" does not take over the texts. The swap applies when loading and immediately after saving.</p>
+<h4>Tool tables (customers)</h4>
+<p>Each customer can have their own tool table (row "Tool table" above the list). "Load tool table …" reads a Compass tool table; tools whose type the simulation does not know yet are skipped with a message. Each table has one tool change scheme, e.g. <code>*T{T}M6*</code> – <code>{T}</code> stands for the T no. of the tool. When loading a program, the table is selected together with the machine type: then only its tools apply (level 3), the rest of the tool list is not used. If a T no. is missing in the table, a hint appears. "Export"/"Import" passes a table on to another simulation.</p>
 <h4>Marks in the list</h4>
 <table>
 <tr><td><code>(*)</code></td><td>Tool profile via DXF</td></tr>
@@ -3375,12 +3380,29 @@ IJMODE=absolute
   </div>
 </div>
 
+<div class="paste-panel" id="toolTableImportPanel">
+  <div class="paste-card wide" style="max-width:1000px">
+    <h3 data-i18n-en="Load tool table">Werkzeugtabelle laden</h3>
+    <p class="panel-hint" id="toolTableImportFile"></p>
+    <label style="display:flex;gap:10px;align-items:center;margin:8px 0"><span style="font-weight:600" data-i18n-en="Name of the tool table">Name der Werkzeugtabelle</span>
+      <input type="text" id="toolTableImportName" class="filename-input" maxlength="80" style="width:320px"></label>
+    <div id="toolTableImportList" style="max-height:46vh;overflow:auto"></div>
+    <div class="paste-actions">
+      <button class="btn ghost" id="btnToolTableImportCancel" type="button" data-i18n-en="Cancel">Abbrechen</button>
+      <button class="btn primary" id="btnToolTableImportOk" type="button"></button>
+    </div>
+  </div>
+</div>
 <div class="paste-panel" id="machineTypePromptPanel">
   <div class="paste-card">
     <h3 data-i18n-en="Select machine type">Maschinentyp auswählen</h3>
     <p class="panel-hint" id="machineTypePromptFile"></p>
     <label class="tool-data-field"><span data-i18n-en="Machine type">Maschinentyp</span>
       <select id="machineTypePromptSelect" class="filename-input"></select>
+    </label>
+    
+    <label class="tool-data-field" id="machineTypePromptToolTableRow" hidden><span data-i18n-en="Tool table">Werkzeugtabelle</span>
+      <select id="machineTypePromptToolTable" class="filename-input"></select>
     </label>
     <p class="panel-hint" id="machineTypePromptHint"></p>
     <div class="paste-actions">
@@ -9610,7 +9632,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 452;
+  const APP_RELEASE_NUMBER = 453;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9619,8 +9641,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '10.12.2026, 14:45 Uhr';
-  const APP_VERSION = '26.12.35';
+  const APP_RELEASE_TIMESTAMP = '10.12.2026, 16:42 Uhr';
+  const APP_VERSION = '26.12.36';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -10954,6 +10976,9 @@ FEED_SCALE=1
       lengthRef: lengthRef, radiusRef: radiusRef,
       param: param || undefined, fixed: !!(param && raw.fixed),
       swap: (function () { const sw = normalizeToolSwapList(raw.swap); return sw.length ? sw : undefined; })(),
+      tableId: typeof raw.tableId === 'string' && raw.tableId ? raw.tableId : undefined,
+      tnr: (function () { const n = Number(raw.tnr); return Number.isInteger(n) && n > 0 ? n : undefined; })(),
+      bem: typeof raw.bem === 'string' && raw.bem.trim() ? raw.bem.trim() : undefined,
       createdAt: Number.isFinite(createdAt) ? createdAt : now,
       updatedAt: Number.isFinite(updatedAt) ? updatedAt : now
     };
@@ -11010,7 +11035,7 @@ FEED_SCALE=1
     else {
       const oldName = toolDxfProfiles[idx].name;
       toolDxfProfiles[idx] = normalized;
-      updateProfileMarkersForRename('tool', oldName, normalized.name);
+      if (!normalized.tableId) updateProfileMarkersForRename('tool', oldName, normalized.name);
     }
     persistToolDxfProfiles(toolDxfProfiles);
     return normalized;
@@ -11056,7 +11081,8 @@ FEED_SCALE=1
       scale: p.scale,
       lengthRef: p.lengthRef,
       radiusRef: p.radiusRef,
-      param: p.param ? JSON.parse(JSON.stringify(p.param)) : undefined
+      param: p.param ? JSON.parse(JSON.stringify(p.param)) : undefined,
+      tableId: p.tableId, bem: p.bem
     });
   }
 
@@ -11287,9 +11313,10 @@ FEED_SCALE=1
     const i = toolInfoFromEntry(entry);
     return i ? { length: i.length, radius: i.radius } : { length: null, radius: null };
   }
-  function findToolEntryByName(name) {
+  function findToolEntryByName(name, tid) {
     const lower = normalizeProfileName(name).toLowerCase();
-    return toolDxfProfiles.find(p => p.name.toLowerCase() === lower) || null;
+    const scope = tid === undefined ? activeToolScopeId() : (tid || null);
+    return toolDxfProfiles.find(p => (p.tableId || null) === scope && p.name.toLowerCase() === lower) || null;
   }
   function resolveToolNameMarker(value) {
     let nm = String(value == null ? '' : value).split('//')[0].trim();
@@ -11302,9 +11329,12 @@ FEED_SCALE=1
       const spec = parseParamToolName(norm);
       const looksLikeName = /^[A-Za-zÄÖÜäöüß]+_/.test(norm);
       if (!spec) return looksLikeName ? { error: 'unknown', name: nm } : { error: 'ignore' };
-      entry = saveToolDxfProfile({ name: norm, param: spec, dxfText: '' });
-      if (!entry) return { error: 'unknown', name: nm };
-      paramToolsAddedFromProgram.push(entry.name);
+      entry = activeToolScopeId() ? findToolEntryByName(norm, null) : null;
+      if (!entry) {
+        entry = saveToolDxfProfile({ name: norm, param: spec, dxfText: '' });
+        if (!entry) return { error: 'unknown', name: nm };
+        paramToolsAddedFromProgram.push(entry.name);
+      }
     }
     return toolInfoFromEntry(entry) || { error: 'unknown', name: nm };
   }
@@ -11318,10 +11348,187 @@ FEED_SCALE=1
       const ex = toolDxfProfiles.find(p => p.id === id);
       if (ex) { if (!ex.fixed) { ex.fixed = true; changed = true; } return; }
       const n = normalizeToolDxfProfile({ id: id, name: paramToolName(spec), param: spec, dxfText: '', fixed: true });
-      if (n && !findToolEntryByName(n.name)) { toolDxfProfiles.push(n); changed = true; }
+      if (n && !findToolEntryByName(n.name, null)) { toolDxfProfiles.push(n); changed = true; }
     });
     if (changed) persistToolDxfProfiles(toolDxfProfiles);
   }
+  const LS_KEY_TOOL_TABLES = 'cncsim.toolTables', LS_KEY_ACTIVE_TOOL_TABLE = 'cncsim.activeToolTable';
+  var toolTables = [], activeToolTableId = null;
+  function normalizeToolTable(raw) {
+    if (!raw || typeof raw !== 'object' || typeof raw.id !== 'string' || !raw.id) return null;
+    const name = String(raw.name == null ? '' : raw.name).trim();
+    if (!name) return null;
+    return { id: raw.id, name: name, schema: String(raw.schema == null ? '' : raw.schema).trim() };
+  }
+  function toolTableById(id) { return id ? (toolTables.find(t => t.id === id) || null) : null; }
+  function toolTableByName(name) { const l = String(name == null ? '' : name).trim().toLowerCase(); return toolTables.find(t => t.name.toLowerCase() === l) || null; }
+  function loadToolTables() {
+    try { const d = JSON.parse(window.localStorage.getItem(LS_KEY_TOOL_TABLES) || '[]'); toolTables = Array.isArray(d) ? d.map(normalizeToolTable).filter(Boolean) : []; } catch (e) { toolTables = []; }
+    try { activeToolTableId = window.localStorage.getItem(LS_KEY_ACTIVE_TOOL_TABLE) || null; } catch (e) { activeToolTableId = null; }
+    if (!toolTableById(activeToolTableId)) activeToolTableId = null;
+  }
+  function persistToolTables() {
+    try { window.localStorage.setItem(LS_KEY_TOOL_TABLES, JSON.stringify(toolTables)); } catch (e) {  }
+  }
+  function setActiveToolTable(id) {
+    activeToolTableId = toolTableById(id) ? id : null;
+    try { if (activeToolTableId) window.localStorage.setItem(LS_KEY_ACTIVE_TOOL_TABLE, activeToolTableId); else window.localStorage.removeItem(LS_KEY_ACTIVE_TOOL_TABLE); } catch (e) {  }
+  }
+  function activeToolScopeId() { return toolTableById(activeToolTableId) ? activeToolTableId : null; }
+  function toolScopeEntries(tid) { tid = tid || null; return toolDxfProfiles.filter(p => (p.tableId || null) === tid); }
+  function createToolTable(name, schema) {
+    const t = normalizeToolTable({ id: 'tt_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8), name: name, schema: schema || '' });
+    if (!t) return null;
+    toolTables.push(t);
+    persistToolTables();
+    return t;
+  }
+  function clearToolTableEntries(id) { toolDxfProfiles = toolDxfProfiles.filter(p => p.tableId !== id); persistToolDxfProfiles(toolDxfProfiles); }
+  function deleteToolTable(id) {
+    toolTables = toolTables.filter(t => t.id !== id);
+    persistToolTables();
+    clearToolTableEntries(id);
+    if (activeToolTableId === id) setActiveToolTable(null);
+  }
+  function parseToolTnr(s) {
+    const t = String(s == null ? '' : s).trim();
+    if (!t) return null;
+    const m = /^T?\s*(\d{1,6})$/i.exec(t);
+    return m && +m[1] > 0 ? +m[1] : NaN;
+  }
+  function toolTableSchemaText(schema, tnr) { return String(schema || '').replace(/\{T\}/gi, String(tnr)); }
+  function toolTableSchemaInfo(tid) {
+    const t = toolTableById(tid);
+    if (!t || !/\{T\}/i.test(t.schema)) return null;
+    const body = t.schema.toLowerCase().split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*').replace(/\\\{t\\\}/g, '(\\d+)');
+    let re;
+    try { re = new RegExp('^' + body + '$'); } catch (e) { return null; }
+    return { re: re, table: t, tnrs: new Set(toolScopeEntries(tid).filter(p => p.tnr).map(p => p.tnr)) };
+  }
+  async function decodeCompassToolTable(buf) {
+    const b = new Uint8Array(buf), dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    const fail = () => { throw new Error('format'); };
+    const txt = (d, q) => { const n = d.getUint32(q + 2, true); let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(d.getUint16(q + 6 + 2 * i, true)); return { s: s, end: q + 6 + 2 * n }; };
+    if (b.length < 40 || b[0] !== 0x4B || b[1] !== 0x41) fail();
+    const head = txt(dv, 0);
+    if (head.s !== '## CSWerkzeugtabelle ##') fail();
+    const p = head.end;
+    if (b[p] !== 0x58 || b[p + 1] !== 0x55) fail();
+    const packed = dv.getUint32(p + 2, true) - 4, plain = dv.getUint32(p + 6, true);
+    if (typeof DecompressionStream !== 'function') throw new Error('inflate');
+    const ds = new Blob([b.slice(p + 10, p + 10 + packed)]).stream().pipeThrough(new DecompressionStream('deflate'));
+    const d8 = new Uint8Array(await new Response(ds).arrayBuffer());
+    if (d8.length !== plain) fail();
+    const d = new DataView(d8.buffer);
+    const root = [], stack = [root];
+    let q = 0;
+    while (q < d8.length) {
+      const c = d8[q], cur = stack[stack.length - 1];
+      if (c === 0x55) { cur.push({ t: 'U', v: d.getUint32(q + 1, true) }); q += 5; }
+      else if (c === 0x41) { cur.push({ t: 'A', v: d.getInt32(q + 1, true) }); q += 5; }
+      else if (c === 0x44) { cur.push({ t: 'D', v: d.getFloat64(q + 1, true) }); q += 9; }
+      else if (c === 0x42) { cur.push({ t: 'B', v: d8[q + 1] !== 0 }); q += 2; }
+      else if (c === 0x4B && d8[q + 1] === 0x41) { const k = txt(d, q); cur.push({ t: 'K', v: k.s }); q = k.end; }
+      else if (c === 0x58 && d8[q + 1] === 0x55) q += 6 + d.getUint32(q + 2, true);
+      else if (c === 0x6F) { const g = []; cur.push({ t: 'G', v: g }); stack.push(g); q++; }
+      else if (c === 0x4F) { if (stack.length > 1) stack.pop(); q++; }
+      else if (c === 0x45 && q === d8.length - 1) q++;
+      else fail();
+    }
+    const g0 = root.find(x => x.t === 'G'), g1 = g0 && g0.v.find(x => x.t === 'G');
+    if (!g1) fail();
+    const cm = x => Math.round(x * 10 * 1000) / 1000;
+    return g1.v.filter(x => x.t === 'G' && x.v.length > 10 && x.v[0].t === 'A' && x.v[1].t === 'A').map(x => {
+      const f = x.v, o = f[7] && f[7].v === true ? 3 : 0;
+      const num = i => f[i] && f[i].t === 'D' ? cm(f[i].v) : NaN;
+      const blk = o && f[10] && f[10].t === 'G' ? f[10].v.slice(2).map(y => y.t === 'D' ? cm(y.v) : y.v) : [];
+      return { nr: f[0].v, typ: f[1].v, radius: num(2), laenge: num(3), bem: f[6] && f[6].t === 'K' ? f[6].v : '', schaftradius: num(24 + o), block: blk };
+    });
+  }
+  const COMPASS_TOOL_TYPES = { 1: 'Schruppfräser', 2: 'Schlichtfräser', 3: 'Säge', 4: 'Profilierer', 5: 'Bohrer', 6: 'Schleifer', 7: 'Falzkopf', 8: 'Lamellofräser', 9: 'Trommelfräser', 10: 'Omega-Profilfräser', 11: 'Zapfenfräser', 12: 'Doppelfasefräser', 13: 'Diskusfräser', 14: 'Gewindeschneider', 15: 'Kegelfräser', 16: 'Minizinkenfräser', 17: 'Kugelfräser', 18: 'Schlosskastenfräser', 19: 'Castorfräser', 20: 'Schwalbenschwanzfräser', 21: 'Kettenstemmer', 22: 'Sonstiges', 23: 'Schruppfräser in 90°-Winkelaggregat', 24: 'Scheibenfräser', 25: 'Scheibenfräser in 90°-Winkelaggregat', 26: 'Unterflurbohrer', 27: 'Säge für Tenso' };
+  function compassToolTypeName(typ) { return COMPASS_TOOL_TYPES[typ] || T('Typ ' + typ, 'type ' + typ); }
+  function compassToolSpec(w) {
+    const D = 2 * w.radius, L = w.laenge, S = 2 * w.schaftradius, k = w.block || [];
+    let raw = null;
+    switch (w.typ) {
+      case 5: raw = { type: 'Bohrer', v: { D: D, L: L } }; break;
+      case 17: raw = { type: 'Kugelfräser', v: { D: D, L: L } }; break;
+      case 2: raw = { type: 'Schlichtfräser', v: { D: D, L: L } }; break;
+      case 1: raw = { type: 'Schruppfräser', v: { D: D, L: L } }; break;
+      case 18: raw = { type: 'Schlosskastenfräser', v: { D: D, L: L } }; break;
+      case 19: raw = { type: 'Castorfräser', v: { DS: S, L: L, DB: D, LB: k[0] } }; break;
+      case 15: { const H = k[0], WU = Math.atan(D / 2 / H) * 180 / Math.PI; raw = { type: 'Kegelfräser', v: { DS: Math.min(S, D), L: L, DK: D, H: H, WU: WU, WO: 90 - WU } }; break; }
+      case 3: raw = { type: 'Säge', v: { D: D, B: k[0], DS: S, L: L } }; break;
+      default: return { error: 'type' };
+    }
+    const spec = normalizeParamToolSpec(raw);
+    if (!spec || paramToolErrors(spec).length) return { error: 'dims' };
+    return { spec: spec };
+  }
+  const TOOL_TABLE_EXPORT_KEYS = ['name', 'param', 'dxfText', 'mainProfile', 'alternateProfile', 'wasClosedLoop', 'usedAlternate', 'scale', 'lengthRef', 'radiusRef', 'swap', 'tnr', 'bem'];
+  function buildToolTableExport(id) {
+    const t = toolTableById(id);
+    if (!t) return null;
+    return JSON.stringify({ format: 'CNCSimX-Werkzeugtabelle', version: 1, name: t.name, schema: t.schema,
+      tools: toolScopeEntries(id).map(e => { const o = {}; TOOL_TABLE_EXPORT_KEYS.forEach(k => { if (e[k] !== undefined) o[k] = e[k]; }); return o; }) }, null, 1);
+  }
+  function parseToolTableExport(text) {
+    let o;
+    try { o = JSON.parse(text); } catch (e) { return null; }
+    if (!o || o.format !== 'CNCSimX-Werkzeugtabelle' || !Array.isArray(o.tools) || !String(o.name == null ? '' : o.name).trim()) return null;
+    return { name: String(o.name).trim(), schema: String(o.schema == null ? '' : o.schema), tools: o.tools.filter(x => x && typeof x === 'object') };
+  }
+  function storeToolTable(name, schema, tools) {
+    let t = toolTableByName(name);
+    if (t) {
+      if (!window.confirm(T('Die Werkzeugtabelle „' + t.name + '“ gibt es schon. Ersetzen? Ihre Werkzeuge werden durch die neuen ersetzt.',
+        'The tool table "' + t.name + '" already exists. Replace it? Its tools are replaced by the new ones.'))) return null;
+      clearToolTableEntries(t.id);
+      if (String(schema || '').trim()) { t.schema = String(schema).trim(); persistToolTables(); }
+    } else t = createToolTable(name, schema);
+    if (!t) return null;
+    const seen = new Set();
+    let n = 0;
+    tools.forEach(x => {
+      const e = Object.assign({}, x, { id: null, tableId: t.id, fixed: false, createdAt: undefined });
+      const nr = parseToolTnr(e.tnr);
+      e.tnr = nr && !seen.has(nr) ? nr : undefined;
+      const s = saveToolDxfProfile(e);
+      if (s) { n++; if (s.tnr) seen.add(s.tnr); }
+    });
+    return { table: t, count: n };
+  }
+  async function saveTextFileAs(fileName, text) {
+    if (typeof window.showSaveFilePicker === 'function') {
+      try {
+        const handle = await window.showSaveFilePicker({ suggestedName: fileName, types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }] });
+        const w = await handle.createWritable();
+        await w.write(text);
+        await w.close();
+        return;
+      } catch (err) { if (err && err.name === 'AbortError') return; }
+    }
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = fileName;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function fillToolTablePromptSelect(show) {
+    const row = el('machineTypePromptToolTableRow'), sel = el('machineTypePromptToolTable');
+    if (!row || !sel) return;
+    row.hidden = !show || !toolTables.length;
+    sel.innerHTML = '<option value="">' + escapeHtml(T('– keine (Werkzeugliste) –', '– none (tool list) –')) + '</option>' +
+      toolTables.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).map(t => '<option value="' + escapeHtml(t.id) + '">' + escapeHtml(t.name) + '</option>').join('');
+    sel.value = activeToolScopeId() || '';
+  }
+  window.__toolTables = {
+    list: () => toolTables.map(t => Object.assign({}, t)),
+    active: () => activeToolScopeId(),
+    entries: tid => toolScopeEntries(tid).map(e => ({ id: e.id, name: e.name, tnr: e.tnr || null, bem: e.bem || null, param: e.param ? JSON.parse(JSON.stringify(e.param)) : null, swap: e.swap || null })),
+    schemaText: toolTableSchemaText,
+    exportText: id => buildToolTableExport(id)
+  };
   function normalizeToolSwapList(raw) {
     const src = Array.isArray(raw) ? raw : (typeof raw === 'string' ? raw.split(/\r?\n/) : []);
     const out = [], seen = new Set();
@@ -11331,10 +11538,17 @@ FEED_SCALE=1
   function toolSwapLineKey(line) { return String(line == null ? '' : line).replace(/^\s*N\d+\s*/i, '').trim().toLowerCase(); }
   function toolSwapPatterns() {
     const out = [];
-    toolDxfProfiles.forEach(e => (e.swap || []).forEach(t => {
+    const add = (t, e) => {
       const body = t.toLowerCase().split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*');
       try { out.push({ re: new RegExp('^' + body + '$'), text: t, entry: e }); } catch (err) {  }
-    }));
+    };
+    const tid = activeToolScopeId(), tab = toolTableById(tid);
+    let list = toolScopeEntries(tid);
+    if (tab) list = list.slice().sort((a, b) => (a.tnr || 1e9) - (b.tnr || 1e9));
+    list.forEach(e => {
+      if (tab && e.tnr && /\{T\}/i.test(tab.schema)) add(toolTableSchemaText(tab.schema, e.tnr), e);
+      (e.swap || []).forEach(t => add(t, e));
+    });
     return out;
   }
   function toolSwapMatch(line, pats) {
@@ -11349,27 +11563,28 @@ FEED_SCALE=1
     }
     return hit;
   }
-  function toolSwapDuplicate(list, selfId) {
+  function toolSwapDuplicate(list, selfId, tid) {
+    const scope = toolScopeEntries(tid);
     for (const t of list) {
       const k = t.toLowerCase();
-      const o = toolDxfProfiles.find(e => e.id !== selfId && (e.swap || []).some(s => s.toLowerCase() === k));
+      const o = scope.find(e => e.id !== selfId && (e.swap || []).some(s => s.toLowerCase() === k));
       if (o) return { text: t, entry: o };
     }
     return null;
   }
-  function toolSwapSig(list) { return JSON.stringify((list || []).filter(e => e.swap && e.swap.length).map(e => [e.id, e.swap])); }
+  function toolSwapSig(list) { const tid = activeToolScopeId(), tab = toolTableById(tid); return JSON.stringify([tid, tab ? tab.schema : '', (list || []).filter(e => (e.swap && e.swap.length) || (tid && e.tableId === tid)).map(e => [e.id, e.swap, e.tnr || 0])]); }
   var toolSwapSigShown = null;
   window.__toolSwap = {
     key: toolSwapLineKey,
     match: line => { const h = toolSwapMatch(line, toolSwapPatterns()); return h ? { name: h.entry.name, text: h.text, other: h.other ? h.other.name : null } : null; },
-    duplicate: (list, selfId) => { const d = toolSwapDuplicate(normalizeToolSwapList(list), selfId || null); return d ? { text: d.text, name: d.entry.name } : null; }
+    duplicate: (list, selfId, tid) => { const d = toolSwapDuplicate(normalizeToolSwapList(list), selfId || null, tid || null); return d ? { text: d.text, name: d.entry.name } : null; }
   };
   var toolSwapLoadDupes = [];
   function dedupeToolSwapLists(list) {
     const seen = new Map(), out = [];
     list.forEach(e => {
       if (!e || !e.swap) return;
-      e.swap = e.swap.filter(t => { const k = t.toLowerCase(), o = seen.get(k); if (o && o !== e) { out.push({ text: t, name: e.name, keep: o.name }); return false; } seen.set(k, e); return true; });
+      e.swap = e.swap.filter(t => { const k = (e.tableId || '') + '|' + t.toLowerCase(), o = seen.get(k); if (o && o !== e) { out.push({ text: t, name: e.name, keep: o.name }); return false; } seen.set(k, e); return true; });
       if (!e.swap.length) e.swap = undefined;
     });
     return out;
@@ -13135,6 +13350,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     el('machineTypePromptHint').textContent = detected
       ? T('Erkannter Maschinentyp: ' + suggestion + '. Mit Ok wird der CNC-Code an diesen Maschinentyp angepasst.', 'Detected machine type: ' + suggestion + '. Ok adapts the CNC code to this machine type.')
       : T('Kein Maschinentyp erkannt - bitte auswählen. Mit Ok wird der CNC-Code an den gewählten Maschinentyp angepasst.', 'No machine type detected - please select one. Ok adapts the CNC code to the selected machine type.');
+    fillToolTablePromptSelect(!finishedMtPending);
     machineTypePromptPanel.classList.add('open');
     setTimeout(() => { if (machineTypePromptPanel.classList.contains('open')) machineTypePromptSelect.focus(); }, 0);
   }
@@ -13143,6 +13359,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (finishedMtPending && finishedMtPending.listMode) { const sug = finishedMtPending.mtSuggest; finishedMtPending = null; finishedList.mt = machineTypePromptSelect.value; finishedList.mtDetected = !!sug && sug === finishedList.mt; finishedListOpen(); return; }
     if (finishedMtPending) { const sc = finishedMtPending; finishedMtPending = null; sc.machineType = machineTypePromptSelect.value; sc.mtDetected = !!sc.mtSuggest && sc.mtSuggest === sc.machineType; finishedShow(sc, sc.programFilename); return; }
     if (rawProgramText == null) return;
+    if (!el('machineTypePromptToolTableRow').hidden) setActiveToolTable(el('machineTypePromptToolTable').value);
     machineTypeSelect.value = machineTypePromptSelect.value;
     applyActiveMachineType();
     setTimeout(() => loadWithPartAfterLoad(), 0);
@@ -15068,6 +15285,14 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   })();
 
   const CHANGELOG_ENTRIES = [
+    { release: 453, version: '26.12.36', date: '10.12.2026', items: [
+      { de: 'Werkzeugtabellen je Kunde: „Werkzeugtabelle laden …“ im Fenster Werkzeugliste liest eine Compass-Werkzeugtabelle ein (Bohrer, Castor-, Kegel-, Kugel-, Schlicht-, Schlosskasten- und Schruppfräser, Säge). Andere Werkzeugarten werden mit Meldung übersprungen.',
+        en: 'Tool tables per customer: "Load tool table …" in the tool list window reads a Compass tool table (drill, castor, cone, ball nose, finishing, lock case and roughing cutter, saw). Other tool types are skipped with a message.' },
+      { de: 'Werkzeugliste: neue Felder T-Nr. und Bemerkung; je Werkzeugtabelle ein Schema für den Werkzeugwechsel (z. B. *T{T}M6*, {T} = T-Nr.). Werkzeugtabellen lassen sich einzeln exportieren und importieren.',
+        en: 'Tool list: new fields T no. and remark; one tool change scheme per tool table (e.g. *T{T}M6*, {T} = T no.). Tool tables can be exported and imported individually.' },
+      { de: 'Beim Laden eines Programms wird neben dem Maschinentyp die Werkzeugtabelle gewählt – ihre Werkzeuge werden sofort eingesetzt.',
+        en: 'When loading a program, the tool table is selected together with the machine type – its tools are used right away.' }
+    ] },
     { release: 452, version: '26.12.35', date: '10.12.2026', items: [
       { de: 'Werkzeugliste: neues Feld „Werkzeug benutzen, wenn im Programm steht …“ (ein Text je Zeile, „*“ = beliebiger Text, z. B. *T2M6*). Steht so eine Zeile im Programm, gilt ab dort bis zum nächsten Werkzeugwechsel dieses Werkzeug – für alle Maschinentypen, auch gegen RADIUS/LENGTH/BLADE. Das Infofenster zeigt jetzt den Werkzeugnamen.',
         en: 'Tool list: new field "Use tool when the program contains …" (one text per line, "*" = any text, e.g. *T2M6*). If such a line is in the program, this tool is used from there until the next tool change – for all machine types, also over RADIUS/LENGTH/BLADE. The info window now shows the tool name.' },
@@ -16600,18 +16825,20 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       const toolNameHints = [];
       const SWAP_CHANGE_RE = /^\s*XT\b|^\s*T\d|\bM0?6\b|WERKZEUGWECHSEL|\bL=PCUA\b/i;
       const swapPats = toolSwapPatterns(), swapConflicts = [], swapLog = [];
+      const swapSchema = toolTableSchemaInfo(activeToolScopeId()), swapMissing = [];
       const swapScan = (lines, cur) => {
         let hit = null, change = false;
         for (const l of lines) {
           const h = toolSwapMatch(l, swapPats);
           if (h) { if (!hit) hit = h; continue; }
+          if (swapSchema) { const m = swapSchema.re.exec(toolSwapLineKey(l)); if (m) { if (!hit) change = true; if (!swapSchema.tnrs.has(+m[1]) && swapMissing.indexOf(+m[1]) === -1) swapMissing.push(+m[1]); } }
           if (!hit && SWAP_CHANGE_RE.test(l)) change = true;
         }
         if (hit && hit.other && !swapConflicts.some(c => c.line === hit.line)) swapConflicts.push({ line: hit.line, a: hit.entry.name, b: hit.other.name });
         return { hit, eff: hit || (change ? null : cur) };
       };
       let swapCur = null;
-      if (swapPats.length) { const ag0 = current.sections.find(q => q.type === 'arbeitsgang'); if (ag0) swapCur = swapScan(rawLinesForTools.slice(0, ag0.startIdx), null).eff; }
+      if (swapPats.length || swapSchema) { const ag0 = current.sections.find(q => q.type === 'arbeitsgang'); if (ag0) swapCur = swapScan(rawLinesForTools.slice(0, ag0.startIdx), null).eff; }
       current.sections.forEach(sec => {
         if (sec.type !== 'arbeitsgang') return;
         const secLines = rawLinesForTools.slice(sec.startIdx, sec.endIdx + 1);
@@ -16623,7 +16850,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
           if (r.error === 'unknown' && toolNameHints.indexOf(r.name) === -1) toolNameHints.push(r.name);
         }
         let swapHit = null, swapFresh = false;
-        if (swapPats.length) { const sr = swapScan(secLines, swapCur); swapCur = sr.eff; swapHit = sr.eff; swapFresh = !!sr.hit; }
+        if (swapPats.length || swapSchema) { const sr = swapScan(secLines, swapCur); swapCur = sr.eff; swapHit = sr.eff; swapFresh = !!sr.hit; }
         const swapInfo = swapHit ? toolInfoFromEntry(swapHit.entry) : null;
         const ownTool = !!named || (swapFresh && !!swapInfo) || toolData.radius !== null || toolData.length !== null || toolData.toolType !== null || toolData.isBlade;
         const toolChange = swapFresh || secLines.some(l => TOOL_CHANGE_RE.test(l));
@@ -16648,8 +16875,11 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         if (ownTool) lastTool = { toolRadius: sec.toolRadius, toolLength: sec.toolLength, toolIsBlade: sec.toolIsBlade, toolType: sec.toolType, toolMode: sec.toolMode, toolProfileId: sec.toolProfileId, chuckProfileId: sec.chuckProfileId, uf: sec.uf, sawShaft: sec.sawShaft, toolEntryId: sec.toolEntryId };
         else if (toolChange) lastTool = null;
       });
-      showToolNameHint(toolNameHints, toolSwapHintTexts(swapConflicts, null));
-      window.__lastToolSwap = { applied: swapLog, conflicts: swapConflicts };
+      const tabHints = [];
+      if (swapSchema && swapMissing.length) tabHints.push(T('Werkzeugtabelle „' + swapSchema.table.name + '“: ' + swapMissing.map(n => 'T' + n).join(', ') + ' nicht vorhanden – es gelten RADIUS/LENGTH/BLADE.',
+        'Tool table "' + swapSchema.table.name + '": ' + swapMissing.map(n => 'T' + n).join(', ') + ' not present – RADIUS/LENGTH/BLADE apply.'));
+      showToolNameHint(toolNameHints, toolSwapHintTexts(swapConflicts, null).concat(tabHints));
+      window.__lastToolSwap = { applied: swapLog, conflicts: swapConflicts, table: swapSchema ? swapSchema.table.name : (toolTableById(activeToolScopeId()) || {}).name || null, missing: swapMissing };
       toolSwapSigShown = toolSwapSig(toolDxfProfiles);
       if (paramToolsAddedFromProgram.length && typeof refreshToolProfileDropdownOptions === 'function') refreshToolProfileDropdownOptions();
     }
@@ -28978,6 +29208,7 @@ Max Mustermann (Anschrift wie oben)`,
     const errorHint = el('toolDxfImportErrorHint');
     let paramDimsHook = null, loadParamEntryHook = null, resetParamHook = null, saveParamHook = null, paramFormStateHook = null;
     let toolSwapHook = null;
+    let toolTableHook = null, toolTableEditId = null;
     let toolListFilter = { par: false, dxf: false, len: '', rad: '', name: '' };
     const canvas = el('toolDxfImportCanvas');
     const ctx = canvas.getContext('2d');
@@ -29273,10 +29504,11 @@ Max Mustermann (Anschrift wie oben)`,
     }
     function populateProfileSelect(selectId) {
       profileSelect.innerHTML = '';
-      toolDxfProfiles.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).filter(toolListMatches).forEach(p => {
+      const tabSel = toolTableEditId;
+      toolScopeEntries(tabSel).sort((a, b) => (tabSel ? (a.tnr || 1e9) - (b.tnr || 1e9) : 0) || a.name.localeCompare(b.name, 'de')).filter(toolListMatches).forEach(p => {
         const opt = document.createElement('option');
         opt.value = p.id;
-        opt.textContent = p.name + (p.param ? ' (+)' : ' (*)');
+        opt.textContent = (tabSel && p.tnr ? 'T' + p.tnr + '  ' : '') + p.name + (p.param ? ' (+)' : ' (*)') + (p.bem ? '  – ' + p.bem : '');
         if (p.id === selectId) opt.selected = true;
         profileSelect.appendChild(opt);
       });
@@ -29362,6 +29594,7 @@ Max Mustermann (Anschrift wie oben)`,
     });
 
     function openToolDxfImportPanel() {
+      if (toolTableHook) toolTableHook.open();
       resetForm();
       populateProfileSelect(null);
       panel.classList.add('open');
@@ -29392,7 +29625,8 @@ Max Mustermann (Anschrift wie oben)`,
       clampRefs();
       syncRefInputsFromState();
       if (toolSwapHook && !toolSwapHook.check()) return;
-      const saved = saveToolDxfProfile({
+      if (toolTableHook && !toolTableHook.check()) return;
+      const saved = saveToolDxfProfile(Object.assign({
         id: currentId,
         swap: toolSwapHook ? toolSwapHook.value() : undefined,
         name: name,
@@ -29404,7 +29638,7 @@ Max Mustermann (Anschrift wie oben)`,
         scale: scale,
         lengthRef: lengthRef,
         radiusRef: radiusRef
-      });
+      }, toolTableHook ? toolTableHook.extra() : {}));
       if (!saved) { showError(T('Das Profil konnte nicht gespeichert werden.', 'The profile could not be saved.')); return; }
       currentId = saved.id;
       populateProfileSelect(saved.id);
@@ -29473,7 +29707,7 @@ Max Mustermann (Anschrift wie oben)`,
     function checkSwap() {
       const cur = currentId ? getToolDxfProfileById(currentId) : null;
       const selfId = cur ? cur.id : null;
-      const d = toolSwapDuplicate(normalizeToolSwapList(swapInput.value), selfId);
+      const d = toolSwapDuplicate(normalizeToolSwapList(swapInput.value), selfId, toolTableEditId);
       swapErr.hidden = !d;
       swapErr.textContent = d ? T('„' + d.text + '“ steht schon bei „' + d.entry.name + '“ – Speichern nicht möglich.', '"' + d.text + '" is already set for "' + d.entry.name + '" – cannot save.') : '';
       swapInput.style.borderColor = d ? '#d84315' : '';
@@ -29485,6 +29719,184 @@ Max Mustermann (Anschrift wie oben)`,
       try { displayCurrentProgram(); } catch (e) {  }
     }
     toolSwapHook = { check: checkSwap, value: () => normalizeToolSwapList(swapInput.value), applied: swapAppliedNow };
+    document.head.appendChild(mk('style', {}, '#toolTableImportList table{border-collapse:collapse;width:100%;font-size:13px}' +
+      '#toolTableImportList th{text-align:left;font-size:12px;opacity:.75;border-bottom:1px solid #cfd9e0;padding:4px 6px}' +
+      '#toolTableImportList td{border-bottom:1px solid rgba(127,140,150,.18);padding:4px 6px}' +
+      '#toolTableImportList .tt-skip{color:#c62828;font-weight:600;margin:12px 0 4px}'));
+    const tabRow = mk('div', { id: 'toolTableRow', style: 'display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px' });
+    tabRow.innerHTML = '<span style="font-weight:600" data-i18n-en="Tool table">Werkzeugtabelle</span>' +
+      '<select id="toolTableSelect" class="filename-input" style="flex:1;min-width:200px;max-width:340px"></select>' +
+      '<button class="btn ghost small" id="btnToolTableNew" type="button" data-i18n-en="New">Neu</button>' +
+      '<button class="btn ghost small" id="btnToolTableRename" type="button" data-i18n-en="Rename">Umbenennen</button>' +
+      '<button class="btn ghost small" id="btnToolTableDelete" type="button" data-i18n-en="Delete">Löschen</button>' +
+      '<span style="flex-basis:100%;height:0"></span>' +
+      '<button class="btn ghost small" id="btnToolTableExport" type="button" title="Gewählte Werkzeugtabelle als Datei speichern (zum Weitergeben)" data-i18n-en-title="Save the selected tool table as a file (to pass it on)" data-i18n-en="Export">Exportieren</button>' +
+      '<button class="btn ghost small" id="btnToolTableImport" type="button" title="Exportierte Werkzeugtabelle einlesen" data-i18n-en-title="Read an exported tool table" data-i18n-en="Import">Importieren</button>' +
+      '<button class="btn primary small" id="btnToolTableLoad" type="button" style="margin-left:auto" data-i18n-en="Load tool table …">Werkzeugtabelle laden …</button>' +
+      '<input type="file" id="toolTableCsInput" hidden accept=".cs">' +
+      '<input type="file" id="toolTableJsonInput" hidden accept=".json">';
+    listGroup.parentElement.insertBefore(tabRow, listGroup);
+    const tnrRow = mk('div', { class: 'color-field-row', id: 'toolTnrRow', style: ROW, hidden: '' });
+    tnrRow.innerHTML = '<span data-i18n-en="T no.">T-Nr.</span><input type="text" id="toolTnrInput" class="filename-input" maxlength="8" style="width:120px" placeholder="z. B. T1" data-i18n-en-placeholder="e.g. T1">';
+    const tnrErr = mk('div', { id: 'toolTnrErr', hidden: '', style: 'color:#d84315;font-size:12px;font-weight:600' });
+    const bemRow = mk('div', { class: 'color-field-row', id: 'toolBemRow', style: ROW });
+    bemRow.innerHTML = '<span data-i18n-en="Remark">Bemerkung</span><input type="text" id="toolBemInput" class="filename-input" maxlength="200" placeholder="freier Text" data-i18n-en-placeholder="free text">';
+    nameRow.after(tnrRow); tnrRow.after(tnrErr); tnrErr.after(bemRow);
+    const schemaRow = mk('div', { id: 'toolTableSchemaRow', hidden: '', style: 'margin:6px 0 2px' });
+    schemaRow.innerHTML = '<div style="font-weight:600;margin-bottom:3px"><span data-i18n-en="Tool change scheme">Schema Werkzeugwechsel</span> ' +
+      '<span style="font-weight:400;opacity:.75" data-i18n-en="– applies to the whole table">– gilt für die ganze Tabelle</span></div>' +
+      '<input type="text" id="toolTableSchemaInput" class="filename-input" spellcheck="false" style="width:100%;box-sizing:border-box;font-family:Consolas,monospace;font-size:12.5px" ' +
+      'placeholder="z. B. *T{T}M6* – {T} = T-Nr., * = beliebig" data-i18n-en-placeholder="e.g. *T{T}M6* – {T} = T no., * = anything">';
+    swapRow.parentElement.insertBefore(schemaRow, swapRow);
+    const tabSelect = el('toolTableSelect'), tnrInput = el('toolTnrInput'), bemInput = el('toolBemInput'), schemaInput = el('toolTableSchemaInput');
+    let tableUiOpened = false;
+    function refreshToolTableUi() {
+      if (!toolTableById(toolTableEditId)) toolTableEditId = null;
+      const act = activeToolScopeId();
+      tabSelect.innerHTML = '<option value="">' + escapeHtml(T('– Werkzeugliste (ohne Tabelle) –', '– Tool list (no table) –')) + '</option>' +
+        toolTables.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).map(t => '<option value="' + escapeHtml(t.id) + '">' + escapeHtml(t.name) +
+          (t.id === act ? escapeHtml(T(' (beim Laden gewählt)', ' (selected when loading)')) : '') + '</option>').join('');
+      tabSelect.value = toolTableEditId || '';
+      const t = toolTableById(toolTableEditId);
+      ['btnToolTableRename', 'btnToolTableDelete', 'btnToolTableExport'].forEach(id => { el(id).disabled = !t; });
+      schemaRow.hidden = !t;
+      schemaInput.value = t ? t.schema : '';
+      tnrRow.hidden = !t || !toolListKindNow();
+    }
+    function switchToolTable(id) {
+      toolTableEditId = toolTableById(id) ? id : null;
+      refreshToolTableUi();
+      resetForm();
+      populateProfileSelect(null);
+    }
+    tabSelect.addEventListener('change', () => {
+      if (panel.__unsaved && panel.__unsaved() && !window.confirm(T('Noch nicht gespeichert. Trotzdem die Werkzeugtabelle wechseln? Die Änderungen gehen verloren.',
+        'Not saved yet. Switch the tool table anyway? The changes will be lost.'))) { tabSelect.value = toolTableEditId || ''; return; }
+      switchToolTable(tabSelect.value);
+    });
+    el('btnToolTableNew').addEventListener('click', () => {
+      const name = String(window.prompt(T('Name der neuen Werkzeugtabelle (z. B. Kunde):', 'Name of the new tool table (e.g. customer):'), '') || '').trim();
+      if (!name) return;
+      if (toolTableByName(name)) { window.alert(T('Eine Werkzeugtabelle „' + name + '“ gibt es schon.', 'A tool table "' + name + '" already exists.')); return; }
+      const t = createToolTable(name, '');
+      if (t) switchToolTable(t.id);
+    });
+    el('btnToolTableRename').addEventListener('click', () => {
+      const t = toolTableById(toolTableEditId);
+      if (!t) return;
+      const name = String(window.prompt(T('Neuer Name der Werkzeugtabelle:', 'New name of the tool table:'), t.name) || '').trim();
+      if (!name || name === t.name) return;
+      const o = toolTableByName(name);
+      if (o && o !== t) { window.alert(T('Eine Werkzeugtabelle „' + name + '“ gibt es schon.', 'A tool table "' + name + '" already exists.')); return; }
+      t.name = name;
+      persistToolTables();
+      refreshToolTableUi();
+    });
+    el('btnToolTableDelete').addEventListener('click', () => {
+      const t = toolTableById(toolTableEditId);
+      if (!t) return;
+      const n = toolScopeEntries(t.id).length;
+      if (!window.confirm(T('Werkzeugtabelle „' + t.name + '“ mit ' + n + ' Werkzeugen löschen?', 'Delete tool table "' + t.name + '" with ' + n + ' tools?'))) return;
+      deleteToolTable(t.id);
+      switchToolTable(null);
+      swapAppliedNow();
+    });
+    el('btnToolTableExport').addEventListener('click', () => {
+      const t = toolTableById(toolTableEditId);
+      if (!t) return;
+      saveTextFileAs('Werkzeugtabelle_' + t.name.replace(/[\\/:*?"<>|\s]+/g, '_') + '.json', buildToolTableExport(t.id));
+    });
+    el('btnToolTableImport').addEventListener('click', () => el('toolTableJsonInput').click());
+    el('toolTableJsonInput').addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      f.text().then(txt => {
+        e.target.value = '';
+        const d = parseToolTableExport(txt);
+        if (!d) { window.alert(T('Die Datei ist keine exportierte Werkzeugtabelle.', 'The file is not an exported tool table.')); return; }
+        const r = storeToolTable(d.name, d.schema, d.tools);
+        if (!r) return;
+        window.__lastToolTableImport = { name: r.table.name, count: r.count };
+        switchToolTable(r.table.id);
+        swapAppliedNow();
+      });
+    });
+    const impPanel = el('toolTableImportPanel');
+    let csPending = null;
+    function openCsImport(fileName, list) {
+      const ok = [], skip = [];
+      list.forEach(w => { const r = compassToolSpec(w); if (r.spec) ok.push({ w: w, spec: r.spec, name: paramToolName(r.spec) }); else skip.push({ w: w, why: r.error }); });
+      ok.sort((a, b) => a.w.nr - b.w.nr);
+      skip.sort((a, b) => a.w.nr - b.w.nr);
+      csPending = ok;
+      el('toolTableImportFile').textContent = T('Datei: ' + fileName + ' – ' + list.length + ' Werkzeuge gefunden', 'File: ' + fileName + ' – ' + list.length + ' tools found');
+      el('toolTableImportName').value = fileName.replace(/\.[^.]*$/, '');
+      const rows = ok.map(x => '<tr><td>T' + x.w.nr + '</td><td>' + escapeHtml(x.w.bem) + '</td><td><code>' + escapeHtml(x.name) + '</code></td></tr>').join('');
+      el('toolTableImportList').innerHTML = (ok.length ? '<table><tr><th>' + T('T-Nr.', 'T no.') + '</th><th>' + T('Bemerkung', 'Remark') + '</th><th>Name</th></tr>' + rows + '</table>' : '') +
+        (skip.length ? '<p class="tt-skip">' + escapeHtml(T(skip.length + ' Werkzeuge nicht eingelesen – diese Werkzeugarten kennt die Simulation noch nicht:',
+          skip.length + ' tools not read in – the simulation does not know these tool types yet:')) + '</p><p class="panel-hint" style="margin:0">' +
+          skip.map(s => 'T' + s.w.nr + ' ' + escapeHtml(compassToolTypeName(s.w.typ)) + (s.why === 'dims' ? escapeHtml(T(' (Maße ungültig)', ' (invalid dimensions)')) : '')).join(', ') + '</p>' : '');
+      el('btnToolTableImportOk').textContent = T(ok.length + ' Werkzeuge übernehmen', 'Take over ' + ok.length + ' tools');
+      el('btnToolTableImportOk').disabled = !ok.length;
+      window.__toolTableImportState = { ok: ok.map(x => ({ nr: x.w.nr, name: x.name, bem: x.w.bem })), skip: skip.map(s => ({ nr: s.w.nr, typ: s.w.typ, why: s.why })) };
+      impPanel.classList.add('open');
+      setTimeout(() => el('toolTableImportName').focus(), 0);
+    }
+    el('btnToolTableLoad').addEventListener('click', () => el('toolTableCsInput').click());
+    el('toolTableCsInput').addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      f.arrayBuffer().then(decodeCompassToolTable).then(list => { e.target.value = ''; openCsImport(f.name, list); }, () => {
+        e.target.value = '';
+        window.alert(T('„' + f.name + '“ konnte nicht als Werkzeugtabelle gelesen werden.', '"' + f.name + '" could not be read as a tool table.'));
+      });
+    });
+    el('btnToolTableImportCancel').addEventListener('click', () => { impPanel.classList.remove('open'); csPending = null; });
+    el('btnToolTableImportOk').addEventListener('click', () => {
+      const name = el('toolTableImportName').value.trim();
+      if (!name || !csPending) { el('toolTableImportName').focus(); return; }
+      const r = storeToolTable(name, '', csPending.map(x => ({ name: x.name, param: x.spec, dxfText: '', tnr: x.w.nr, bem: x.w.bem || undefined })));
+      if (!r) return;
+      impPanel.classList.remove('open');
+      csPending = null;
+      window.__lastToolTableImport = { name: r.table.name, count: r.count };
+      switchToolTable(r.table.id);
+      swapAppliedNow();
+    });
+    schemaInput.addEventListener('input', () => {
+      const t = toolTableById(toolTableEditId);
+      if (!t) return;
+      t.schema = schemaInput.value.trim();
+      persistToolTables();
+    });
+    schemaInput.addEventListener('change', () => swapAppliedNow());
+    function checkTnr(selfId) {
+      let msg = '';
+      if (toolTableEditId) {
+        const n = parseToolTnr(tnrInput.value);
+        if (Number.isNaN(n)) msg = T('T-Nr. bitte als Zahl eingeben (z. B. T1 oder 1).', 'Please enter the T no. as a number (e.g. T1 or 1).');
+        else if (n) {
+          const me = typeof selfId === 'string' ? selfId : currentId;
+          const o = toolScopeEntries(toolTableEditId).find(p => p.tnr === n && p.id !== me);
+          if (o) msg = T('T' + n + ' ist in dieser Tabelle schon bei „' + o.name + '“ vergeben – Speichern nicht möglich.', 'T' + n + ' is already used for "' + o.name + '" in this table – cannot save.');
+        }
+      }
+      tnrErr.hidden = !msg;
+      tnrErr.textContent = msg;
+      tnrInput.style.borderColor = msg ? '#d84315' : '';
+      return !msg;
+    }
+    tnrInput.addEventListener('input', checkTnr);
+    toolTableHook = {
+      check: checkTnr,
+      extra: () => ({ tableId: toolTableEditId || undefined, tnr: toolTableEditId ? (parseToolTnr(tnrInput.value) || undefined) : undefined, bem: bemInput.value.trim() || undefined }),
+      load: p => { tnrInput.value = p && p.tnr ? 'T' + p.tnr : ''; bemInput.value = p && p.bem ? p.bem : ''; checkTnr(p ? p.id : null); },
+      reset: () => { tnrInput.value = ''; bemInput.value = ''; tnrErr.hidden = true; tnrInput.style.borderColor = ''; },
+      kind: kind => { bemRow.hidden = !kind; tnrRow.hidden = !kind || !toolTableEditId; if (!kind) tnrErr.hidden = true; },
+      state: () => tnrInput.value.trim() + '|' + bemInput.value.trim(),
+      open: () => { if (!tableUiOpened) { toolTableEditId = activeToolScopeId(); tableUiOpened = true; } refreshToolTableUi(); }
+    };
+    window.__toolTableUi = { editId: () => toolTableEditId, select: switchToolTable, openCs: openCsImport };
     const typeSelect = el('toolParamType'), ausfSelect = el('toolParamAusf'), fieldsBox = el('toolParamFields');
     const loRow = el('toolParamLoRow'), loMode = el('toolParamLoMode'), loOff = el('toolParamLoOff');
     const box3d = mk('div', { id: 'toolParam3dBox', hidden: '', style: 'display:flex;flex-direction:column;gap:6px;min-width:240px' });
@@ -29678,6 +30090,7 @@ Max Mustermann (Anschrift wie oben)`,
       if (topHint) topHint.hidden = par;
       if (markerHint) markerHint.hidden = par;
       swapRow.hidden = !kind;
+      if (toolTableHook) toolTableHook.kind(kind);
       parTop.hidden = !par; parBottom.hidden = !par; box3d.hidden = !par;
       nameRow.hidden = !kind;
       nameInput.placeholder = par ? T('z. B. Nutfräser_D20', 'e.g. Groove_D20') : T('z. B. OmegaFräser80x45', 'e.g. OmegaCutter80x45');
@@ -29694,6 +30107,7 @@ Max Mustermann (Anschrift wie oben)`,
     });
     loadParamEntryHook = function (p) {
       swapInput.value = (p && p.swap ? p.swap : []).join('\n');
+      if (toolTableHook) toolTableHook.load(p);
       el('btnToolDxfProfileDelete').disabled = !!(p && p.fixed);
       if (p && p.param) {
         currentId = p.id; dxfText = null;
@@ -29709,23 +30123,25 @@ Max Mustermann (Anschrift wie oben)`,
       checkSwap();
       return false;
     };
-    resetParamHook = function (kind) { el('btnToolDxfProfileDelete').disabled = false; paramSpec = null; nameManual = false; swapInput.value = ''; swapErr.hidden = true; swapInput.style.borderColor = ''; setToolListKind(kind); };
+    resetParamHook = function (kind) { el('btnToolDxfProfileDelete').disabled = false; paramSpec = null; nameManual = false; swapInput.value = ''; swapErr.hidden = true; swapInput.style.borderColor = ''; if (toolTableHook) toolTableHook.reset(); setToolListKind(kind); };
     saveParamHook = function () {
       if (toolListKind !== 'par') return false;
       const errs = paramValidation(false);
       if (errs.length) { refreshParam(false); return true; }
       const cur = currentId ? getToolDxfProfileById(currentId) : null;
       if (!checkSwap()) return true;
+      if (toolTableHook && !toolTableHook.check()) return true;
       const swapList = normalizeToolSwapList(swapInput.value);
       if (cur && cur.fixed && nameInput.value.trim() === cur.name && JSON.stringify(normalizeParamToolSpec(paramSpec)) === JSON.stringify(cur.param)) {
         cur.swap = swapList.length ? swapList : undefined; cur.updatedAt = Date.now();
+        if (toolTableHook) cur.bem = toolTableHook.extra().bem;
         persistToolDxfProfiles(toolDxfProfiles);
         populateProfileSelect(cur.id);
         formBase = fullFormState();
         swapAppliedNow();
         return true;
       }
-      const saved = saveToolDxfProfile({ id: cur && !cur.fixed ? cur.id : null, name: nameInput.value.trim(), param: JSON.parse(JSON.stringify(paramSpec)), dxfText: '', swap: swapList, createdAt: cur && !cur.fixed ? cur.createdAt : undefined });
+      const saved = saveToolDxfProfile(Object.assign({ id: cur && !cur.fixed ? cur.id : null, name: nameInput.value.trim(), param: JSON.parse(JSON.stringify(paramSpec)), dxfText: '', swap: swapList, createdAt: cur && !cur.fixed ? cur.createdAt : undefined }, toolTableHook ? toolTableHook.extra() : {}));
       if (!saved) { showError(T('Das Werkzeug konnte nicht gespeichert werden.', 'The tool could not be saved.')); return true; }
       currentId = saved.id;
       populateProfileSelect(saved.id);
@@ -29736,7 +30152,7 @@ Max Mustermann (Anschrift wie oben)`,
       swapAppliedNow();
       return true;
     };
-    paramFormStateHook = function () { return toolListKind + '|' + (toolListKind === 'par' && paramSpec ? JSON.stringify(paramSpec) + nameInput.value.trim() : '') + '|' + swapInput.value.trim(); };
+    paramFormStateHook = function () { return toolListKind + '|' + (toolListKind === 'par' && paramSpec ? JSON.stringify(paramSpec) + nameInput.value.trim() : '') + '|' + swapInput.value.trim() + '|' + (toolTableHook ? toolTableHook.state() : ''); };
     const LS_KEY_TOOL_LIST_FILTER = 'cncsim.toolListFilter';
     toolListFilter = (function () { try { const o = JSON.parse(window.localStorage.getItem(LS_KEY_TOOL_LIST_FILTER) || 'null'); if (o && typeof o === 'object') return { par: !!o.par, dxf: !!o.dxf, len: String(o.len || ''), rad: String(o.rad || ''), name: String(o.name || '') }; } catch (e) {  } return { par: false, dxf: false, len: '', rad: '', name: '' }; })();
     const filterPop = mk('div', { id: 'toolListFilterPop', hidden: '', style: 'position:fixed;z-index:9500;background:#1f2a35;color:#e6edf3;border:1px solid #3a4a5a;border-radius:8px;padding:12px 14px;width:290px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:13px' });
@@ -31247,7 +31663,7 @@ Max Mustermann (Anschrift wie oben)`,
     return /^-?\d+(\.\d+)?$/.test(t) ? t : String(fallback);
   }
 
-  function profileListFor(kind) { return kind === 'chuck' ? chuckDxfProfiles : toolDxfProfiles; }
+  function profileListFor(kind) { return kind === 'chuck' ? chuckDxfProfiles : toolDxfProfiles.filter(p => !p.tableId); }
   function profileMarkerText(kind, id) {
     if (!id) return 'NONE';
     const list = profileListFor(kind);
@@ -31388,7 +31804,7 @@ Max Mustermann (Anschrift wie oben)`,
       opt.textContent = T('Kein Profil (Zylinder)', 'No profile (cylinder)');
       toolProfileSelect.appendChild(opt);
     }
-    toolDxfProfiles.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).forEach(p => {
+    toolDxfProfiles.filter(p => !p.tableId).sort((a, b) => a.name.localeCompare(b.name, 'de')).forEach(p => {
       const opt = document.createElement('option');
       opt.value = p.id;
       opt.textContent = p.name + (p.param ? ' (+)' : ' (*)');
@@ -33967,7 +34383,8 @@ Max Mustermann (Anschrift wie oben)`,
   cutterAppearance = loadPersistedToolAppearance(LS_KEY_TOOL_APPEARANCE_CUTTER);
   sawAppearance = loadPersistedToolAppearance(LS_KEY_TOOL_APPEARANCE_SAW);
   colletAppearance = loadPersistedToolAppearance(LS_KEY_TOOL_APPEARANCE_COLLET);
-  toolDxfProfiles = loadPersistedToolDxfProfiles();
+  loadToolTables();
+  toolDxfProfiles = loadPersistedToolDxfProfiles().filter(p => !p.tableId || toolTableById(p.tableId));
   ensureStandardParamTools();
   if (toolSwapLoadDupes.length) { persistToolDxfProfiles(toolDxfProfiles); showToolNameHint([], toolSwapHintTexts(null, toolSwapLoadDupes)); }
   useToolProfileShapes = loadPersistedUseToolProfileShapes();
