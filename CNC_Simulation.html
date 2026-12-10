@@ -2556,7 +2556,7 @@
       
       <button class="toolbar-btn" id="btnInsertToolData" type="button" disabled title="Werkzeugdaten (Radius/Länge/T-Länge/Werkzeugtyp) als Kommentar unter dem Arbeitsgangkommentar einfügen - nur verfügbar, wenn ein einzelner Arbeitsgang als 3D-Ansicht ausgewählt ist" data-i18n-en="+Tools (T)" data-i18n-en-title="Insert tool data (radius/length/tool length/tool type) as a comment below the processing step comment - only available when a single processing step is selected as the 3D view">+Werkzeuge (T)</button>
       
-      <button class="toolbar-btn" id="btnEditToolProfileToolbarIcon" type="button" title="Werkzeugprofil bearbeiten (dieselbe Aktion wie 'Einstellungen' → 'Werkzeuge' → 'Werkzeugprofil bearbeiten')" data-i18n-en-title="Edit tool profile (same action as 'Settings' → 'Tools' → 'Edit tool profile')">✎ <span data-i18n-en="Tool">Werkzeug</span></button>
+      <button class="toolbar-btn" id="btnEditToolProfileToolbarIcon" type="button" title="Werkzeugliste bearbeiten (dieselbe Aktion wie 'Einstellungen' → 'Werkzeuge' → 'Werkzeugliste bearbeiten')" data-i18n-en-title="Edit tool list (same action as 'Settings' → 'Tools' → 'Edit tool list')">✎ <span data-i18n-en="Tool">Werkzeug</span></button>
       
       <button class="toolbar-btn" id="btnEditChuckProfileToolbarIcon" type="button" title="Spannfutter bearbeiten (dieselbe Aktion wie 'Einstellungen' → 'Werkzeuge' → 'Spannfutter bearbeiten')" data-i18n-en-title="Edit chuck profile (same action as 'Settings' → 'Tools' → 'Edit chuck profile')">✎ <span data-i18n-en="Chuck">Spannfutter</span></button>
       <button class="toolbar-btn tool-toggle-btn" id="btnToggleTool" type="button" title="Werkzeug (Zylinder aus Radius/Länge des Programms) in der 3D-Ansicht ein-/ausblenden" data-i18n-en-title="Show/hide the tool (cylinder from the program's radius/length) in the 3D view"><span class="eye-glyph">👁</span> <span data-i18n-en="Tools">Werkzeug</span></button>
@@ -2886,7 +2886,7 @@
     <div class="settings-tabs" role="tablist">
       
       <button class="settings-tab" type="button" role="tab" data-tab="look" id="toolsTabLook" data-i18n-en="Tool display">Werkzeugdarstellung</button>
-      <button class="settings-tab" type="button" role="tab" data-tab="toolProfile" id="toolsTabProfile" data-i18n-en="Tool profile">Werkzeugprofil</button>
+      <button class="settings-tab" type="button" role="tab" data-tab="toolProfile" id="toolsTabProfile" data-i18n-en="Tool list">Werkzeugliste</button>
       <button class="settings-tab" type="button" role="tab" data-tab="chuck" id="toolsTabChuck" data-i18n-en="Chuck">Spannfutter</button>
     </div>
     <div class="settings-body" id="toolsBody">
@@ -2911,7 +2911,7 @@
     </div>
   </div>
   <div id="toolsHiddenTriggers" hidden>
-    <button class="menu-item" id="btnToolDxfImport" type="button" title="Gespeicherte Werkzeugprofile verwalten: DXF-Datei eines echten Schneidwerkzeugs einlesen, automatisch in ein Rotationsprofil umwandeln und für die 3D-Darstellung verwenden (mit Längen-/Radius-Referenzpunkt, Skalierungsfaktor und jederzeitiger Möglichkeit, zur einfachen Zylinderdarstellung zurückzukehren)" data-i18n-en="Edit tool profile" data-i18n-en-title="Manage saved tool profiles: read in a DXF file of a real cutting tool, automatically convert it into a revolve profile and use it for the 3D display (with length/radius reference point, scale factor, and the option to revert to the plain cylinder display at any time)">Werkzeugprofil bearbeiten</button>
+    <button class="menu-item" id="btnToolDxfImport" type="button" title="Gespeicherte Werkzeugprofile verwalten: DXF-Datei eines echten Schneidwerkzeugs einlesen, automatisch in ein Rotationsprofil umwandeln und für die 3D-Darstellung verwenden (mit Längen-/Radius-Referenzpunkt, Skalierungsfaktor und jederzeitiger Möglichkeit, zur einfachen Zylinderdarstellung zurückzukehren)" data-i18n-en="Edit tool list" data-i18n-en-title="Manage saved tool profiles: read in a DXF file of a real cutting tool, automatically convert it into a revolve profile and use it for the 3D display (with length/radius reference point, scale factor, and the option to revert to the plain cylinder display at any time)">Werkzeugliste bearbeiten</button>
     <button class="menu-item" id="btnChuckDxfImport" type="button" title="Gespeicherte Spannfutterprofile verwalten: DXF-Datei eines echten Spannfutters (Werkzeughalters) einlesen, automatisch in ein Rotationsprofil umwandeln und für die 3D-Darstellung verwenden (mit Längen-Referenzpunkt, Skalierungsfaktor und jederzeitiger Möglichkeit, zur HSK63-Standardaufnahme zurückzukehren)" data-i18n-en="Edit chuck profile" data-i18n-en-title="Manage saved chuck profiles: read in a DXF file of a real chuck (tool holder), automatically convert it into a revolve profile and use it for the 3D display (with length reference point, scale factor, and the option to revert to the standard HSK63 holder at any time)">Spannfutter bearbeiten</button>
     <button class="menu-item" id="btnToolAppearanceSaw" type="button" title="Darstellung der Säge in der 3D-Simulation festlegen (Drahtgitter oder gefüllt mit wählbarer Farbe/Transparenz)" data-i18n-en="Saw" data-i18n-en-title="Set the display of the saw in the 3D simulation (wireframe or filled with a selectable color/transparency)">Säge</button>
     <button class="menu-item" id="btnToolAppearanceCollet" type="button" title="Darstellung des Spannfutters (HSK63-Werkzeughalter) in der 3D-Simulation festlegen (Drahtgitter oder gefüllt mit wählbarer Farbe/Transparenz)" data-i18n-en="Collet" data-i18n-en-title="Set the display of the collet (HSK63 tool holder) in the 3D simulation (wireframe or filled with a selectable color/transparency)">Spannfutter</button>
@@ -3421,7 +3421,7 @@ IJMODE=absolute
       <div class="shortcut-row"><span class="shortcut-key" data-sc="clearAll">Shift + Entf</span><span class="shortcut-desc" data-i18n-en="Delete part + CNC">Bauteil + CNC löschen</span></div>
       
       <div class="shortcut-sep"></div>
-      <div class="shortcut-row"><span class="shortcut-key" data-sc="toolProfile">Strg + Alt + W</span><span class="shortcut-desc" data-i18n-en="Edit tool profile">Werkzeugprofil editieren</span></div>
+      <div class="shortcut-row"><span class="shortcut-key" data-sc="toolProfile">Strg + Alt + W</span><span class="shortcut-desc" data-i18n-en="Edit tool list">Werkzeugliste bearbeiten</span></div>
       <div class="shortcut-row"><span class="shortcut-key" data-sc="chuck">Strg + Alt + S</span><span class="shortcut-desc" data-i18n-en="Edit chuck profile">Spannfutter editieren</span></div>
       <div class="shortcut-row"><span class="shortcut-key" data-sc="cupAssign">Shift + S</span><span class="shortcut-desc" data-i18n-en="Vacuum cup assignment">Saugerzuordnung</span></div>   
       <div class="shortcut-row"><span class="shortcut-key" data-sc="settings">E</span><span class="shortcut-desc" data-i18n-en="Settings">Einstellungen</span></div>   
@@ -3547,7 +3547,7 @@ IJMODE=absolute
     </div>
     
     <div class="tool-data-row">
-      <label class="tool-data-field"><span data-i18n-en="Tool profile (3D shape):">Werkzeugprofil (3D-Form):</span>
+      <label class="tool-data-field"><span data-i18n-en="Tool (3D shape):">Werkzeug (3D-Form):</span>
         <select id="toolProfileSelect" class="filename-input" title="Ordnet diesem Arbeitsgang ein unter Einstellungen → Werkzeuge → Werkzeugprofil gespeichertes Rotationsprofil für die 3D-Darstellung zu - 'Kein Profil' zeigt wie bisher den einfachen Zylinder." data-i18n-en-title="Assigns this processing step a revolve profile (saved under Settings → Tools → Tool profile) for the 3D display - 'No profile' shows the plain cylinder as before.">
           <option value="" data-i18n-en="No profile (cylinder)">Kein Profil (Zylinder)</option>
         </select>
@@ -5280,7 +5280,7 @@ IJMODE=absolute
       <div class="menu-submenu" id="ctxSubmenuTools">
         <button class="menu-item submenu-trigger" id="ctxToolsTrigger" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-en-html="Tools &lt;span class=&quot;submenu-arrow&quot;&gt;▸&lt;/span&gt;">Werkzeuge <span class="submenu-arrow">▸</span></button>
         <div class="submenu-dropdown" id="ctxToolsDropdown" hidden>
-          <button class="menu-item" id="ctxBtnEditToolProfile" type="button" data-i18n-en="Edit tool profile">Werkzeugprofil bearbeiten</button>
+          <button class="menu-item" id="ctxBtnEditToolProfile" type="button" data-i18n-en="Edit tool list">Werkzeugliste bearbeiten</button>
           
           <button class="menu-item" id="ctxBtnEditChuckProfile" type="button" data-i18n-en="Edit chuck profile">Spannfutter bearbeiten</button>
           <div class="context-menu-divider"></div>
@@ -5330,6 +5330,7 @@ IJMODE=absolute
   const TOOL_MODE_RE = /TOOLMODE\s+(EINGESPANNT|AUSGESPANNT|OHNEHSK63)/i;
   const TOOL_TYPE_RE = /TOOLTYPE\s+(SAEGE|FRAESER)/i;
   const TOOL_PROFILE_RE = /(?:^|[^A-Za-z0-9_])TOOLPROFILE\s+(.+?)\s*$/i;
+  const TOOL_NAME_RE = /(?:^|[^A-Za-z0-9_])TOOL[ \t]+([^\s=].*?)\s*$/i;
   const CHUCK_PROFILE_RE = /(?:^|[^A-Za-z0-9_])CHUCKPROFILE\s+(.+?)\s*$/i;
   function matchProfileMarker(line, kind) {
     if (line.indexOf('//') !== -1 || /(^|[^A-Za-z0-9_])(ChPro|TPro)\s/i.test(line)) {
@@ -5349,6 +5350,8 @@ IJMODE=absolute
 
   function extractToolData(lines) {
     let radius = null, length = null, blade = null, toolMode = null, toolType = null, toolProfileId = null, chuckProfileId = null;
+    const toolNames = [];
+    for (let i = 0; i < lines.length; i++) { const m = TOOL_NAME_RE.exec(lines[i]); if (m) toolNames.push(m[1]); }
     for (let i = 0; i < lines.length && toolType === null; i++) {
       const m = TOOL_TYPE_RE.exec(lines[i]);
       if (m) toolType = m[1].toLowerCase();
@@ -5383,7 +5386,7 @@ IJMODE=absolute
       const v = matchProfileMarker(lines[i], 'chuck');
       if (v !== null) { chuckProfileId = v.toUpperCase() !== 'NONE' ? v : null; break; }
     }
-    return { radius, length: length !== null ? length : blade, isBlade, toolMode, toolType, toolProfileId, chuckProfileId };
+    return { radius, length: length !== null ? length : blade, isBlade, toolMode, toolType, toolProfileId, chuckProfileId, toolNames };
   }
 
   function splitAtOriginResets(lines) {
@@ -9557,7 +9560,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 450;
+  const APP_RELEASE_NUMBER = 451;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9566,8 +9569,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '09.12.2026, 14:49 Uhr';
-  const APP_VERSION = '26.12.33';
+  const APP_RELEASE_TIMESTAMP = '10.12.2026, 10:50 Uhr';
+  const APP_VERSION = '26.12.34';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -10866,8 +10869,11 @@ FEED_SCALE=1
     const id = typeof raw.id === 'string' && raw.id ? raw.id : null;
     const name = typeof raw.name === 'string' ? normalizeProfileName(raw.name) : '';
     const dxfText = typeof raw.dxfText === 'string' ? raw.dxfText : '';
-    const mainProfile = normalizeDxfRDistArray(raw.mainProfile);
-    if (!id || !name || !dxfText || !mainProfile) return null;
+    const param = normalizeParamToolSpec(raw.param);
+    const built = param ? buildParamToolProfile(param) : null;
+    if (param && !built) return null;
+    const mainProfile = built ? built.profile : normalizeDxfRDistArray(raw.mainProfile);
+    if (!id || !name || (!dxfText && !param) || !mainProfile) return null;
     const alternateProfile = normalizeDxfRDistArray(raw.alternateProfile);
     const usedAlternate = !!raw.usedAlternate && !!alternateProfile;
     let scale = Number(raw.scale);
@@ -10876,8 +10882,8 @@ FEED_SCALE=1
     const distValues = activeProfile.map(function (p) { return p.dist; });
     const minDist = Math.min.apply(null, distValues);
     const maxDist = Math.max.apply(null, distValues);
-    let lengthRef = Number(raw.lengthRef);
-    let radiusRef = Number(raw.radiusRef);
+    let lengthRef = built ? built.lengthRef : Number(raw.lengthRef);
+    let radiusRef = built ? built.radiusRef : Number(raw.radiusRef);
     const defaultRef = minDist;
     if (!Number.isFinite(lengthRef)) lengthRef = defaultRef;
     if (!Number.isFinite(radiusRef)) radiusRef = defaultRef;
@@ -10893,6 +10899,7 @@ FEED_SCALE=1
       usedAlternate: usedAlternate,
       scale: scale,
       lengthRef: lengthRef, radiusRef: radiusRef,
+      param: param || undefined, fixed: !!(param && raw.fixed),
       createdAt: Number.isFinite(createdAt) ? createdAt : now,
       updatedAt: Number.isFinite(updatedAt) ? updatedAt : now
     };
@@ -10967,6 +10974,7 @@ FEED_SCALE=1
   function deleteToolDxfProfile(id) {
     const idx = toolDxfProfiles.findIndex(function (p) { return p.id === id; });
     if (idx === -1) return false;
+    if (toolDxfProfiles[idx].fixed) return false;
     toolDxfProfiles.splice(idx, 1);
     persistToolDxfProfiles(toolDxfProfiles);
     return true;
@@ -10991,9 +10999,291 @@ FEED_SCALE=1
       usedAlternate: p.usedAlternate,
       scale: p.scale,
       lengthRef: p.lengthRef,
-      radiusRef: p.radiusRef
+      radiusRef: p.radiusRef,
+      param: p.param ? JSON.parse(JSON.stringify(p.param)) : undefined
     });
   }
+
+
+  const PARAM_TOOL_ARTS = ['Bohrer', 'Castorfräser', 'Kegelfräser', 'Kugelfräser', 'Profilierer', 'Säge', 'Schlichtfräser', 'Schlosskastenfräser', 'Schruppfräser'];
+  const PARAM_TOOL_ARTS_EN = { 'Bohrer': 'Drill', 'Castorfräser': 'Castor cutter', 'Kegelfräser': 'Cone cutter', 'Kugelfräser': 'Ball nose cutter', 'Profilierer': 'Profile cutter', 'Säge': 'Saw', 'Schlichtfräser': 'Finishing cutter', 'Schlosskastenfräser': 'Lock case cutter', 'Schruppfräser': 'Roughing cutter' };
+  const PARAM_TOOL_FIELDS = {
+    'Bohrer': ['D', 'L'], 'Castorfräser': ['DS', 'L', 'DB', 'LB'], 'Kegelfräser': ['DS', 'L', 'DK', 'H', 'WU', 'WO'], 'Kugelfräser': ['D', 'L'],
+    'Profilierer/SU': ['DS', 'L', 'DM', 'R'], 'Profilierer/OU': ['DS', 'L', 'DM', 'LV', 'DB', 'R'], 'Profilierer/MOU': ['DS', 'L', 'DM', 'DB', 'RO', 'RU', 'B'],
+    'Säge': ['D', 'B', 'DS', 'L'], 'Schlichtfräser': ['D', 'L'], 'Schlosskastenfräser': ['D', 'L'], 'Schruppfräser': ['D', 'L']
+  };
+  const PARAM_TOOL_DIA = { D: 'R', DS: 'RS', DB: 'RB', DK: 'RK', DM: 'RM' };
+  const PARAM_TOOL_DEFAULTS = {
+    'Bohrer': { D: 8, L: 180 },
+    'Castorfräser': { DS: 40, L: 225, DB: 110, LB: 50 },
+    'Kegelfräser': { DS: 10, L: 100, DK: 15.5, H: 7.75 / Math.tan(30 * Math.PI / 180), WU: 30, WO: 60 },
+    'Kugelfräser': { D: 16, L: 200 },
+    'Profilierer/SU': { DS: 16, L: 90, DM: 25, R: 6 },
+    'Profilierer/OU': { DS: 12.6, L: 140, DM: 30, LV: 33, DB: 12.6, R: 6 },
+    'Profilierer/MOU': { DS: 16, L: 110, DM: 35, DB: 16, RO: 6, RU: 6, B: 4 },
+    'Säge': { D: 350, B: 3.5, DS: 40, L: 115 },
+    'Schlichtfräser': { D: 14, L: 150 },
+    'Schlosskastenfräser': { D: 14, L: 200 },
+    'Schruppfräser': { D: 16, L: 200 }
+  };
+  const PARAM_TOOL_SUFFIX = { SU: '', OU: '_OU', MOU: '_MOU' };
+  const PARAM_PROFILER_BUND = 10;
+  const PARAM_DRILL_TIP_DEG = 5;
+  function paramToolVariantKey(type, ausf) { return type === 'Profilierer' ? 'Profilierer/' + (ausf || 'SU') : type; }
+  function paramToolDefaultLo(type, ausf, v) {
+    if (type !== 'Profilierer') return null;
+    return (ausf || 'SU') === 'SU' ? { mode: 'abs', off: v.R } : { mode: 'Mitte', off: 0 };
+  }
+  function paramToolDefaultSpec(type, ausf) {
+    const key = paramToolVariantKey(type, ausf);
+    const v = Object.assign({}, PARAM_TOOL_DEFAULTS[key]);
+    return { type: type, ausf: type === 'Profilierer' ? (ausf || 'SU') : null, v: v, inR: false, lo: paramToolDefaultLo(type, ausf, v) };
+  }
+  function normalizeParamToolSpec(raw) {
+    if (!raw || typeof raw !== 'object' || PARAM_TOOL_ARTS.indexOf(raw.type) === -1) return null;
+    const ausf = raw.type === 'Profilierer' ? (['SU', 'OU', 'MOU'].indexOf(raw.ausf) !== -1 ? raw.ausf : 'SU') : null;
+    const fields = PARAM_TOOL_FIELDS[paramToolVariantKey(raw.type, ausf)];
+    const v = {};
+    for (let i = 0; i < fields.length; i++) {
+      const n = Number(raw.v && raw.v[fields[i]]);
+      if (!Number.isFinite(n)) return null;
+      v[fields[i]] = n;
+    }
+    let lo = null;
+    if (raw.type === 'Profilierer') {
+      const d = paramToolDefaultLo(raw.type, ausf, v);
+      const m = raw.lo && raw.lo.mode, off = Number(raw.lo && raw.lo.off);
+      lo = (m === d.mode || (d.mode !== 'abs' && ['Oben', 'Mitte', 'Unten'].indexOf(m) !== -1)) && Number.isFinite(off) ? { mode: m, off: off } : d;
+    }
+    return { type: raw.type, ausf: ausf, v: v, inR: !!raw.inR, lo: lo };
+  }
+  function paramToolErrors(spec) {
+    const out = [], v = spec.v, add = (k, de, en) => out.push({ k: k, de: de, en: en });
+    const fields = PARAM_TOOL_FIELDS[paramToolVariantKey(spec.type, spec.ausf)];
+    fields.forEach(k => { if (!(v[k] > 0)) add(k, k + ' muss größer 0 sein.', k + ' must be greater than 0.'); });
+    if (out.length) return out;
+    const t = spec.type, a = spec.ausf;
+    if (t === 'Kugelfräser' && v.L < v.D / 2) add('L', 'L muss mindestens der Kugelradius (D/2) sein.', 'L must be at least the ball radius (D/2).');
+    if (t === 'Castorfräser' && v.LB > v.L) add('LB', 'LB darf nicht größer als L sein.', 'LB must not be greater than L.');
+    if (t === 'Kegelfräser') {
+      if (!(v.WU > 0 && v.WU < 90)) add('WU', 'WU muss zwischen 0° und 90° liegen.', 'WU must be between 0° and 90°.');
+      if (Math.abs(v.WU + v.WO - 90) > 0.01) add('WO', 'WU + WO müssen 90° ergeben.', 'WU + WO must add up to 90°.');
+      if (v.L < v.H) add('L', 'L muss mindestens die Kegelhöhe H sein.', 'L must be at least the cone height H.');
+      if (v.DK < v.DS) add('DK', 'DK muss mindestens DS sein.', 'DK must be at least DS.');
+    }
+    if (t === 'Säge' && v.L <= v.B) add('L', 'L muss größer als die Blattstärke B sein.', 'L must be greater than the blade thickness B.');
+    if (t === 'Profilierer') {
+      if (v.DS > v.DM) add('DS', 'DS darf nicht größer als DM sein.', 'DS must not be greater than DM.');
+      if (a === 'SU') {
+        if (v.R > v.DM / 2) add('R', 'R darf höchstens DM/2 sein.', 'R must be at most DM/2.');
+        if (v.L < v.R + PARAM_PROFILER_BUND) add('L', 'L muss mindestens R + 10 sein.', 'L must be at least R + 10.');
+      } else if (a === 'OU') {
+        if (v.LV < 2 * v.R) add('LV', 'LV muss mindestens 2·R sein.', 'LV must be at least 2·R.');
+        if (v.DB / 2 + v.R > v.DM / 2) add('DB', 'DB/2 + R darf höchstens DM/2 sein.', 'DB/2 + R must be at most DM/2.');
+        if (v.L < v.LV + 2 * PARAM_PROFILER_BUND) add('L', 'L muss mindestens LV + 20 (Bunde) sein.', 'L must be at least LV + 20 (collars).');
+      } else {
+        if (v.DB / 2 + Math.max(v.RO, v.RU) > v.DM / 2) add('DB', 'DB/2 + Radius darf höchstens DM/2 sein.', 'DB/2 + radius must be at most DM/2.');
+        if (v.L < v.RU + v.B + v.RO) add('L', 'L muss mindestens RU + B + RO sein.', 'L must be at least RU + B + RO.');
+      }
+    }
+    return out;
+  }
+  function paramNum(n) { return String(Number((Math.round(n * 100) / 100).toFixed(2))); }
+  function paramToolName(spec) {
+    const fields = PARAM_TOOL_FIELDS[paramToolVariantKey(spec.type, spec.ausf)];
+    const parts = [spec.type];
+    fields.forEach(k => {
+      const r = spec.inR && PARAM_TOOL_DIA[k];
+      parts.push((r ? PARAM_TOOL_DIA[k] : k) + paramNum(r ? spec.v[k] / 2 : spec.v[k]));
+    });
+    return parts.join('_') + (spec.type === 'Profilierer' ? PARAM_TOOL_SUFFIX[spec.ausf] : '');
+  }
+  function parseParamToolName(name) {
+    const parts = String(name == null ? '' : name).trim().split('_');
+    if (parts.length < 3) return null;
+    const type = PARAM_TOOL_ARTS.find(a => a.toLowerCase() === parts[0].toLowerCase());
+    if (!type) return null;
+    let toks = parts.slice(1), ausf = null;
+    if (type === 'Profilierer') {
+      const last = toks[toks.length - 1].toUpperCase();
+      if (last === 'SU' || last === 'OU' || last === 'MOU') { ausf = last; toks = toks.slice(0, -1); } else ausf = 'SU';
+    }
+    const fields = PARAM_TOOL_FIELDS[paramToolVariantKey(type, ausf)];
+    if (toks.length !== fields.length) return null;
+    const v = {};
+    let inR = false;
+    for (let i = 0; i < fields.length; i++) {
+      const m = /^([A-Za-z]+)(\d+(?:[.,]\d+)?)$/.exec(toks[i]);
+      if (!m) return null;
+      const key = m[1].toUpperCase(), val = parseFloat(m[2].replace(',', '.'));
+      if (key === fields[i]) v[fields[i]] = val;
+      else if (PARAM_TOOL_DIA[fields[i]] && key === PARAM_TOOL_DIA[fields[i]]) { v[fields[i]] = val * 2; inR = true; }
+      else return null;
+    }
+    if (type === 'Kegelfräser') {
+      const wu = Math.atan(v.DK / 2 / v.H) * 180 / Math.PI;
+      if (Math.abs(wu - v.WU) > 0.1) return null;
+    }
+    const spec = { type: type, ausf: ausf, v: v, inR: inR, lo: paramToolDefaultLo(type, ausf, v) };
+    return paramToolErrors(spec).length ? null : spec;
+  }
+  function paramToolLoDist(spec) {
+    if (spec.type !== 'Profilierer' || !spec.lo) return 0;
+    const v = spec.v, lo = spec.lo, F = PARAM_PROFILER_BUND;
+    if (lo.mode === 'abs') return lo.off;
+    let base;
+    if (spec.ausf === 'OU') base = lo.mode === 'Oben' ? F + v.LV : (lo.mode === 'Unten' ? F : F + v.LV / 2);
+    else base = lo.mode === 'Oben' ? v.RU + v.B : (lo.mode === 'Unten' ? v.RU : v.RU + v.B / 2);
+    return base + lo.off;
+  }
+  function buildParamToolProfile(spec) {
+    if (!spec || paramToolErrors(spec).length) return null;
+    const v = spec.v, P = [], ARC_N = 12;
+    const pt = (r, dist) => { const l = P[P.length - 1]; if (!l || Math.abs(l.r - r) > 1e-9 || Math.abs(l.dist - dist) > 1e-9) P.push({ r: r, dist: dist }); };
+    const arc = (cr, cd, rad, a0, a1) => {
+      for (let i = 1; i <= ARC_N; i++) {
+        const a = a0 + (a1 - a0) * i / ARC_N, q = { r: cr + rad * Math.cos(a), dist: cd + rad * Math.sin(a) };
+        if (i < ARC_N) markArcInner(q);
+        P.push(q);
+      }
+    };
+    const PI = Math.PI;
+    let cut = 0, radiusRef = 0, sawShaft = null;
+    pt(0, 0);
+    switch (spec.type) {
+      case 'Bohrer': {
+        const R = v.D / 2;
+        pt(R, R * Math.tan(PARAM_DRILL_TIP_DEG * PI / 180)); pt(R, v.L); cut = R; radiusRef = P[1].dist; break;
+      }
+      case 'Kugelfräser': {
+        const R = v.D / 2;
+        arc(0, R, R, -PI / 2, 0); pt(R, v.L); cut = R; radiusRef = R; break;
+      }
+      case 'Castorfräser': {
+        pt(v.DB / 2, 0); pt(v.DB / 2, v.LB); pt(v.DS / 2, v.LB); pt(v.DS / 2, v.L); cut = v.DB / 2; break;
+      }
+      case 'Kegelfräser': {
+        pt(v.DK / 2, v.H); pt(v.DS / 2, v.H); pt(v.DS / 2, v.L); cut = v.DK / 2; radiusRef = v.H; break;
+      }
+      case 'Säge': {
+        pt(v.D / 2, 0); pt(v.D / 2, v.B); pt(v.DS / 2, v.B); pt(v.DS / 2, v.L); cut = v.D / 2;
+        sawShaft = { r: v.DS / 2, len: v.L - v.B };
+        break;
+      }
+      case 'Profilierer': {
+        const RM = v.DM / 2, RS = v.DS / 2, F = PARAM_PROFILER_BUND;
+        if (spec.ausf === 'SU') {
+          pt(RM - v.R, 0); arc(RM, 0, v.R, PI, PI / 2); pt(RM, v.R + F); pt(RS, v.R + F); pt(RS, v.L); radiusRef = v.R;
+        } else if (spec.ausf === 'OU') {
+          const RB = v.DB / 2, top = F + v.LV;
+          pt(RM, 0); pt(RM, F); pt(RB + v.R, F); arc(RB + v.R, F + v.R, v.R, -PI / 2, -PI);
+          pt(RB, top - v.R); arc(RB + v.R, top - v.R, v.R, PI, PI / 2); pt(RM, top); pt(RM, top + F); pt(RS, top + F); pt(RS, v.L);
+          radiusRef = F;
+        } else {
+          const RB = v.DB / 2, y1 = v.RU, y2 = v.RU + v.B, y3 = y2 + v.RO;
+          pt(RB, 0); arc(RB + v.RU, 0, v.RU, PI, PI / 2); pt(RM, y1); pt(RM, y2); pt(RB + v.RO, y2);
+          arc(RB + v.RO, y3, v.RO, -PI / 2, -PI); pt(RS, y3); pt(RS, v.L);
+          radiusRef = y1;
+        }
+        cut = RM;
+        break;
+      }
+      default: {
+        const R = v.D / 2;
+        pt(R, 0); pt(R, v.L); cut = R;
+      }
+    }
+    pt(0, v.L);
+    return { profile: P, lengthRef: paramToolLoDist(spec), radiusRef: radiusRef, cutRadius: cut, length: v.L, sawShaft: sawShaft };
+  }
+  function profileRadiusAtDist(prof, dist) {
+    let best = 0;
+    for (let i = 0; i + 1 < prof.length; i++) {
+      const a = prof[i], b = prof[i + 1], lo = Math.min(a.dist, b.dist), hi = Math.max(a.dist, b.dist);
+      if (dist < lo - 1e-9 || dist > hi + 1e-9) continue;
+      const r = Math.abs(hi - lo) < 1e-9 ? Math.max(Math.abs(a.r), Math.abs(b.r)) : Math.abs(a.r + (b.r - a.r) * (dist - a.dist) / (b.dist - a.dist));
+      if (r > best) best = r;
+    }
+    return best;
+  }
+  function toolInfoFromEntry(entry) {
+    if (!entry) return null;
+    if (entry.param) {
+      const b = buildParamToolProfile(entry.param);
+      if (!b) return null;
+      if (entry.param.type === 'Säge') {
+        return { radius: b.cutRadius, length: entry.param.v.B, isBlade: true, profileId: null, sawShaft: b.sawShaft, entryId: entry.id };
+      }
+      return { radius: b.cutRadius, length: b.length, isBlade: false, profileId: entry.id, sawShaft: null, entryId: entry.id };
+    }
+    const prof = getActiveToolDxfRDistProfile(entry);
+    if (!prof) return null;
+    const maxDist = Math.max.apply(null, prof.map(p => p.dist));
+    const radius = profileRadiusAtDist(prof, entry.radiusRef), length = maxDist - entry.lengthRef;
+    if (!(radius > 0) || !(length > 0)) return null;
+    return { radius: radius, length: length, isBlade: false, profileId: entry.id, sawShaft: null, entryId: entry.id };
+  }
+  function toolEntryMetrics(entry) {
+    if (entry && entry.param) {
+      const b = buildParamToolProfile(entry.param);
+      return b ? { length: entry.param.v.L, radius: b.cutRadius } : { length: null, radius: null };
+    }
+    const i = toolInfoFromEntry(entry);
+    return i ? { length: i.length, radius: i.radius } : { length: null, radius: null };
+  }
+  function findToolEntryByName(name) {
+    const lower = normalizeProfileName(name).toLowerCase();
+    return toolDxfProfiles.find(p => p.name.toLowerCase() === lower) || null;
+  }
+  function resolveToolNameMarker(value) {
+    let nm = String(value == null ? '' : value).split('//')[0].trim();
+    if (/\)$/.test(nm) && nm.indexOf('(') === -1) nm = nm.slice(0, -1).trim();
+    if (!nm) return { error: 'ignore' };
+    const norm = normalizeProfileName(nm);
+    let entry = findToolEntryByName(norm);
+    if (!entry) {
+      const spec = parseParamToolName(norm);
+      const looksLikeName = /^[A-Za-zÄÖÜäöüß]+_/.test(norm);
+      if (!spec) return looksLikeName ? { error: 'unknown', name: nm } : { error: 'ignore' };
+      entry = saveToolDxfProfile({ name: norm, param: spec, dxfText: '' });
+      if (!entry) return { error: 'unknown', name: nm };
+      paramToolsAddedFromProgram.push(entry.name);
+    }
+    return toolInfoFromEntry(entry) || { error: 'unknown', name: nm };
+  }
+  const paramToolsAddedFromProgram = [];
+  const PARAM_TOOL_STANDARD_KEYS = ['Bohrer', 'Castorfräser', 'Kegelfräser', 'Kugelfräser', 'Profilierer/SU', 'Profilierer/OU', 'Profilierer/MOU', 'Säge', 'Schlichtfräser', 'Schlosskastenfräser', 'Schruppfräser'];
+  function ensureStandardParamTools() {
+    let changed = false;
+    PARAM_TOOL_STANDARD_KEYS.forEach(key => {
+      const id = 'std_' + key.replace('/', '_').normalize('NFD').replace(/[^A-Za-z_]/g, '').toLowerCase();
+      const parts = key.split('/'), spec = paramToolDefaultSpec(parts[0], parts[1]);
+      const ex = toolDxfProfiles.find(p => p.id === id);
+      if (ex) { if (!ex.fixed) { ex.fixed = true; changed = true; } return; }
+      const n = normalizeToolDxfProfile({ id: id, name: paramToolName(spec), param: spec, dxfText: '', fixed: true });
+      if (n && !findToolEntryByName(n.name)) { toolDxfProfiles.push(n); changed = true; }
+    });
+    if (changed) persistToolDxfProfiles(toolDxfProfiles);
+  }
+  function showToolNameHint(names) {
+    window.__toolNameHints = names.slice();
+    if (!names.length) return;
+    let box = document.getElementById('toolNameHint');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'toolNameHint';
+      box.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:9000;max-width:70vw;background:#fff4e5;color:#7a3e00;border:1px solid #f0a35b;border-radius:8px;padding:8px 14px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer';
+      box.addEventListener('click', () => { box.hidden = true; });
+      document.body.appendChild(box);
+    }
+    const list = names.slice(0, 4).map(n => '„' + n + '“').join(', ') + (names.length > 4 ? ' …' : '');
+    box.textContent = T('Werkzeug nicht erkannt: ' + list + ' – es gelten RADIUS/LENGTH/BLADE bzw. TOOLPROFILE (falls vorhanden).',
+      'Tool not recognised: ' + list + ' – RADIUS/LENGTH/BLADE or TOOLPROFILE apply (if present).');
+    box.hidden = false;
+    clearTimeout(showToolNameHint._t);
+    showToolNameHint._t = setTimeout(() => { box.hidden = true; }, 9000);
+  }
+  window.__paramTools = { parse: parseParamToolName, name: paramToolName, build: buildParamToolProfile, errors: paramToolErrors, resolve: resolveToolNameMarker, defaults: paramToolDefaultSpec };
 
   const LS_KEY_CHUCK_DXF_PROFILES = 'cncsim.chuckDxfProfiles';
   function normalizeChuckDxfProfile(raw) {
@@ -12894,7 +13184,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (scopeMode.type !== 'all') setScope({ type: 'all' });
     entry.chainPts = points.map(p => {
       const ax = toolAxisDirection(p);
-      return { x: p.x, y: p.y, z: p.z, a: p.a, b: p.b, c: p.c, rapid: p.rapid, comp: p.comp, toolRadius: p.toolRadius, toolLength: p.toolLength, toolIsBlade: p.toolIsBlade, toolProfileId: p.toolProfileId, axisOverride: ax ? { x: ax.x, y: ax.y, z: ax.z } : null };
+      return { x: p.x, y: p.y, z: p.z, a: p.a, b: p.b, c: p.c, rapid: p.rapid, comp: p.comp, toolRadius: p.toolRadius, toolLength: p.toolLength, toolIsBlade: p.toolIsBlade, toolProfileId: p.toolProfileId, sawShaft: p.sawShaft, axisOverride: ax ? { x: ax.x, y: ax.y, z: ax.z } : null };
     });
     entry.chainCuts = entry.chainPts.filter(p => !p.rapid && p.toolRadius > 0).length;
     entry.chainKey = listChainKey();
@@ -14655,6 +14945,14 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   })();
 
   const CHANGELOG_ENTRIES = [
+    { release: 451, version: '26.12.34', date: '10.12.2026', items: [
+      { de: 'Werkzeugliste (vorher „Werkzeugprofil“): Werkzeuge lassen sich jetzt auch über Maße anlegen – Bohrer, Castor-, Kegel-, Kugel-, Schlicht-, Schlosskasten- und Schruppfräser, Profilierer (drei Ausführungen) und Säge, mit Zeichnung und 3D-Vorschau. Eine gemeinsame Liste mit DXF-Profilen (*) und Parameterwerkzeugen (+), Filter und festen Standardwerkzeugen.',
+        en: 'Tool list (formerly "Tool profile"): tools can now also be created from dimensions – drill, castor, cone, ball nose, finishing, lock case and roughing cutters, profile cutters (three versions) and saw, with drawing and 3D preview. One list for DXF profiles (*) and parameter tools (+), with filter and fixed standard tools.' },
+      { de: 'Neue Übergabe „; TOOL <Name>“ im Programm (z. B. „; TOOL Säge_D350_B3.5_DS40_L115“): Das Werkzeug wird aus der Liste oder direkt aus dem Namen erzeugt und gewinnt gegen RADIUS/LENGTH/BLADE. Ohne TOOL gilt alles wie bisher (TOOLPROFILE, ChPro/TPro).',
+        en: 'New program marker "; TOOL <name>" (e.g. "; TOOL Säge_D350_B3.5_DS40_L115"): the tool is taken from the list or built directly from the name and overrides RADIUS/LENGTH/BLADE. Without TOOL everything works as before (TOOLPROFILE, ChPro/TPro).' },
+      { de: 'Säge über Parameter: Das Blatt schneidet genau wie mit „; BLADE“, dahinter sitzt der Schaft – das Spannfutter rückt entsprechend vom Blatt weg.',
+        en: 'Saw from parameters: the blade cuts exactly as with "; BLADE", the shank sits behind it – the chuck moves away from the blade accordingly.' },
+    ] },
     { release: 450, version: '26.12.33', date: '09.12.2026', items: [
       { de: 'HOMAG: Saugerfahrt („movepart“ im NC-Code-Block) wird wie bei „SCM Movepart“ dargestellt – Bauteil und Sauger starten vorne und fahren beim Abspielen in die neue Lage (Weg aus G92 G91 des nächsten Makros), dann wird gefräst.',
         en: 'HOMAG: vacuum cup move ("movepart" in the NC code block) is shown like "SCM Movepart" – workpiece and cups start at the front and move to the new position during playback (distance from G92 G91 of the next macro), then milling starts.' },
@@ -16166,11 +16464,18 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       const rawLinesForTools = rawProgramText.replace(/\r\n/g, '\n').split('\n');
       const TOOL_CHANGE_RE = /^\s*XT\b|^\s*T\d|\bM0?6\b|WERKZEUGWECHSEL/i;
       let lastTool = null;
+      const toolNameHints = [];
       current.sections.forEach(sec => {
         if (sec.type !== 'arbeitsgang') return;
         const secLines = rawLinesForTools.slice(sec.startIdx, sec.endIdx + 1);
         const toolData = CNCParser.extractToolData(secLines);
-        const ownTool = toolData.radius !== null || toolData.length !== null || toolData.toolType !== null || toolData.isBlade;
+        let named = null;
+        for (const nm of (toolData.toolNames || [])) {
+          const r = resolveToolNameMarker(nm);
+          if (!r.error) { named = r; break; }
+          if (r.error === 'unknown' && toolNameHints.indexOf(r.name) === -1) toolNameHints.push(r.name);
+        }
+        const ownTool = !!named || toolData.radius !== null || toolData.length !== null || toolData.toolType !== null || toolData.isBlade;
         const toolChange = secLines.some(l => TOOL_CHANGE_RE.test(l));
         if (!ownTool && !toolChange && lastTool) { Object.assign(sec, lastTool); sec.toolInherited = true; return; }
         sec.toolInherited = false;
@@ -16182,9 +16487,17 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         sec.toolMode = toolData.toolMode;
         sec.toolProfileId = resolveProfileMarker('tool', toolData.toolProfileId);
         sec.chuckProfileId = resolveProfileMarker('chuck', toolData.chuckProfileId);
-        if (ownTool) lastTool = { toolRadius: sec.toolRadius, toolLength: sec.toolLength, toolIsBlade: sec.toolIsBlade, toolType: sec.toolType, toolMode: sec.toolMode, toolProfileId: sec.toolProfileId, chuckProfileId: sec.chuckProfileId, uf: sec.uf };
+        if (!named && sec.toolProfileId) { const pe = getToolDxfProfileById(sec.toolProfileId); if (pe && pe.param) named = toolInfoFromEntry(pe); }
+        sec.sawShaft = null; sec.toolEntryId = null;
+        if (named) {
+          sec.toolRadius = named.radius; sec.toolLength = named.length; sec.toolIsBlade = named.isBlade;
+          sec.toolProfileId = named.profileId; sec.sawShaft = named.sawShaft; sec.toolEntryId = named.entryId;
+        }
+        if (ownTool) lastTool = { toolRadius: sec.toolRadius, toolLength: sec.toolLength, toolIsBlade: sec.toolIsBlade, toolType: sec.toolType, toolMode: sec.toolMode, toolProfileId: sec.toolProfileId, chuckProfileId: sec.chuckProfileId, uf: sec.uf, sawShaft: sec.sawShaft, toolEntryId: sec.toolEntryId };
         else if (toolChange) lastTool = null;
       });
+      showToolNameHint(toolNameHints);
+      if (paramToolsAddedFromProgram.length && typeof refreshToolProfileDropdownOptions === 'function') refreshToolProfileDropdownOptions();
     }
     blankLineIdx = new Set();
     for (let i = 0; i < current.lines.length; i++) {
@@ -16784,7 +17097,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
           opSections.forEach((sec, colorCursor) => {
             const state = newModalState();
             const pts = applyTablePostOffsets(applyG0ScmSafety(sec, applySaw4Safety(sec, applyUfToPoints(sec, extractMotion(sec.lines, sec.startIdx, state, usedAxes, activeIJMode, activeChiralityFlip, activeCornerRadiusMarkerRegex)))));
-            segments.push({ color: pathColor(colorCursor), colorCursor, title: sec.title, opIndex: sec.index, points: pts, context: false, toolRadius: sec.toolRadius, toolLength: sec.toolLength, toolIsBlade: sec.toolIsBlade, toolMode: sec.toolMode, toolProfileId: sec.toolProfileId, chuckProfileId: sec.chuckProfileId });
+            segments.push({ color: pathColor(colorCursor), colorCursor, title: sec.title, opIndex: sec.index, points: pts, context: false, toolRadius: sec.toolRadius, toolLength: sec.toolLength, toolIsBlade: sec.toolIsBlade, toolMode: sec.toolMode, toolProfileId: sec.toolProfileId, chuckProfileId: sec.chuckProfileId, sawShaft: sec.sawShaft });
           });
         } else if (current.sections.length) {
           let colorCursor = 0;
@@ -16807,7 +17120,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
             color: isActive ? pathColor(colorCursor) : cssVar('--ink-faint'),
             colorCursor: isActive ? colorCursor : null,
             title: sec.title, opIndex: sec.index, points: pts, context: !isActive,
-            toolRadius: sec.toolRadius, toolLength: sec.toolLength, toolIsBlade: sec.toolIsBlade, toolMode: sec.toolMode, toolProfileId: sec.toolProfileId, chuckProfileId: sec.chuckProfileId
+            toolRadius: sec.toolRadius, toolLength: sec.toolLength, toolIsBlade: sec.toolIsBlade, toolMode: sec.toolMode, toolProfileId: sec.toolProfileId, chuckProfileId: sec.chuckProfileId, sawShaft: sec.sawShaft
           });
         });
       }
@@ -16819,7 +17132,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     points = [];
     segments.filter(seg => !seg.context).forEach(seg => {
       seg.rangeStart = points.length;
-      seg.points.forEach(p => points.push(Object.assign({ color: seg.color, colorCursor: seg.colorCursor, opTitle: seg.title, opIndex: seg.opIndex, toolRadius: seg.toolRadius, toolLength: seg.toolLength, toolIsBlade: seg.toolIsBlade, toolMode: seg.toolMode, toolProfileId: seg.toolProfileId, chuckProfileId: seg.chuckProfileId }, p)));
+      seg.points.forEach(p => points.push(Object.assign({ color: seg.color, colorCursor: seg.colorCursor, opTitle: seg.title, opIndex: seg.opIndex, toolRadius: seg.toolRadius, toolLength: seg.toolLength, toolIsBlade: seg.toolIsBlade, toolMode: seg.toolMode, toolProfileId: seg.toolProfileId, chuckProfileId: seg.chuckProfileId, sawShaft: seg.sawShaft }, p)));
     });
 
     viewPoints = [];
@@ -22626,12 +22939,16 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       }
     }
 
+    const sawShaft = (p.toolIsBlade && !hasTiltAngles && p.sawShaft && p.sawShaft.len > 0) ? p.sawShaft : null;
+    const holderTop = sawShaft ? { x: top.x + axis.x * sawShaft.len, y: top.y + axis.y * sawShaft.len, z: top.z + axis.z * sawShaft.len } : top;
+    if (sawShaft && showTool) drawToolHolder(top, axis, u, v, proj, [{ r: 0, dist: 0 }, { r: sawShaft.r, dist: 0 }, { r: sawShaft.r, dist: sawShaft.len }, { r: 0, dist: sawShaft.len }], p.toolIsBlade ? sawAppearance : cutterAppearance, 32);
+    window.__lastSawShaft = sawShaft ? { top: { x: top.x, y: top.y, z: top.z }, holderTop: holderTop, r: sawShaft.r, len: sawShaft.len } : null;
     if (p.uf) return;
     if (showToolHolder) {
       const chuckProfileEntry = p.chuckProfileId ? getChuckDxfProfileById(p.chuckProfileId) : null;
       const chuckRenderProfile = chuckProfileEntry ? buildChuckProfileForRender(chuckProfileEntry) : null;
       const toolProfileTopPoint = (function () {
-        if (!renderProfile || !renderProfile.length) return top;
+        if (!renderProfile || !renderProfile.length) return holderTop;
         const profileTopDist = Math.max.apply(null, renderProfile.map(function (pt) { return pt.dist; }));
         return {
           x: tip.x + axis.x * profileTopDist,
@@ -22654,9 +22971,9 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       }
       const clampInset = p.toolIsBlade ? 0 : HSK63_CLAMP_INSET;
       const holderAttach = {
-        x: top.x - axis.x * clampInset,
-        y: top.y - axis.y * clampInset,
-        z: top.z - axis.z * clampInset
+        x: holderTop.x - axis.x * clampInset,
+        y: holderTop.y - axis.y * clampInset,
+        z: holderTop.z - axis.z * clampInset
       };
       let holderOrigin = holderAttach;
       if (p.toolIsBlade) {
@@ -26152,7 +26469,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   const TOOLS_LOOK_KINDS = ['saw', 'cutter', 'collet'];
   const TOOLS_SECTIONS = [
     { key: 'toolProfile', tab: 'toolProfile', panel: 'toolDxfImportPanel', open: 'btnToolDxfImport', apply: null, cancel: 'btnToolDxfImportCancel', host: 'toolsPaneProfile',
-      save: 'btnToolDxfImportSave', saveDe: 'Werkzeugprofil speichern', saveEn: 'Save tool profile', whatDe: 'das Werkzeugprofil', whatEn: 'the tool profile' },
+      save: 'btnToolDxfImportSave', saveDe: 'Werkzeug speichern', saveEn: 'Save tool', whatDe: 'das Werkzeug', whatEn: 'the tool' },
     { key: 'chuck', tab: 'chuck', panel: 'chuckDxfImportPanel', open: 'btnChuckDxfImport', apply: null, cancel: 'btnChuckDxfImportCancel', host: 'toolsPaneChuck',
       save: 'btnChuckDxfImportSave', saveDe: 'Spannfutter speichern', saveEn: 'Save chuck', whatDe: 'das Spannfutter', whatEn: 'the chuck' },
     { key: 'saw', tab: 'look', panel: 'toolAppearanceSawPanel', open: 'btnToolAppearanceSaw', apply: 'btnToolAppearanceSawApply', cancel: 'btnToolAppearanceSawCancel', host: 'toolsPaneLook' },
@@ -28413,6 +28730,8 @@ Max Mustermann (Anschrift wie oben)`,
     const lengthRefInput = el('toolDxfImportLengthRefInput');
     const radiusRefInput = el('toolDxfImportRadiusRefInput');
     const errorHint = el('toolDxfImportErrorHint');
+    let paramDimsHook = null, loadParamEntryHook = null, resetParamHook = null, saveParamHook = null, paramFormStateHook = null;
+    let toolListFilter = { par: false, dxf: false, len: '', rad: '', name: '' };
     const canvas = el('toolDxfImportCanvas');
     const ctx = canvas.getContext('2d');
     const view = createDxfPreviewViewport(canvas, function () { draw(); });
@@ -28551,6 +28870,7 @@ Max Mustermann (Anschrift wie oben)`,
       }
       drawMarker(radiusRef, '#2f7bd6', 'R');
       drawMarker(lengthRef, '#e0792f', 'L');
+      if (paramDimsHook) paramDimsHook(ctx, xOf, yOf, w);
       measureTool.drawOverlay(ctx);
     }
 
@@ -28591,7 +28911,7 @@ Max Mustermann (Anschrift wie oben)`,
       }
       const rect = canvas.getBoundingClientRect();
       const target = hitTestMarker(e.clientY - rect.top);
-      if (target) { dragTarget = target; e.preventDefault(); }
+      if (target && !(paramFormStateHook && window.__toolList && window.__toolList.kind() === 'par')) { dragTarget = target; e.preventDefault(); }
     });
     canvas.addEventListener('mousemove', (e) => {
       if (!measureTool.isActive()) return;
@@ -28680,6 +29000,7 @@ Max Mustermann (Anschrift wie oben)`,
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       readFileAsText(file, (text) => {
+        if (toolListKindNow() !== 'dxf') { resetForm(); if (resetParamHook) resetParamHook('dxf'); profileSelect.value = ''; }
         dxfText = text;
         fileNameLabel.textContent = file.name;
         if (!nameInput.value.trim()) nameInput.value = stripDxfExtension(file.name);
@@ -28692,12 +29013,23 @@ Max Mustermann (Anschrift wie oben)`,
       fileInput.value = '';
     });
 
+    function toolListMatches(p) {
+      const f = toolListFilter;
+      if ((f.par || f.dxf) && !((f.par && p.param) || (f.dxf && !p.param))) return false;
+      if (f.name && p.name.toLowerCase().indexOf(f.name.toLowerCase()) === -1) return false;
+      if (f.len || f.rad) {
+        const m = toolEntryMetrics(p), eq = (s, n) => n !== null && Math.abs(parseFloat(s.replace(',', '.')) - n) < 1e-6;
+        if (f.len && !eq(f.len, m.length)) return false;
+        if (f.rad && !eq(f.rad, m.radius)) return false;
+      }
+      return true;
+    }
     function populateProfileSelect(selectId) {
       profileSelect.innerHTML = '';
-      toolDxfProfiles.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).forEach(p => {
+      toolDxfProfiles.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).filter(toolListMatches).forEach(p => {
         const opt = document.createElement('option');
         opt.value = p.id;
-        opt.textContent = p.name;
+        opt.textContent = p.name + (p.param ? ' (+)' : ' (*)');
         if (p.id === selectId) opt.selected = true;
         profileSelect.appendChild(opt);
       });
@@ -28720,11 +29052,14 @@ Max Mustermann (Anschrift wie oben)`,
       profileSelect.selectedIndex = -1;
       measureTool.reset();
       view.reset();
+      if (resetParamHook) resetParamHook(resetKind);
       draw();
-      formBase = formState();
+      formBase = fullFormState();
     }
+    let resetKind = 'dxf';
 
     function loadProfileIntoForm(p) {
+      if (loadParamEntryHook && loadParamEntryHook(p)) { profileSelect.value = p.id; formBase = fullFormState(); return; }
       currentId = p.id;
       dxfText = p.dxfText;
       parsedMain = p.mainProfile;
@@ -28745,17 +29080,19 @@ Max Mustermann (Anschrift wie oben)`,
       measureTool.reset();
       view.reset();
       draw();
-      formBase = formState();
+      formBase = fullFormState();
     }
 
     let formBase = '';
+    function toolListKindNow() { return window.__toolList ? window.__toolList.kind() : 'dxf'; }
+    function fullFormState() { return formState() + '|' + (paramFormStateHook ? paramFormStateHook() : ''); }
     function formState() { return JSON.stringify([currentId, dxfText, nameInput.value.trim(), scaleInput.value.trim(), alternateCheckbox.checked, lengthRefInput.value.trim(), (typeof radiusRefInput !== 'undefined' && radiusRefInput) ? radiusRefInput.value.trim() : '']); }
-    panel.__unsaved = () => formState() !== formBase;
+    panel.__unsaved = () => fullFormState() !== formBase;
     profileSelect.addEventListener('change', () => {
       const p = getToolDxfProfileById(profileSelect.value);
       if (p) loadProfileIntoForm(p);
     });
-    el('btnToolDxfProfileNew').addEventListener('click', resetForm);
+    el('btnToolDxfProfileNew').addEventListener('click', () => { resetKind = ''; resetForm(); resetKind = 'dxf'; el('toolListKindSelect').focus(); });
     el('btnToolDxfProfileCopy').addEventListener('click', () => {
       const id = profileSelect.value;
       if (!id || !getToolDxfProfileById(id)) return;
@@ -28769,7 +29106,8 @@ Max Mustermann (Anschrift wie oben)`,
       const id = profileSelect.value;
       const p = id && getToolDxfProfileById(id);
       if (!p) return;
-      if (!window.confirm(T('Werkzeugprofil "' + p.name + '" wirklich löschen?', 'Really delete the "' + p.name + '" tool profile?'))) return;
+      if (p.fixed) { window.alert(T('„' + p.name + '“ ist ein Standardwerkzeug und kann nicht gelöscht werden.', '"' + p.name + '" is a standard tool and cannot be deleted.')); return; }
+      if (!window.confirm(T('Werkzeug "' + p.name + '" wirklich löschen?', 'Really delete the "' + p.name + '" tool profile?'))) return;
       deleteToolDxfProfile(id);
       populateProfileSelect(null);
       if (currentId === id) resetForm();
@@ -28793,6 +29131,7 @@ Max Mustermann (Anschrift wie oben)`,
     });
 
     el('btnToolDxfImportSave').addEventListener('click', () => {
+      if (saveParamHook && saveParamHook()) return;
       const name = nameInput.value.trim();
       if (!name) { showError(T('Bitte einen Namen eingeben.', 'Please enter a name.')); return; }
       if (name.indexOf('//') !== -1) { showError(T('Der Name darf „//“ nicht enthalten (ein einzelnes „/“ ist erlaubt).', 'The name must not contain "//" (a single "/" is allowed).')); return; }
@@ -28823,9 +29162,345 @@ Max Mustermann (Anschrift wie oben)`,
       if (typeof refreshToolProfileDropdownOptions === 'function') refreshToolProfileDropdownOptions();
       bakeParams = null;
       requestRender();
-      formBase = formState();
+      formBase = fullFormState();
       panel.classList.remove('open');
     });
+
+    const controls = nameInput.closest('.tool-dxf-import-controls');
+    const listGroup = profileSelect.closest('.scale-group');
+    const fileGroup = el('btnToolDxfImportChooseFile').closest('.scale-group');
+    const nameRow = nameInput.closest('.color-field-row');
+    const dxfOnly = [fileGroup, scaleInput.closest('.color-field-row'), lengthRefInput.closest('.color-field-row'), radiusRefInput.closest('.color-field-row')];
+    const bodyEl = nameInput.closest('.tool-dxf-import-body');
+    const helpBox = bodyEl.querySelector('.tool-dxf-import-help');
+    const topHint = (function () { const sec = bodyEl.parentElement; return sec ? sec.querySelector(':scope > p.panel-hint') : null; })();
+    const saveBtn = el('btnToolDxfImportSave');
+    const mk = (tag, attrs, html) => { const e = document.createElement(tag); Object.keys(attrs || {}).forEach(k => e.setAttribute(k, attrs[k])); if (html != null) e.innerHTML = html; return e; };
+    const ROW = 'margin:0;padding:2px 0;min-height:0';
+    const listTitle = listGroup.querySelector('.scale-group-title');
+    listTitle.style.cssText = 'display:flex;align-items:center;gap:8px';
+    listTitle.innerHTML = '<span data-i18n-en="Saved tools">Gespeicherte Werkzeuge</span>' +
+      '<button id="toolListFilterBtn" type="button" title="Liste filtern" data-i18n-en-title="Filter list" style="margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:1px solid #9fb3c0;background:transparent;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:13px;color:inherit">' +
+      '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="toolListFilterTxt">Filter</span></button>';
+    const kindRow = mk('div', { class: 'color-field-row', id: 'toolListKindRow', style: ROW });
+    kindRow.innerHTML = '<span style="font-weight:600" data-i18n-en="Create as">Anlegen als</span>' +
+      '<select id="toolListKindSelect" class="filename-input" style="max-width:340px">' +
+      '<option value="" data-i18n-en="– choose type –">– Art wählen –</option>' +
+      '<option value="dxf" data-i18n-en="Tool profile via DXF">Werkzeugprofil über DXF</option>' +
+      '<option value="par" data-i18n-en="Create tool">Werkzeug anlegen</option></select>';
+    controls.insertBefore(kindRow, fileGroup);
+    const kindSelect = el('toolListKindSelect');
+    const parTop = mk('div', { id: 'toolParamTop', hidden: '' });
+    const artOpts = PARAM_TOOL_ARTS.map(a => '<option value="' + a + '" data-i18n-en="' + PARAM_TOOL_ARTS_EN[a] + '">' + a + '</option>').join('');
+    parTop.innerHTML = '<div class="color-field-row" style="' + ROW + '"><span style="font-weight:600" data-i18n-en="Tool type">Werkzeugart</span>' +
+      '<select id="toolParamType" class="filename-input" style="width:260px">' + artOpts + '</select></div>';
+    controls.insertBefore(parTop, nameRow);
+    const parBottom = mk('div', { id: 'toolParamBottom', hidden: '' });
+    parBottom.innerHTML =
+      '<div class="color-field-row" style="' + ROW + '"><span data-i18n-en="Input as">Eingabe als</span><span class="color-field-inputs">' +
+      '<label style="margin-right:14px"><input type="radio" name="toolParamInput" id="toolParamInD" value="D" checked> <span data-i18n-en="Diameter">Durchmesser</span></label>' +
+      '<label><input type="radio" name="toolParamInput" id="toolParamInR" value="R"> <span data-i18n-en="Radius">Radius</span></label></span></div>' +
+      '<div class="color-field-row" id="toolParamAusfRow" style="' + ROW + '"><span data-i18n-en="Version">Ausführung</span>' +
+      '<select id="toolParamAusf" class="filename-input" style="width:260px">' +
+      '<option value="SU" data-i18n-en="Cutting edge bottom">Schneide unten</option>' +
+      '<option value="OU" data-i18n-en="Cutting edge top/bottom">Schneide oben/unten</option>' +
+      '<option value="MOU" data-i18n-en="Cutting edge centre top/bottom">Schneide mittig oben/unten</option></select></div>' +
+      '<div id="toolParamFields"></div>' +
+      '<div class="color-field-row" id="toolParamLoRow" style="' + ROW + '"><span data-i18n-en="Length offset (LO)">Längenoffset (LO)</span><span class="color-field-inputs">' +
+      '<select id="toolParamLoMode" class="filename-input" style="width:110px;margin-right:8px"><option value="Oben" data-i18n-en="Top">Oben</option><option value="Mitte" data-i18n-en="Middle">Mitte</option><option value="Unten" data-i18n-en="Bottom">Unten</option></select>' +
+      '<span id="toolParamLoOffLbl" style="margin-right:6px" data-i18n-en="Offset">Versatz</span>' +
+      '<input type="text" id="toolParamLoOff" class="filename-input" inputmode="decimal" style="width:120px;text-align:right"> <span style="display:inline-block;width:22px">mm</span></span></div>';
+    controls.insertBefore(parBottom, nameRow.nextSibling);
+    const typeSelect = el('toolParamType'), ausfSelect = el('toolParamAusf'), fieldsBox = el('toolParamFields');
+    const loRow = el('toolParamLoRow'), loMode = el('toolParamLoMode'), loOff = el('toolParamLoOff');
+    const box3d = mk('div', { id: 'toolParam3dBox', hidden: '', style: 'display:flex;flex-direction:column;gap:6px;min-width:240px' });
+    box3d.innerHTML = '<div style="font-weight:700" data-i18n-en="3D preview">3D-Vorschau</div>' +
+      '<canvas id="toolParam3dCanvas" width="260" height="380" style="border-radius:8px;background:#26313d;cursor:grab;max-width:100%" title="Drehen: linke Maustaste ziehen, Zoomen: Mausrad" data-i18n-en-title="Rotate: drag with the left mouse button, zoom: mouse wheel"></canvas>';
+    if (helpBox) helpBox.parentElement.insertBefore(box3d, helpBox.nextSibling); else bodyEl.appendChild(box3d);
+    const cv3d = el('toolParam3dCanvas');
+    const view3d = { yaw: -0.5, pitch: 0.42, zoom: 1 };
+
+    let paramSpec = null, nameManual = false, toolListKind = 'dxf';
+    const FIELD_LBL = {
+      D: ['Durchmesser (D)', 'Diameter (D)', 'Radius (R)', 'Radius (R)'],
+      DS: ['Durchmesser Schaft (DS)', 'Shank diameter (DS)', 'Radius Schaft (RS)', 'Shank radius (RS)'],
+      L: ['Länge (L)', 'Length (L)'], LB: ['Länge Schnittbereich (LB)', 'Cutting length (LB)'],
+      DK: ['Durchmesser Kegel oben (DK)', 'Cone top diameter (DK)', 'Radius Kegel oben (RK)', 'Cone top radius (RK)'],
+      H: ['Kegelhöhe (H)', 'Cone height (H)'], WU: ['Kegelwinkel unten (WU)', 'Cone angle bottom (WU)'], WO: ['Kegelwinkel oben (WO)', 'Cone angle top (WO)'],
+      DM: ['Maximaler Durchmesser (DM)', 'Maximum diameter (DM)', 'Maximaler Radius (RM)', 'Maximum radius (RM)'],
+      R: ['Radius Rundung (R)', 'Rounding radius (R)'], LV: ['Länge vertikal (LV)', 'Vertical length (LV)'],
+      RO: ['Radius oben (RO)', 'Radius top (RO)'], RU: ['Radius unten (RU)', 'Radius bottom (RU)'], B: ['Schneidenstärke (B)', 'Cutting edge thickness (B)']
+    };
+    function fieldLabel(k, spec) {
+      let l = FIELD_LBL[k];
+      if (k === 'DB') l = spec.type === 'Castorfräser' ? ['Durchmesser Schnittbereich (DB)', 'Cutting diameter (DB)', 'Radius Schnittbereich (RB)', 'Cutting radius (RB)']
+        : (spec.ausf === 'MOU' ? ['Durchmesser Nabe (DB)', 'Hub diameter (DB)', 'Radius Nabe (RB)', 'Hub radius (RB)'] : ['Durchmesser Schneidenbereich (DB)', 'Cutting area diameter (DB)', 'Radius Schneidenbereich (RB)', 'Cutting area radius (RB)']);
+      if (spec.type === 'Säge' && k === 'D') l = ['Durchmesser Sägeblatt (D)', 'Blade diameter (D)', 'Radius Sägeblatt (R)', 'Blade radius (R)'];
+      if (spec.type === 'Säge' && k === 'B') l = ['Blattstärke (B)', 'Blade thickness (B)'];
+      if (spec.type === 'Säge' && k === 'L') l = ['Länge (L, ab Blattunterkante)', 'Length (L, from blade underside)'];
+      const r = spec.inR && PARAM_TOOL_DIA[k] && l.length > 2;
+      return r ? T(l[2], l[3]) : T(l[0], l[1]);
+    }
+    function fmtField(n) { return Number.isFinite(n) ? String(Number((Math.round(n * 100) / 100).toFixed(2))).replace('.', ',') : ''; }
+    function readNum(s) { const t = String(s == null ? '' : s).trim().replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN; }
+    function renderFields() {
+      const spec = paramSpec, keys = PARAM_TOOL_FIELDS[paramToolVariantKey(spec.type, spec.ausf)];
+      fieldsBox.innerHTML = keys.map(k => {
+        const dia = spec.inR && PARAM_TOOL_DIA[k];
+        const val = dia ? spec.v[k] / 2 : spec.v[k];
+        return '<div class="color-field-row" style="' + ROW + '"><span>' + escapeHtml(fieldLabel(k, spec)) + '</span><span class="color-field-inputs">' +
+          '<input type="text" class="filename-input tool-param-field" data-k="' + k + '" inputmode="decimal" style="width:120px;text-align:right" value="' + fmtField(val) + '">' +
+          ' <span style="display:inline-block;width:22px">' + (k === 'WU' || k === 'WO' ? '°' : 'mm') + '</span></span></div>';
+      }).join('');
+      el('toolParamAusfRow').hidden = spec.type !== 'Profilierer';
+      loRow.hidden = spec.type !== 'Profilierer';
+      if (spec.type === 'Profilierer') {
+        const abs = spec.lo.mode === 'abs';
+        loMode.hidden = abs;
+        el('toolParamLoOffLbl').hidden = abs;
+        ausfSelect.value = spec.ausf;
+        if (!abs) loMode.value = spec.lo.mode;
+        loOff.value = fmtField(spec.lo.off);
+      }
+      el('toolParamInD').checked = !spec.inR; el('toolParamInR').checked = spec.inR;
+    }
+    function onFieldInput(inp) {
+      const k = inp.dataset.k, spec = paramSpec;
+      let n = readNum(inp.value);
+      if (!Number.isFinite(n)) { refreshParam(true); return; }
+      if (spec.inR && PARAM_TOOL_DIA[k]) n *= 2;
+      spec.v[k] = n;
+      if (spec.type === 'Kegelfräser') {
+        const v = spec.v, deg = Math.PI / 180;
+        if (k === 'WU' && n > 0 && n < 90) { v.WO = 90 - n; v.H = v.DK / 2 / Math.tan(n * deg); }
+        else if (k === 'WO' && n > 0 && n < 90) { v.WU = 90 - n; v.H = v.DK / 2 / Math.tan(v.WU * deg); }
+        else if (k === 'H' && n > 0) { v.WU = Math.atan(v.DK / 2 / n) / deg; v.WO = 90 - v.WU; }
+        else if (k === 'DK' && n > 0 && v.WU > 0 && v.WU < 90) { v.H = n / 2 / Math.tan(v.WU * deg); }
+        fieldsBox.querySelectorAll('.tool-param-field').forEach(f => { if (f !== inp) { const kk = f.dataset.k; f.value = fmtField(spec.inR && PARAM_TOOL_DIA[kk] ? v[kk] / 2 : v[kk]); } });
+      }
+      refreshParam(false);
+    }
+    fieldsBox.addEventListener('input', e => { if (e.target.classList.contains('tool-param-field')) onFieldInput(e.target); });
+    function setSpec(spec, keepName) {
+      paramSpec = spec;
+      if (!keepName) nameManual = false;
+      renderFields();
+      refreshParam(false);
+    }
+    typeSelect.addEventListener('change', () => setSpec(paramToolDefaultSpec(typeSelect.value, 'SU')));
+    ausfSelect.addEventListener('change', () => setSpec(Object.assign(paramToolDefaultSpec('Profilierer', ausfSelect.value), { inR: paramSpec.inR })));
+    [el('toolParamInD'), el('toolParamInR')].forEach(r => r.addEventListener('change', () => { paramSpec.inR = el('toolParamInR').checked; renderFields(); refreshParam(false); }));
+    loMode.addEventListener('change', () => { paramSpec.lo.mode = loMode.value; refreshParam(false); });
+    loOff.addEventListener('input', () => { const n = readNum(loOff.value); if (Number.isFinite(n)) { paramSpec.lo.off = n; refreshParam(false); } else refreshParam(true); });
+    nameInput.addEventListener('input', () => { if (toolListKind === 'par') { nameManual = nameInput.value.trim() !== paramToolName(paramSpec); refreshParam(false); } });
+    function paramValidation(badInput) {
+      const errs = paramToolErrors(paramSpec).slice();
+      if (badInput) errs.unshift({ k: '*', de: 'Bitte nur Zahlen eingeben (Punkt oder Komma).', en: 'Please enter numbers only (point or comma).' });
+      const nm = nameInput.value.trim();
+      if (!nm) errs.push({ k: 'name', de: 'Bitte einen Namen eingeben.', en: 'Please enter a name.' });
+      else if (nm.length > 50) errs.push({ k: 'name', de: 'Der Name ist länger als 50 Zeichen.', en: 'The name is longer than 50 characters.' });
+      else if (nm.indexOf('//') !== -1) errs.push({ k: 'name', de: 'Der Name darf „//“ nicht enthalten.', en: 'The name must not contain "//".' });
+      const dup = findToolEntryByName(nm);
+      if (nm && dup && dup.id !== currentId) errs.push({ k: 'name', de: 'Diesen Namen gibt es schon in der Liste.', en: 'This name already exists in the list.' });
+      return errs;
+    }
+    function refreshParam(badInput) {
+      if (toolListKind !== 'par' || !paramSpec) return;
+      if (!nameManual) nameInput.value = paramToolName(paramSpec);
+      const errs = paramValidation(badInput);
+      const bad = new Set(errs.map(e => e.k));
+      fieldsBox.querySelectorAll('.tool-param-field').forEach(f => {
+        const wrong = bad.has(f.dataset.k) || (badInput && !Number.isFinite(readNum(f.value)));
+        f.style.borderColor = wrong ? '#d84315' : ''; f.style.color = wrong ? '#d84315' : '';
+      });
+      nameInput.style.borderColor = bad.has('name') ? '#d84315' : ''; nameInput.style.color = bad.has('name') ? '#d84315' : '';
+      showError(errs.map(e => T(e.de, e.en)).join(' '));
+      if (errorHint) errorHint.style.color = errs.length ? '#d84315' : '';
+      saveBtn.disabled = errs.length > 0;
+      const b = errs.some(e => e.k !== 'name' && e.k !== '*') ? null : buildParamToolProfile(paramSpec);
+      parsedMain = b ? b.profile : null; parsedAlternate = null; wasClosedLoop = false;
+      lengthRef = b ? b.lengthRef : 0; radiusRef = b ? b.radiusRef : 0;
+      paramBuilt = b;
+      measureTool.reset();
+      draw();
+      draw3d();
+      window.__toolParamState = { name: nameInput.value, errors: errs.map(e => e.de), saveDisabled: saveBtn.disabled, spec: JSON.parse(JSON.stringify(paramSpec)), profile: b ? b.profile.map(p => ({ r: p.r, dist: p.dist })) : null, lengthRef: lengthRef };
+    }
+    let paramBuilt = null;
+    paramDimsHook = function (c, xOf, yOf, w) {
+      if (toolListKind !== 'par' || !paramBuilt) return;
+      const prof = paramBuilt.profile, d0 = 0, d1 = paramSpec.v.L, rMax = Math.max.apply(null, prof.map(p => p.r));
+      c.save();
+      c.strokeStyle = '#1d2b36'; c.fillStyle = '#1d2b36'; c.lineWidth = 1; c.font = '11px sans-serif';
+      const xr = w - 14, ya = yOf(d0), yb = yOf(d1);
+      c.beginPath(); c.moveTo(xr, ya); c.lineTo(xr, yb); c.stroke();
+      [[ya, 1], [yb, -1]].forEach(([y, s]) => { c.beginPath(); c.moveTo(xr, y); c.lineTo(xr - 3, y - 6 * s); c.lineTo(xr + 3, y - 6 * s); c.closePath(); c.fill(); });
+      c.save(); c.translate(xr - 4, (ya + yb) / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText('L = ' + fmtField(paramSpec.v.L), 0, 0); c.restore();
+      const yt = yb - 10, xa = xOf(-rMax), xb = xOf(rMax);
+      c.beginPath(); c.moveTo(xa, yt); c.lineTo(xb, yt); c.stroke();
+      c.textAlign = 'center'; c.fillText('Ø ' + fmtField(2 * rMax), (xa + xb) / 2, yt - 4);
+      c.restore();
+    };
+    function draw3d() {
+      const c = cv3d.getContext('2d'), W = cv3d.width, H = cv3d.height;
+      const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2f3b48'); g.addColorStop(1, '#1b232c');
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      const prof = paramBuilt && paramBuilt.profile;
+      if (!prof || prof.length < 2) return;
+      const N = 40, dMax = Math.max.apply(null, prof.map(p => p.dist)), rMax = Math.max.apply(null, prof.map(p => Math.abs(p.r)));
+      const zc = dMax / 2, s = view3d.zoom * Math.min(W, H) * 0.82 / Math.max(dMax, 2 * rMax * 1.15);
+      const cy = Math.cos(view3d.yaw), sy = Math.sin(view3d.yaw), cp = Math.cos(view3d.pitch), sp = Math.sin(view3d.pitch);
+      const P = (r, t, d) => {
+        const x = r * Math.cos(t), y = r * Math.sin(t), z = d - zc;
+        const x1 = x * cy - y * sy, y1 = x * sy + y * cy;
+        const y2 = y1 * cp + z * sp, z2 = -y1 * sp + z * cp;
+        return { x: x1, y: y2, z: z2 };
+      };
+      const rings = prof.map(p => { const a = []; for (let j = 0; j <= N; j++) a.push(P(p.r, j / N * Math.PI * 2, p.dist)); return a; });
+      const quads = [], L = (function () { const l = [-0.45, -0.75, 0.5], n = Math.hypot(l[0], l[1], l[2]); return l.map(x => x / n); })();
+      for (let i = 0; i + 1 < rings.length; i++) for (let j = 0; j < N; j++) {
+        const a = rings[i][j], b = rings[i][j + 1], cc = rings[i + 1][j + 1], d = rings[i + 1][j];
+        const ux = cc.x - a.x, uy = cc.y - a.y, uz = cc.z - a.z, vx = d.x - b.x, vy = d.y - b.y, vz = d.z - b.z;
+        let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        const nl = Math.hypot(nx, ny, nz); if (nl < 1e-12) continue;
+        nx /= nl; ny /= nl; nz /= nl;
+        if (ny > 0) { nx = -nx; ny = -ny; nz = -nz; }
+        const lit = 0.3 + 0.7 * Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
+        quads.push({ pts: [a, b, cc, d], depth: (a.y + b.y + cc.y + d.y) / 4, lit: lit });
+      }
+      quads.sort((p, q) => q.depth - p.depth);
+      quads.forEach(q => {
+        const v = Math.round(70 + 170 * q.lit), col = 'rgb(' + v + ',' + Math.round(v * 1.04) + ',' + Math.round(v * 1.1) + ')';
+        c.beginPath();
+        q.pts.forEach((p, i) => { const X = W / 2 + p.x * s, Y = H / 2 - p.z * s; if (i) c.lineTo(X, Y); else c.moveTo(X, Y); });
+        c.closePath(); c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 0.6; c.fill(); c.stroke();
+      });
+    }
+    let drag3d = null;
+    cv3d.addEventListener('mousedown', e => { if (e.button === 0) { drag3d = { x: e.clientX, y: e.clientY, yaw: view3d.yaw, pitch: view3d.pitch }; e.preventDefault(); } });
+    window.addEventListener('mousemove', e => {
+      if (!drag3d) return;
+      view3d.yaw = drag3d.yaw + (e.clientX - drag3d.x) * 0.01;
+      view3d.pitch = Math.max(-1.4, Math.min(1.4, drag3d.pitch + (e.clientY - drag3d.y) * 0.01));
+      draw3d();
+    });
+    window.addEventListener('mouseup', () => { drag3d = null; });
+    cv3d.addEventListener('wheel', e => { e.preventDefault(); view3d.zoom = Math.max(0.3, Math.min(5, view3d.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); draw3d(); }, { passive: false });
+    function setToolListKind(kind) {
+      toolListKind = kind;
+      kindSelect.value = kind;
+      const par = kind === 'par', dxf = kind === 'dxf';
+      dxfOnly.forEach(e => { if (e) e.hidden = !dxf; });
+      if (!dxf) { scaleWarning.hidden = true; alternateRow.hidden = true; } else alternateRow.hidden = !wasClosedLoop;
+      if (helpBox) helpBox.hidden = !dxf;
+      if (topHint) topHint.hidden = par;
+      parTop.hidden = !par; parBottom.hidden = !par; box3d.hidden = !par;
+      nameRow.hidden = !kind;
+      nameInput.placeholder = par ? T('z. B. Nutfräser_D20', 'e.g. Groove_D20') : T('z. B. OmegaFräser80x45', 'e.g. OmegaCutter80x45');
+      saveBtn.disabled = !kind;
+      nameInput.style.borderColor = ''; nameInput.style.color = '';
+      if (errorHint) errorHint.style.color = '';
+      if (par) { if (!paramSpec) setSpec(paramToolDefaultSpec(typeSelect.value || 'Schruppfräser', 'SU')); else { typeSelect.value = paramSpec.type; renderFields(); refreshParam(false); } }
+      else { paramBuilt = null; if (dxf) showError(''); draw(); }
+    }
+    kindSelect.addEventListener('change', () => {
+      if (kindSelect.value === 'par') { currentId = null; dxfText = null; paramSpec = null; nameInput.value = ''; setToolListKind('par'); }
+      else if (kindSelect.value === 'dxf') { resetForm(); setToolListKind('dxf'); }
+      else setToolListKind('');
+    });
+    loadParamEntryHook = function (p) {
+      el('btnToolDxfProfileDelete').disabled = !!(p && p.fixed);
+      if (p && p.param) {
+        currentId = p.id; dxfText = null;
+        paramSpec = JSON.parse(JSON.stringify(p.param));
+        typeSelect.value = paramSpec.type;
+        nameInput.value = p.name;
+        nameManual = p.name !== paramToolName(paramSpec);
+        toolListKind = 'par';
+        setToolListKind('par');
+        return true;
+      }
+      setToolListKind('dxf');
+      return false;
+    };
+    resetParamHook = function (kind) { el('btnToolDxfProfileDelete').disabled = false; paramSpec = null; nameManual = false; setToolListKind(kind); };
+    saveParamHook = function () {
+      if (toolListKind !== 'par') return false;
+      const errs = paramValidation(false);
+      if (errs.length) { refreshParam(false); return true; }
+      const cur = currentId ? getToolDxfProfileById(currentId) : null;
+      const saved = saveToolDxfProfile({ id: cur && !cur.fixed ? cur.id : null, name: nameInput.value.trim(), param: JSON.parse(JSON.stringify(paramSpec)), dxfText: '', createdAt: cur && !cur.fixed ? cur.createdAt : undefined });
+      if (!saved) { showError(T('Das Werkzeug konnte nicht gespeichert werden.', 'The tool could not be saved.')); return true; }
+      currentId = saved.id;
+      populateProfileSelect(saved.id);
+      if (typeof refreshToolProfileDropdownOptions === 'function') refreshToolProfileDropdownOptions();
+      bakeParams = null;
+      requestRender();
+      formBase = fullFormState();
+      return true;
+    };
+    paramFormStateHook = function () { return toolListKind + '|' + (toolListKind === 'par' && paramSpec ? JSON.stringify(paramSpec) + nameInput.value.trim() : ''); };
+    const LS_KEY_TOOL_LIST_FILTER = 'cncsim.toolListFilter';
+    toolListFilter = (function () { try { const o = JSON.parse(window.localStorage.getItem(LS_KEY_TOOL_LIST_FILTER) || 'null'); if (o && typeof o === 'object') return { par: !!o.par, dxf: !!o.dxf, len: String(o.len || ''), rad: String(o.rad || ''), name: String(o.name || '') }; } catch (e) {  } return { par: false, dxf: false, len: '', rad: '', name: '' }; })();
+    const filterPop = mk('div', { id: 'toolListFilterPop', hidden: '', style: 'position:fixed;z-index:9500;background:#1f2a35;color:#e6edf3;border:1px solid #3a4a5a;border-radius:8px;padding:12px 14px;width:290px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:13px' });
+    const fRow = (lbl, inner) => '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0">' + lbl + inner + '</div>';
+    filterPop.innerHTML = '<div style="font-weight:700;margin-bottom:6px" data-i18n-en="Filter tool list">Werkzeugliste filtern</div>' +
+      fRow('<label><input type="checkbox" id="toolFiltPar"> <span data-i18n-en="Parameter (+)">Parameter (+)</span></label>', '') +
+      fRow('<label><input type="checkbox" id="toolFiltDxf"> <span data-i18n-en="DXF profile (*)">DXF-Profil (*)</span></label>', '') +
+      fRow('<span data-i18n-en="Length">Länge</span>', '<input type="text" id="toolFiltLen" inputmode="decimal" style="width:120px">') +
+      fRow('<span data-i18n-en="Radius">Radius</span>', '<input type="text" id="toolFiltRad" inputmode="decimal" style="width:120px">') +
+      fRow('<span data-i18n-en="Name">Name</span>', '<input type="text" id="toolFiltName" style="width:160px">') +
+      '<div id="toolFiltWarn" style="color:#ff8a65;min-height:16px;font-size:12px"></div>' +
+      '<div style="display:flex;justify-content:space-between;margin-top:6px"><button type="button" id="toolFiltReset" style="border:1px solid #3a4a5a;background:transparent;color:#e6edf3;border-radius:6px;padding:4px 10px;cursor:pointer" data-i18n-en="Reset filter">Filter zurücksetzen</button>' +
+      '<button type="button" id="toolFiltOk" style="border:none;background:#0c556e;color:#fff;border-radius:6px;padding:4px 16px;cursor:pointer">Ok</button></div>';
+    document.body.appendChild(filterPop);
+    const NUM_RE = /^\d+([.,]\d+)?$/;
+    function filterActive(f) { return f.par || f.dxf || !!f.len || !!f.rad || !!f.name; }
+    function updateFilterBtn() {
+      el('toolListFilterTxt').textContent = filterActive(toolListFilter) ? T('Filter (aktiv)', 'Filter (active)') : 'Filter';
+      el('toolListFilterBtn').style.borderColor = filterActive(toolListFilter) ? '#e0792f' : '#9fb3c0';
+    }
+    function readFilterForm() {
+      return { par: el('toolFiltPar').checked, dxf: el('toolFiltDxf').checked, len: el('toolFiltLen').value.trim(), rad: el('toolFiltRad').value.trim(), name: el('toolFiltName').value.trim() };
+    }
+    function checkFilterForm() {
+      const f = readFilterForm(), badL = !!f.len && !NUM_RE.test(f.len), badR = !!f.rad && !NUM_RE.test(f.rad);
+      el('toolFiltLen').style.borderColor = badL ? '#d84315' : ''; el('toolFiltRad').style.borderColor = badR ? '#d84315' : '';
+      el('toolFiltWarn').textContent = (badL || badR) ? T('Länge/Radius: nur Zahlen (Punkt oder Komma).', 'Length/radius: numbers only (point or comma).') : '';
+      el('toolFiltOk').disabled = badL || badR;
+      return !(badL || badR);
+    }
+    ['toolFiltLen', 'toolFiltRad'].forEach(id => el(id).addEventListener('input', checkFilterForm));
+    el('toolListFilterBtn').addEventListener('click', e => {
+      e.stopPropagation();
+      if (!filterPop.hidden) { filterPop.hidden = true; return; }
+      const f = toolListFilter;
+      el('toolFiltPar').checked = f.par; el('toolFiltDxf').checked = f.dxf; el('toolFiltLen').value = f.len; el('toolFiltRad').value = f.rad; el('toolFiltName').value = f.name;
+      checkFilterForm();
+      const r = el('toolListFilterBtn').getBoundingClientRect();
+      filterPop.style.left = Math.max(8, Math.min(window.innerWidth - 300, r.right - 290)) + 'px';
+      filterPop.style.top = (r.bottom + 6) + 'px';
+      filterPop.hidden = false;
+    });
+    function applyFilter(f) {
+      toolListFilter = f;
+      try { window.localStorage.setItem(LS_KEY_TOOL_LIST_FILTER, JSON.stringify(f)); } catch (e) {  }
+      updateFilterBtn();
+      populateProfileSelect(currentId);
+      filterPop.hidden = true;
+    }
+    el('toolFiltOk').addEventListener('click', () => { if (checkFilterForm()) applyFilter(readFilterForm()); });
+    el('toolFiltReset').addEventListener('click', () => applyFilter({ par: false, dxf: false, len: '', rad: '', name: '' }));
+    filterPop.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (checkFilterForm()) applyFilter(readFilterForm()); } else if (e.key === 'Escape') { e.stopPropagation(); filterPop.hidden = true; } });
+    document.addEventListener('mousedown', e => { if (!filterPop.hidden && !filterPop.contains(e.target) && !el('toolListFilterBtn').contains(e.target)) filterPop.hidden = true; });
+    updateFilterBtn();
+    const listMenu = mk('div', { id: 'toolListCtxMenu', hidden: '', style: 'position:fixed;z-index:9500;background:#1f2a35;border:1px solid #3a4a5a;border-radius:6px;padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.35)' });
+    listMenu.innerHTML = '<button type="button" id="toolListCtxNew" style="display:block;width:100%;text-align:left;background:transparent;border:none;color:#e6edf3;padding:5px 14px;cursor:pointer" data-i18n-en="New …">Neu …</button>';
+    document.body.appendChild(listMenu);
+    profileSelect.addEventListener('contextmenu', e => { e.preventDefault(); listMenu.style.left = e.clientX + 'px'; listMenu.style.top = e.clientY + 'px'; listMenu.hidden = false; });
+    el('toolListCtxNew').addEventListener('click', () => { listMenu.hidden = true; el('btnToolDxfProfileNew').click(); });
+    document.addEventListener('mousedown', e => { if (!listMenu.hidden && !listMenu.contains(e.target)) listMenu.hidden = true; });
+    window.__toolList = { setKind: setToolListKind, spec: () => paramSpec, filter: () => toolListFilter, kind: () => toolListKind };
 
     draw();
   })();
@@ -29710,7 +30385,8 @@ Max Mustermann (Anschrift wie oben)`,
     { id: 'millTime', grp: 'dialogs', def: 'F6', dlg: true, de: 'Fräszeitberechnung', en: 'Approximated milling time', act: () => { el('btnMillTime').click(); } },
     { id: 'area3d', grp: 'dialogs', def: 'F8', dlg: true, de: '3D Bereichseinstellungen', en: '3D area settings', act: () => { el('btnArea3dSettings').click(); } },
     { id: 'opNames', grp: 'dialogs', def: 'F10', dlg: true, de: 'Arbeitsgangnamen bearbeiten', en: 'Edit processing step names', act: () => { btnEditOpNames.click(); } },
-    { id: 'toolProfile', grp: 'dialogs', def: 'Ctrl+Alt+KeyW', de: 'Werkzeugprofil editieren', en: 'Edit tool profile', act: () => { el('btnToolDxfImport').click(); } },
+    { id: 'toolProfile', grp: 'dialogs', def: 'Ctrl+Alt+KeyW', de: 'Werkzeugliste bearbeiten', en: 'Edit tool list',
+      act: () => { el('btnToolDxfImport').click(); } },
     { id: 'cupAssign', grp: 'dialogs', def: 'Shift+KeyS', dlg: true, de: 'Saugerzuordnung', en: 'Vacuum cup assignment', act: () => { if (!cupAssignAvailable()) return false; openCupAssign(); } },
     { id: 'settings', grp: 'dialogs', def: 'KeyE', dlg: true, de: 'Einstellungen', en: 'Settings', act: () => { window.__openSettings('general'); } },
     { id: 'chuck', grp: 'dialogs', def: 'Ctrl+Alt+KeyS', de: 'Spannfutter editieren', en: 'Edit chuck profile', act: () => { el('btnChuckDxfImport').click(); } },
@@ -30308,7 +30984,9 @@ Max Mustermann (Anschrift wie oben)`,
     const lengthLine = '; LENGTH ' + lengthStr;
     const modeLine = '; TOOLMODE ' + toolMode.toUpperCase();
     const typeLine = '; TOOLTYPE ' + toolType.toUpperCase();
-    const profilePairLine = '; ChPro ' + profileMarkerText('chuck', chuckProfileId) + ' // ; TPro ' + profileMarkerText('tool', toolProfileId);
+    const toolEntry = toolProfileId ? getToolDxfProfileById(toolProfileId) : null;
+    const toolNameLine = toolEntry && toolEntry.param ? '; TOOL ' + toolEntry.name : null;
+    const profilePairLine = '; ChPro ' + profileMarkerText('chuck', chuckProfileId) + ' // ; TPro ' + (toolNameLine ? 'NONE' : profileMarkerText('tool', toolProfileId));
     const alreadyPresent = /^;\s*RADIUS\s/i.test(lines[insertAt] || '') && /^;\s*LENGTH\s/i.test(lines[insertAt + 1] || '');
     if (alreadyPresent) {
       lines[insertAt] = radiusLine;
@@ -30323,8 +31001,12 @@ Max Mustermann (Anschrift wie oben)`,
       let oldCount = 0;
       while (oldCount < 2 && /^;\s*(TOOLPROFILE|CHUCKPROFILE|ChPro|TPro)\s/i.test(lines[cursor + oldCount] || '')) oldCount++;
       lines.splice(cursor, oldCount, profilePairLine);
+      const hasToolLine = /^;\s*TOOL\s/i.test(lines[cursor + 1] || '');
+      if (toolNameLine) { if (hasToolLine) lines[cursor + 1] = toolNameLine; else lines.splice(cursor + 1, 0, toolNameLine); }
+      else if (hasToolLine) lines.splice(cursor + 1, 1);
     } else {
       lines.splice(insertAt, 0, radiusLine, lengthLine, modeLine, typeLine, profilePairLine);
+      if (toolNameLine) lines.splice(insertAt + 5, 0, toolNameLine);
     }
     rawProgramText = lines.join(eol);
   }
@@ -30396,7 +31078,7 @@ Max Mustermann (Anschrift wie oben)`,
     toolDxfProfiles.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).forEach(p => {
       const opt = document.createElement('option');
       opt.value = p.id;
-      opt.textContent = p.name;
+      opt.textContent = p.name + (p.param ? ' (+)' : ' (*)');
       toolProfileSelect.appendChild(opt);
     });
     toolProfileSelect.value = (selectedId && getToolDxfProfileById(selectedId)) ? selectedId : '';
@@ -30427,7 +31109,7 @@ Max Mustermann (Anschrift wie oben)`,
     if (!sec) return;
     toolDataActiveSec = sec;
     toolDataNegativeWarning.hidden = true;
-    refreshToolProfileDropdownOptions(sec.toolProfileId);
+    refreshToolProfileDropdownOptions(sec.toolEntryId || sec.toolProfileId);
     refreshChuckProfileDropdownOptions(sec.chuckProfileId);
     toolModeSelect.value = showToolHolder ? 'eingespannt' : 'ohnehsk63';
     toolTypeSelect.value = sec.toolIsBlade ? 'saege' : 'fraeser';
@@ -32973,6 +33655,7 @@ Max Mustermann (Anschrift wie oben)`,
   sawAppearance = loadPersistedToolAppearance(LS_KEY_TOOL_APPEARANCE_SAW);
   colletAppearance = loadPersistedToolAppearance(LS_KEY_TOOL_APPEARANCE_COLLET);
   toolDxfProfiles = loadPersistedToolDxfProfiles();
+  ensureStandardParamTools();
   useToolProfileShapes = loadPersistedUseToolProfileShapes();
   chuckDxfProfiles = loadPersistedChuckDxfProfiles();
   partProfiles = loadPersistedPartProfiles();
