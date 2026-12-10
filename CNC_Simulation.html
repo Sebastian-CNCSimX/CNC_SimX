@@ -3158,7 +3158,25 @@
 <p>Derselbe Text darf nur bei einem Werkzeug stehen (sonst lässt sich nicht speichern). Passt eine Zeile über <code>*</code> zu zwei Werkzeugen, gilt das obere der Liste (mit Hinweis). „Kopieren“ übernimmt die Texte nicht. Der Austausch wirkt beim Laden und sofort nach dem Speichern.</p>
 
 <h4>Werkzeugtabellen (Kunden)</h4>
-<p>Jeder Kunde kann eine eigene Werkzeugtabelle haben (Zeile „Werkzeugtabelle“ über der Liste). „Werkzeugtabelle laden …“ liest eine Compass-Werkzeugtabelle ein; Werkzeuge, deren Art die Simulation noch nicht kennt, werden mit Meldung übersprungen. Je Tabelle gibt es ein Schema für den Werkzeugwechsel, z. B. <code>*T{T}M6*</code> – <code>{T}</code> steht für die T-Nr. des Werkzeugs. Beim Laden eines Programms wird die Tabelle zusammen mit dem Maschinentyp gewählt: Dann gelten nur ihre Werkzeuge (Stufe 3), die übrige Werkzeugliste wird nicht benutzt. Fehlt eine T-Nr. in der Tabelle, kommt ein Hinweis. „Exportieren“/„Importieren“ gibt eine Tabelle an eine andere Simulation weiter.</p>
+<p>Jeder Kunde kann eine eigene Werkzeugtabelle haben (Zeile „Werkzeugtabelle“ über der Liste). „Werkzeugtabelle laden …“ liest eine Compass-Werkzeugtabelle ein; Werkzeuge, deren Art die Simulation noch nicht kennt, werden mit Meldung übersprungen. Je Tabelle gibt es ein Schema für den Werkzeugwechsel (siehe unten). Beim Laden eines Programms wird die Tabelle zusammen mit dem Maschinentyp gewählt: Dann gelten nur ihre Werkzeuge (Stufe 3), die übrige Werkzeugliste wird nicht benutzt. Fehlt eine T-Nr. in der Tabelle, kommt ein Hinweis. „Exportieren“/„Importieren“ gibt eine Tabelle an eine andere Simulation weiter.</p>
+
+<h4>Schema Werkzeugwechsel: {*} und *</h4>
+<p>Das Schema beschreibt die Zeile im Programm, an der das Werkzeug gewechselt wird. Steht so eine Zeile im Programm, wird das Werkzeug der Tabelle mit dieser T-Nr. eingesetzt.</p>
+<ul>
+<li><code>{*}</code> = <b>Werkzeugnummer</b> (T-Nr. aus der Tabelle). Genau einmal je Schema. <code>{T}</code> bedeutet dasselbe.</li>
+<li><code>*</code> = <b>beliebiger Text</b> davor, danach oder dazwischen – nie die Werkzeugnummer.</li>
+<li>Die Nummer muss an der Stelle zu Ende sein: <code>T{*}</code> setzt T102 nicht bei <code>T1020</code> ein.</li>
+<li>Groß-/Kleinschreibung, eine Satznummer am Zeilenanfang (N10 …) und Leerzeichen am Zeilenende spielen keine Rolle. Klammern, Kommas, <code>_</code> und <code>'</code> sind normaler Text.</li>
+<li>Mehrere Schemas für eine Tabelle mit „ | “ trennen, z. B. <code>*T{*}M6* | G90G40G101T{*}*</code>.</li>
+<li>Fehlt <code>{*}</code>, wird nichts getauscht – unter dem Feld und beim Laden erscheint ein Hinweis.</li>
+</ul>
+<p>Beispiele:</p>
+<ul>
+<li>ISO <code>G90G40G101T1020X176Y183Z94</code> → <code>G90G40G101T{*}*</code></li>
+<li>HolzHer <code>---OPTI---T105---OPTI---</code> → <code>---OPTI---T{*}---OPTI---</code></li>
+<li>HolzHer <code>WZF(20,_VE,_V,_VA,_SD,_ANF,'1')</code> → <code>WZF({*},_VE,_V,_VA,_SD,_ANF,'1')</code></li>
+<li><code>N40 T5M6</code> → <code>T{*}M6</code> bzw. <code>*T{*}M6*</code></li>
+</ul>
 <h4>Zeichen in der Liste</h4>
 <table>
 <tr><td><code>(*)</code></td><td>Werkzeugprofil über DXF</td></tr>
@@ -3181,7 +3199,24 @@
 <p>One text per line. The whole program line is compared (comments included), without the block number <code>N…</code> and without spaces at the edges. Without <code>*</code> the line must match exactly, <code>*</code> stands for any text, e.g. <code>*T2M6*</code> or <code>*ST1="SCHRUPP_16"*</code>. Upper/lower case does not matter, <code>_</code> and <code>-</code> do.</p>
 <p>The same text may only be set for one tool (otherwise saving is not possible). If a line matches two tools via <code>*</code>, the one higher in the list applies (with a hint). "Copy" does not take over the texts. The swap applies when loading and immediately after saving.</p>
 <h4>Tool tables (customers)</h4>
-<p>Each customer can have their own tool table (row "Tool table" above the list). "Load tool table …" reads a Compass tool table; tools whose type the simulation does not know yet are skipped with a message. Each table has one tool change scheme, e.g. <code>*T{T}M6*</code> – <code>{T}</code> stands for the T no. of the tool. When loading a program, the table is selected together with the machine type: then only its tools apply (level 3), the rest of the tool list is not used. If a T no. is missing in the table, a hint appears. "Export"/"Import" passes a table on to another simulation.</p>
+<p>Each customer can have their own tool table (row "Tool table" above the list). "Load tool table …" reads a Compass tool table; tools whose type the simulation does not know yet are skipped with a message. Each table has one tool change scheme (see below). When loading a program, the table is selected together with the machine type: then only its tools apply (level 3), the rest of the tool list is not used. If a T no. is missing in the table, a hint appears. "Export"/"Import" passes a table on to another simulation.</p>
+<h4>Tool change scheme: {*} and *</h4>
+<p>The scheme describes the program line where the tool is changed. If such a line is in the program, the tool of the table with this T no. is used.</p>
+<ul>
+<li><code>{*}</code> = <b>tool number</b> (T no. from the table). Exactly once per scheme. <code>{T}</code> means the same.</li>
+<li><code>*</code> = <b>any text</b> before, after or in between – never the tool number.</li>
+<li>The number must end there: <code>T{*}</code> does not use T102 for <code>T1020</code>.</li>
+<li>Upper/lower case, a block number at the start of the line (N10 …) and spaces at the end of the line do not matter. Brackets, commas, <code>_</code> and <code>'</code> are normal text.</li>
+<li>Separate several schemes of a table with " | ", e.g. <code>*T{*}M6* | G90G40G101T{*}*</code>.</li>
+<li>Without <code>{*}</code> nothing is swapped – a hint appears below the field and when loading.</li>
+</ul>
+<p>Examples:</p>
+<ul>
+<li>ISO <code>G90G40G101T1020X176Y183Z94</code> → <code>G90G40G101T{*}*</code></li>
+<li>HolzHer <code>---OPTI---T105---OPTI---</code> → <code>---OPTI---T{*}---OPTI---</code></li>
+<li>HolzHer <code>WZF(20,_VE,_V,_VA,_SD,_ANF,'1')</code> → <code>WZF({*},_VE,_V,_VA,_SD,_ANF,'1')</code></li>
+<li><code>N40 T5M6</code> → <code>T{*}M6</code> or <code>*T{*}M6*</code></li>
+</ul>
 <h4>Marks in the list</h4>
 <table>
 <tr><td><code>(*)</code></td><td>Tool profile via DXF</td></tr>
@@ -9632,7 +9667,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 453;
+  const APP_RELEASE_NUMBER = 454;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9641,8 +9676,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '10.12.2026, 16:42 Uhr';
-  const APP_VERSION = '26.12.36';
+  const APP_RELEASE_TIMESTAMP = '10.12.2026, 18:39 Uhr';
+  const APP_VERSION = '26.12.37';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -11396,14 +11431,22 @@ FEED_SCALE=1
     const m = /^T?\s*(\d{1,6})$/i.exec(t);
     return m && +m[1] > 0 ? +m[1] : NaN;
   }
-  function toolTableSchemaText(schema, tnr) { return String(schema || '').replace(/\{T\}/gi, String(tnr)); }
+  function toolTableSchemaText(schema, tnr) { return toolTableSchemaLines(schema).map(l => l.replace(/\{T\}/gi, String(tnr))).join(' | '); }
+  function toolTableSchemaSplit(schema) { return String(schema || '').split(/\r?\n|\s\|\s/).map(l => l.trim()).filter(Boolean).map(l => l.replace(/\{\*\}/g, '{T}')); }
+  function toolTableSchemaLines(schema) { return toolTableSchemaSplit(schema).filter(l => /\{T\}/i.test(l)); }
+  function toolTableSchemaProblems(schema) { return toolTableSchemaSplit(schema).filter(l => !/\{T\}/i.test(l)); }
+  function toolTableSchemaRegex(line, tnr) {
+    const num = (tnr ? String(tnr) : '(\\d+)') + '(?!\\d)';
+    const body = line.toLowerCase().split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*').replace(/\\\{t\\\}/g, num);
+    try { return new RegExp('^' + body + '$'); } catch (e) { return null; }
+  }
   function toolTableSchemaInfo(tid) {
     const t = toolTableById(tid);
-    if (!t || !/\{T\}/i.test(t.schema)) return null;
-    const body = t.schema.toLowerCase().split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*').replace(/\\\{t\\\}/g, '(\\d+)');
-    let re;
-    try { re = new RegExp('^' + body + '$'); } catch (e) { return null; }
-    return { re: re, table: t, tnrs: new Set(toolScopeEntries(tid).filter(p => p.tnr).map(p => p.tnr)) };
+    if (!t) return null;
+    const res = toolTableSchemaLines(t.schema).map(l => toolTableSchemaRegex(l, null)).filter(Boolean);
+    if (!res.length) return null;
+    return { res: res, exec: key => { for (const r of res) { const m = r.exec(key); if (m) return m; } return null; },
+      table: t, tnrs: new Set(toolScopeEntries(tid).filter(p => p.tnr).map(p => p.tnr)) };
   }
   async function decodeCompassToolTable(buf) {
     const b = new Uint8Array(buf), dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
@@ -11538,15 +11581,15 @@ FEED_SCALE=1
   function toolSwapLineKey(line) { return String(line == null ? '' : line).replace(/^\s*N\d+\s*/i, '').trim().toLowerCase(); }
   function toolSwapPatterns() {
     const out = [];
-    const add = (t, e) => {
+    const add = (t, e, re) => {
       const body = t.toLowerCase().split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*');
-      try { out.push({ re: new RegExp('^' + body + '$'), text: t, entry: e }); } catch (err) {  }
+      try { out.push({ re: re || new RegExp('^' + body + '$'), text: t, entry: e }); } catch (err) {  }
     };
     const tid = activeToolScopeId(), tab = toolTableById(tid);
     let list = toolScopeEntries(tid);
     if (tab) list = list.slice().sort((a, b) => (a.tnr || 1e9) - (b.tnr || 1e9));
     list.forEach(e => {
-      if (tab && e.tnr && /\{T\}/i.test(tab.schema)) add(toolTableSchemaText(tab.schema, e.tnr), e);
+      if (tab && e.tnr) toolTableSchemaLines(tab.schema).forEach(l => { const re = toolTableSchemaRegex(l, e.tnr); if (re) add(l.replace(/\{T\}/gi, String(e.tnr)), e, re); });
       (e.swap || []).forEach(t => add(t, e));
     });
     return out;
@@ -15285,6 +15328,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   })();
 
   const CHANGELOG_ENTRIES = [
+    { release: 454, version: '26.12.37', date: '10.12.2026', items: [
+      { de: 'Werkzeugtabellen: Im Schema für den Werkzeugwechsel steht {*} für die Werkzeugnummer, * für beliebigen Text, z. B. G90G40G101T{*}*, ---OPTI---T{*}---OPTI--- oder WZF({*},_VE,_V,_VA,_SD,_ANF,\'1\'). Fehlt {*}, erscheint ein Hinweis. Mehrere Schemas einer Tabelle mit „ | “ trennen. Beschreibung im „?“ der Werkzeugliste.',
+        en: 'Tool tables: in the tool change scheme {*} stands for the tool number, * for any text, e.g. G90G40G101T{*}*, ---OPTI---T{*}---OPTI--- or WZF({*},_VE,_V,_VA,_SD,_ANF,\'1\'). If {*} is missing, a hint appears. Separate several schemes of a table with " | ". Description in the "?" of the tool list.' },
+      { de: 'Werkzeugtabellen: Eine T-Nr. passt nur noch auf genau diese Nummer – T102 wird nicht mehr bei T1020 eingesetzt.',
+        en: 'Tool tables: a T no. only matches exactly that number – T102 is no longer used for T1020.' }
+    ] },
     { release: 453, version: '26.12.36', date: '10.12.2026', items: [
       { de: 'Werkzeugtabellen je Kunde: „Werkzeugtabelle laden …“ im Fenster Werkzeugliste liest eine Compass-Werkzeugtabelle ein (Bohrer, Castor-, Kegel-, Kugel-, Schlicht-, Schlosskasten- und Schruppfräser, Säge). Andere Werkzeugarten werden mit Meldung übersprungen.',
         en: 'Tool tables per customer: "Load tool table …" in the tool list window reads a Compass tool table (drill, castor, cone, ball nose, finishing, lock case and roughing cutter, saw). Other tool types are skipped with a message.' },
@@ -16831,7 +16880,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         for (const l of lines) {
           const h = toolSwapMatch(l, swapPats);
           if (h) { if (!hit) hit = h; continue; }
-          if (swapSchema) { const m = swapSchema.re.exec(toolSwapLineKey(l)); if (m) { if (!hit) change = true; if (!swapSchema.tnrs.has(+m[1]) && swapMissing.indexOf(+m[1]) === -1) swapMissing.push(+m[1]); } }
+          if (swapSchema) { const m = swapSchema.exec(toolSwapLineKey(l)); if (m) { if (!hit) change = true; if (!swapSchema.tnrs.has(+m[1]) && swapMissing.indexOf(+m[1]) === -1) swapMissing.push(+m[1]); } }
           if (!hit && SWAP_CHANGE_RE.test(l)) change = true;
         }
         if (hit && hit.other && !swapConflicts.some(c => c.line === hit.line)) swapConflicts.push({ line: hit.line, a: hit.entry.name, b: hit.other.name });
@@ -16876,6 +16925,9 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         else if (toolChange) lastTool = null;
       });
       const tabHints = [];
+      { const tab0 = toolTableById(activeToolScopeId()), bad = tab0 ? toolTableSchemaProblems(tab0.schema) : [];
+        if (bad.length) tabHints.push(T('Werkzeugtabelle „' + tab0.name + '“: Schema „' + bad.join(' | ') + '“ ohne {*} – {*} steht für die T-Nr., z. B. WZF({*},…) oder G90G40G101T{*}*.',
+          'Tool table "' + tab0.name + '": scheme "' + bad.join(' | ') + '" without {*} – {*} stands for the T no., e.g. WZF({*},…) or G90G40G101T{*}*.')); }
       if (swapSchema && swapMissing.length) tabHints.push(T('Werkzeugtabelle „' + swapSchema.table.name + '“: ' + swapMissing.map(n => 'T' + n).join(', ') + ' nicht vorhanden – es gelten RADIUS/LENGTH/BLADE.',
         'Tool table "' + swapSchema.table.name + '": ' + swapMissing.map(n => 'T' + n).join(', ') + ' not present – RADIUS/LENGTH/BLADE apply.'));
       showToolNameHint(toolNameHints, toolSwapHintTexts(swapConflicts, null).concat(tabHints));
@@ -29746,7 +29798,7 @@ Max Mustermann (Anschrift wie oben)`,
     schemaRow.innerHTML = '<div style="font-weight:600;margin-bottom:3px"><span data-i18n-en="Tool change scheme">Schema Werkzeugwechsel</span> ' +
       '<span style="font-weight:400;opacity:.75" data-i18n-en="– applies to the whole table">– gilt für die ganze Tabelle</span></div>' +
       '<input type="text" id="toolTableSchemaInput" class="filename-input" spellcheck="false" style="width:100%;box-sizing:border-box;font-family:Consolas,monospace;font-size:12.5px" ' +
-      'placeholder="z. B. *T{T}M6* – {T} = T-Nr., * = beliebig" data-i18n-en-placeholder="e.g. *T{T}M6* – {T} = T no., * = anything">';
+      'placeholder="z. B. WZF({*},…) oder G90G40G101T{*}* – {*} = T-Nr., * = beliebiger Text, mehrere mit „ | “" data-i18n-en-placeholder="e.g. WZF({*},…) or G90G40G101T{*}* – {*} = T no., * = any text, several with &quot; | &quot;">';
     swapRow.parentElement.insertBefore(schemaRow, swapRow);
     const tabSelect = el('toolTableSelect'), tnrInput = el('toolTnrInput'), bemInput = el('toolBemInput'), schemaInput = el('toolTableSchemaInput');
     let tableUiOpened = false;
@@ -29761,6 +29813,7 @@ Max Mustermann (Anschrift wie oben)`,
       ['btnToolTableRename', 'btnToolTableDelete', 'btnToolTableExport'].forEach(id => { el(id).disabled = !t; });
       schemaRow.hidden = !t;
       schemaInput.value = t ? t.schema : '';
+      if (typeof checkSchema === 'function') checkSchema();
       tnrRow.hidden = !t || !toolListKindNow();
     }
     function switchToolTable(id) {
@@ -29863,7 +29916,16 @@ Max Mustermann (Anschrift wie oben)`,
       switchToolTable(r.table.id);
       swapAppliedNow();
     });
+    const schemaErr = mk('div', { id: 'toolTableSchemaErr', hidden: '', style: 'color:#d84315;font-size:12px;font-weight:600;margin-top:3px' });
+    schemaInput.after(schemaErr);
+    function checkSchema() {
+      const bad = toolTableSchemaProblems(schemaInput.value);
+      schemaErr.hidden = !bad.length;
+      schemaErr.textContent = bad.length ? T('Ohne {*} keine T-Nr.: ' + bad.join(' | ') + ' – z. B. WZF({*},…) oder G90G40G101T{*}*', 'No T no. without {*}: ' + bad.join(' | ') + ' – e.g. WZF({*},…) or G90G40G101T{*}*') : '';
+      schemaInput.style.borderColor = bad.length ? '#d84315' : '';
+    }
     schemaInput.addEventListener('input', () => {
+      checkSchema();
       const t = toolTableById(toolTableEditId);
       if (!t) return;
       t.schema = schemaInput.value.trim();
