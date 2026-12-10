@@ -1648,6 +1648,7 @@
   #btnInfoPanelToggle svg { vertical-align: -3px; }
   
   #mtHelpPanel { z-index: 40; }
+  #toolHelpPanel .paste-card { max-width: 860px; width: 100%; }   
   #mtHelpPanel .paste-card { max-width: 980px; width: 100%; }
   
   #biesseTablePanel .paste-card { width: min(560px, 96vw); }
@@ -3135,6 +3136,55 @@
     <div class="paste-actions">
       <button class="btn primary" id="btnFeedMissingOk" type="button">Ok</button>
     </div>
+  </div>
+</div>
+
+<div class="paste-panel" id="toolHelpPanel">
+  <div class="paste-card wide">
+    <h3 data-i18n-en="Help – tool list">Hilfe – Werkzeugliste</h3>
+<div class="mt-help" id="toolHelpDe">
+<h4>Welches Werkzeug gilt?</h4>
+<p>Für jeden Arbeitsgang wird das Werkzeug in dieser Reihenfolge bestimmt – die erste Stufe, die etwas liefert, gilt:</p>
+<table>
+<tr><td>1. <code>; TOOL Name</code></td><td>Werkzeug aus der Liste oder direkt aus dem Namen (z. B. <code>Schruppfräser_D16_L200</code>). Überstimmt alle folgenden Stufen.</td></tr>
+<tr><td>2. <code>; TPro</code> / <code>TOOLPROFILE</code></td><td>Gespeichertes Werkzeug bzw. DXF-Profil aus der Liste.</td></tr>
+<tr><td>3. „Werkzeug benutzen, wenn …“</td><td>Text aus dem Feld unter der Werkzeugmaske (alle Maschinentypen). Gilt ab dieser Zeile bis zum nächsten Werkzeugwechsel und überstimmt RADIUS/LENGTH/BLADE.</td></tr>
+<tr><td>4. <code>; RADIUS</code> / <code>; LENGTH</code> / <code>; BLADE</code></td><td>Maße aus dem Programm (Fräser als Zylinder bzw. Sägeblatt).</td></tr>
+<tr><td>5. ohne Angaben</td><td>Das Werkzeug des vorigen Arbeitsgangs bleibt (kein Werkzeugwechsel). Nach einem Werkzeugwechsel ohne Angaben wird kein Werkzeug angezeigt.</td></tr>
+</table>
+<p class="mt-help-note">Ein unbekannter Name ergibt einen Hinweis – dann gilt die nächste Stufe.</p>
+<h4>„Werkzeug benutzen, wenn im Programm steht …“</h4>
+<p>Ein Text je Zeile. Verglichen wird die ganze Programmzeile (auch Kommentare) ohne Satznummer <code>N…</code> und ohne Leerzeichen am Rand. Ohne <code>*</code> muss die Zeile genau so lauten, <code>*</code> steht für beliebigen Text, z. B. <code>*T2M6*</code> oder <code>*ST1="SCHRUPP_16"*</code>. Groß-/Kleinschreibung zählt nicht, <code>_</code> und <code>-</code> schon.</p>
+<p>Derselbe Text darf nur bei einem Werkzeug stehen (sonst lässt sich nicht speichern). Passt eine Zeile über <code>*</code> zu zwei Werkzeugen, gilt das obere der Liste (mit Hinweis). „Kopieren“ übernimmt die Texte nicht. Der Austausch wirkt beim Laden und sofort nach dem Speichern.</p>
+<h4>Zeichen in der Liste</h4>
+<table>
+<tr><td><code>(*)</code></td><td>Werkzeugprofil über DXF</td></tr>
+<tr><td><code>(+)</code></td><td>Werkzeug über Parameter</td></tr>
+<tr><td>Standardwerkzeuge</td><td>Feste Einträge: nicht löschbar; geänderte Maße werden als neues Werkzeug gespeichert. Nur das Feld „Werkzeug benutzen, wenn …“ wird direkt am Eintrag geändert.</td></tr>
+</table>
+</div>
+<div class="mt-help" id="toolHelpEn" hidden>
+<h4>Which tool applies?</h4>
+<p>For each operation the tool is determined in this order – the first level that provides something applies:</p>
+<table>
+<tr><td>1. <code>; TOOL name</code></td><td>Tool from the list or built directly from the name (e.g. <code>Schruppfräser_D16_L200</code>). Overrides all following levels.</td></tr>
+<tr><td>2. <code>; TPro</code> / <code>TOOLPROFILE</code></td><td>Saved tool or DXF profile from the list.</td></tr>
+<tr><td>3. "Use tool when …"</td><td>Text from the field below the tool form (all machine types). Applies from this line until the next tool change and overrides RADIUS/LENGTH/BLADE.</td></tr>
+<tr><td>4. <code>; RADIUS</code> / <code>; LENGTH</code> / <code>; BLADE</code></td><td>Dimensions from the program (cutter as a cylinder or saw blade).</td></tr>
+<tr><td>5. no data</td><td>The tool of the previous operation stays (no tool change). After a tool change without data no tool is shown.</td></tr>
+</table>
+<p class="mt-help-note">An unknown name gives a hint – then the next level applies.</p>
+<h4>"Use tool when the program contains …"</h4>
+<p>One text per line. The whole program line is compared (comments included), without the block number <code>N…</code> and without spaces at the edges. Without <code>*</code> the line must match exactly, <code>*</code> stands for any text, e.g. <code>*T2M6*</code> or <code>*ST1="SCHRUPP_16"*</code>. Upper/lower case does not matter, <code>_</code> and <code>-</code> do.</p>
+<p>The same text may only be set for one tool (otherwise saving is not possible). If a line matches two tools via <code>*</code>, the one higher in the list applies (with a hint). "Copy" does not take over the texts. The swap applies when loading and immediately after saving.</p>
+<h4>Marks in the list</h4>
+<table>
+<tr><td><code>(*)</code></td><td>Tool profile via DXF</td></tr>
+<tr><td><code>(+)</code></td><td>Tool from parameters</td></tr>
+<tr><td>Standard tools</td><td>Fixed entries: cannot be deleted; changed dimensions are saved as a new tool. Only the field "Use tool when …" is changed directly on the entry.</td></tr>
+</table>
+</div>
+    <div class="paste-actions"><button class="btn primary" id="btnToolHelpClose" type="button" data-i18n-en="Close">Schließen</button></div>
   </div>
 </div>
 
@@ -9560,7 +9610,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 451;
+  const APP_RELEASE_NUMBER = 452;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9569,8 +9619,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '10.12.2026, 10:50 Uhr';
-  const APP_VERSION = '26.12.34';
+  const APP_RELEASE_TIMESTAMP = '10.12.2026, 14:45 Uhr';
+  const APP_VERSION = '26.12.35';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -10587,6 +10637,8 @@ FEED_SCALE=1
     return DEFAULT_AXES_VISIBLE;
   }
   let axesVisible = DEFAULT_AXES_VISIBLE;
+  let objAxesOn = false;
+  function axesShownNow() { return objModel ? objAxesOn : axesVisible; }
   function setAxesVisible(visible) {
     axesVisible = !!visible;
     try { window.localStorage.setItem(LS_KEY_AXES_VISIBLE, axesVisible ? '1' : '0'); } catch (e) {  }
@@ -10598,6 +10650,7 @@ FEED_SCALE=1
     axesVisible = loadPersistedAxesVisible(); bakeParams = null; requestRender();
   });
   window.__axesVisible = () => axesVisible;
+  window.__axesShown = () => axesShownNow();
 
   const LS_KEY_GRID_STEP = 'cncsim.gridStep';
   function loadPersistedGridStep() {
@@ -10900,6 +10953,7 @@ FEED_SCALE=1
       scale: scale,
       lengthRef: lengthRef, radiusRef: radiusRef,
       param: param || undefined, fixed: !!(param && raw.fixed),
+      swap: (function () { const sw = normalizeToolSwapList(raw.swap); return sw.length ? sw : undefined; })(),
       createdAt: Number.isFinite(createdAt) ? createdAt : now,
       updatedAt: Number.isFinite(updatedAt) ? updatedAt : now
     };
@@ -10921,7 +10975,9 @@ FEED_SCALE=1
       if (!raw) return [];
       const data = JSON.parse(raw);
       if (!Array.isArray(data)) return [];
-      return data.map(normalizeToolDxfProfile).filter(Boolean).map(refineDxfRDistProfile);
+      const list = data.map(normalizeToolDxfProfile).filter(Boolean).map(refineDxfRDistProfile);
+      toolSwapLoadDupes = dedupeToolSwapLists(list);
+      return list;
     } catch (e) {  }
     return [];
   }
@@ -11239,6 +11295,7 @@ FEED_SCALE=1
     let nm = String(value == null ? '' : value).split('//')[0].trim();
     if (/\)$/.test(nm) && nm.indexOf('(') === -1) nm = nm.slice(0, -1).trim();
     if (!nm) return { error: 'ignore' };
+    if (/[\s=]/.test(nm)) return { error: 'ignore' };
     const norm = normalizeProfileName(nm);
     let entry = findToolEntryByName(norm);
     if (!entry) {
@@ -11265,9 +11322,70 @@ FEED_SCALE=1
     });
     if (changed) persistToolDxfProfiles(toolDxfProfiles);
   }
-  function showToolNameHint(names) {
+  function normalizeToolSwapList(raw) {
+    const src = Array.isArray(raw) ? raw : (typeof raw === 'string' ? raw.split(/\r?\n/) : []);
+    const out = [], seen = new Set();
+    src.forEach(s => { const t = String(s == null ? '' : s).trim(), k = t.toLowerCase(); if (t && !seen.has(k)) { seen.add(k); out.push(t); } });
+    return out;
+  }
+  function toolSwapLineKey(line) { return String(line == null ? '' : line).replace(/^\s*N\d+\s*/i, '').trim().toLowerCase(); }
+  function toolSwapPatterns() {
+    const out = [];
+    toolDxfProfiles.forEach(e => (e.swap || []).forEach(t => {
+      const body = t.toLowerCase().split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*');
+      try { out.push({ re: new RegExp('^' + body + '$'), text: t, entry: e }); } catch (err) {  }
+    }));
+    return out;
+  }
+  function toolSwapMatch(line, pats) {
+    if (!pats.length) return null;
+    const key = toolSwapLineKey(line);
+    if (!key) return null;
+    let hit = null;
+    for (const p of pats) {
+      if (!p.re.test(key)) continue;
+      if (!hit) hit = { entry: p.entry, text: p.text, line: String(line).trim(), other: null };
+      else if (p.entry !== hit.entry) { hit.other = p.entry; break; }
+    }
+    return hit;
+  }
+  function toolSwapDuplicate(list, selfId) {
+    for (const t of list) {
+      const k = t.toLowerCase();
+      const o = toolDxfProfiles.find(e => e.id !== selfId && (e.swap || []).some(s => s.toLowerCase() === k));
+      if (o) return { text: t, entry: o };
+    }
+    return null;
+  }
+  function toolSwapSig(list) { return JSON.stringify((list || []).filter(e => e.swap && e.swap.length).map(e => [e.id, e.swap])); }
+  var toolSwapSigShown = null;
+  window.__toolSwap = {
+    key: toolSwapLineKey,
+    match: line => { const h = toolSwapMatch(line, toolSwapPatterns()); return h ? { name: h.entry.name, text: h.text, other: h.other ? h.other.name : null } : null; },
+    duplicate: (list, selfId) => { const d = toolSwapDuplicate(normalizeToolSwapList(list), selfId || null); return d ? { text: d.text, name: d.entry.name } : null; }
+  };
+  var toolSwapLoadDupes = [];
+  function dedupeToolSwapLists(list) {
+    const seen = new Map(), out = [];
+    list.forEach(e => {
+      if (!e || !e.swap) return;
+      e.swap = e.swap.filter(t => { const k = t.toLowerCase(), o = seen.get(k); if (o && o !== e) { out.push({ text: t, name: e.name, keep: o.name }); return false; } seen.set(k, e); return true; });
+      if (!e.swap.length) e.swap = undefined;
+    });
+    return out;
+  }
+  function toolSwapHintTexts(conflicts, dupes) {
+    const out = [];
+    (conflicts || []).slice(0, 3).forEach(c => out.push(T('Zeile „' + c.line + '“ passt zu „' + c.a + '“ und „' + c.b + '“ – es gilt „' + c.a + '“ (oben in der Liste).',
+      'Line "' + c.line + '" matches "' + c.a + '" and "' + c.b + '" – "' + c.a + '" applies (higher in the list).')));
+    (dupes || []).slice(0, 3).forEach(d => out.push(T('„' + d.text + '“ stand bei „' + d.keep + '“ und „' + d.name + '“ – es bleibt bei „' + d.keep + '“.',
+      '"' + d.text + '" was set for "' + d.keep + '" and "' + d.name + '" – it stays with "' + d.keep + '".')));
+    return out;
+  }
+  function showToolNameHint(names, extra) {
     window.__toolNameHints = names.slice();
-    if (!names.length) return;
+    window.__toolSwapHints = (extra || []).slice();
+    if (!names.length && !(extra && extra.length)) return;
     let box = document.getElementById('toolNameHint');
     if (!box) {
       box = document.createElement('div');
@@ -11277,8 +11395,12 @@ FEED_SCALE=1
       document.body.appendChild(box);
     }
     const list = names.slice(0, 4).map(n => '„' + n + '“').join(', ') + (names.length > 4 ? ' …' : '');
-    box.textContent = T('Werkzeug nicht erkannt: ' + list + ' – es gelten RADIUS/LENGTH/BLADE bzw. TOOLPROFILE (falls vorhanden).',
-      'Tool not recognised: ' + list + ' – RADIUS/LENGTH/BLADE or TOOLPROFILE apply (if present).');
+    const parts = [];
+    if (names.length) parts.push(T('Werkzeug nicht erkannt: ' + list + ' – es gelten RADIUS/LENGTH/BLADE bzw. TOOLPROFILE (falls vorhanden).',
+      'Tool not recognised: ' + list + ' – RADIUS/LENGTH/BLADE or TOOLPROFILE apply (if present).'));
+    (extra || []).forEach(t => parts.push(t));
+    box.textContent = parts.join('\n');
+    box.style.whiteSpace = 'pre-line';
     box.hidden = false;
     clearTimeout(showToolNameHint._t);
     showToolNameHint._t = setTimeout(() => { box.hidden = true; }, 9000);
@@ -14394,6 +14516,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       model.name = zipName ? zipName + ' (' + objE.name + ')' : objE.name;
       model.missingTextures = model.mats.filter(m => m.map && !m.tex).map(m => m.map);
       objModel = model;
+      objAxesOn = false;
       objHiddenGroups.clear();
       applyObjPreset(readObjActivePresetId());
       objVersion++;
@@ -14945,6 +15068,16 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   })();
 
   const CHANGELOG_ENTRIES = [
+    { release: 452, version: '26.12.35', date: '10.12.2026', items: [
+      { de: 'Werkzeugliste: neues Feld „Werkzeug benutzen, wenn im Programm steht …“ (ein Text je Zeile, „*“ = beliebiger Text, z. B. *T2M6*). Steht so eine Zeile im Programm, gilt ab dort bis zum nächsten Werkzeugwechsel dieses Werkzeug – für alle Maschinentypen, auch gegen RADIUS/LENGTH/BLADE. Das Infofenster zeigt jetzt den Werkzeugnamen.',
+        en: 'Tool list: new field "Use tool when the program contains …" (one text per line, "*" = any text, e.g. *T2M6*). If such a line is in the program, this tool is used from there until the next tool change – for all machine types, also over RADIUS/LENGTH/BLADE. The info window now shows the tool name.' },
+      { de: 'Werkzeugliste: „?“ neben „Gespeicherte Werkzeuge“ erklärt, welches Werkzeug in welcher Reihenfolge gilt. 3D-Vorschau des Werkzeugs: Verschieben mit der rechten Maustaste, Home-Knopf setzt die Ansicht zurück.',
+        en: 'Tool list: "?" next to "Saved tools" explains which tool applies in which order. Tool 3D preview: pan with the right mouse button, the home button resets the view.' },
+      { de: 'Biesse: Zeilen wie „; TOOL CHANGE FROM LASTTOOL …“ melden nicht mehr fälschlich „Werkzeug nicht erkannt“.',
+        en: 'Biesse: lines such as "; TOOL CHANGE FROM LASTTOOL …" no longer wrongly report "Tool not recognised".' },
+      { de: 'Koordinatenachsen bleiben sichtbar, wo sie vor dem Volumenkörper liegen (auch bei 0 % Transparenz). Mit einem OBJ-Modell sind die Achsen ausgeblendet und lassen sich mit „Koordinatenachse an“ wieder einschalten.',
+        en: 'Coordinate axes stay visible where they lie in front of the solid body (also at 0 % transparency). With an OBJ model the axes are hidden and can be switched back on with "Coordinate axes on".' }
+    ] },
     { release: 451, version: '26.12.34', date: '10.12.2026', items: [
       { de: 'Werkzeugliste (vorher „Werkzeugprofil“): Werkzeuge lassen sich jetzt auch über Maße anlegen – Bohrer, Castor-, Kegel-, Kugel-, Schlicht-, Schlosskasten- und Schruppfräser, Profilierer (drei Ausführungen) und Säge, mit Zeichnung und 3D-Vorschau. Eine gemeinsame Liste mit DXF-Profilen (*) und Parameterwerkzeugen (+), Filter und festen Standardwerkzeugen.',
         en: 'Tool list (formerly "Tool profile"): tools can now also be created from dimensions – drill, castor, cone, ball nose, finishing, lock case and roughing cutters, profile cutters (three versions) and saw, with drawing and 3D preview. One list for DXF profiles (*) and parameter tools (+), with filter and fixed standard tools.' },
@@ -16465,6 +16598,20 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       const TOOL_CHANGE_RE = /^\s*XT\b|^\s*T\d|\bM0?6\b|WERKZEUGWECHSEL/i;
       let lastTool = null;
       const toolNameHints = [];
+      const SWAP_CHANGE_RE = /^\s*XT\b|^\s*T\d|\bM0?6\b|WERKZEUGWECHSEL|\bL=PCUA\b/i;
+      const swapPats = toolSwapPatterns(), swapConflicts = [], swapLog = [];
+      const swapScan = (lines, cur) => {
+        let hit = null, change = false;
+        for (const l of lines) {
+          const h = toolSwapMatch(l, swapPats);
+          if (h) { if (!hit) hit = h; continue; }
+          if (!hit && SWAP_CHANGE_RE.test(l)) change = true;
+        }
+        if (hit && hit.other && !swapConflicts.some(c => c.line === hit.line)) swapConflicts.push({ line: hit.line, a: hit.entry.name, b: hit.other.name });
+        return { hit, eff: hit || (change ? null : cur) };
+      };
+      let swapCur = null;
+      if (swapPats.length) { const ag0 = current.sections.find(q => q.type === 'arbeitsgang'); if (ag0) swapCur = swapScan(rawLinesForTools.slice(0, ag0.startIdx), null).eff; }
       current.sections.forEach(sec => {
         if (sec.type !== 'arbeitsgang') return;
         const secLines = rawLinesForTools.slice(sec.startIdx, sec.endIdx + 1);
@@ -16475,8 +16622,11 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
           if (!r.error) { named = r; break; }
           if (r.error === 'unknown' && toolNameHints.indexOf(r.name) === -1) toolNameHints.push(r.name);
         }
-        const ownTool = !!named || toolData.radius !== null || toolData.length !== null || toolData.toolType !== null || toolData.isBlade;
-        const toolChange = secLines.some(l => TOOL_CHANGE_RE.test(l));
+        let swapHit = null, swapFresh = false;
+        if (swapPats.length) { const sr = swapScan(secLines, swapCur); swapCur = sr.eff; swapHit = sr.eff; swapFresh = !!sr.hit; }
+        const swapInfo = swapHit ? toolInfoFromEntry(swapHit.entry) : null;
+        const ownTool = !!named || (swapFresh && !!swapInfo) || toolData.radius !== null || toolData.length !== null || toolData.toolType !== null || toolData.isBlade;
+        const toolChange = swapFresh || secLines.some(l => TOOL_CHANGE_RE.test(l));
         if (!ownTool && !toolChange && lastTool) { Object.assign(sec, lastTool); sec.toolInherited = true; return; }
         sec.toolInherited = false;
         sec.uf = extractUfData(secLines);
@@ -16488,6 +16638,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         sec.toolProfileId = resolveProfileMarker('tool', toolData.toolProfileId);
         sec.chuckProfileId = resolveProfileMarker('chuck', toolData.chuckProfileId);
         if (!named && sec.toolProfileId) { const pe = getToolDxfProfileById(sec.toolProfileId); if (pe && pe.param) named = toolInfoFromEntry(pe); }
+        sec.toolSwapText = null;
+        if (!named && !sec.toolProfileId && swapInfo) { named = swapInfo; sec.toolSwapText = swapHit.text; swapLog.push({ title: sec.title, name: swapHit.entry.name, text: swapHit.text, line: swapHit.line }); }
         sec.sawShaft = null; sec.toolEntryId = null;
         if (named) {
           sec.toolRadius = named.radius; sec.toolLength = named.length; sec.toolIsBlade = named.isBlade;
@@ -16496,7 +16648,9 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         if (ownTool) lastTool = { toolRadius: sec.toolRadius, toolLength: sec.toolLength, toolIsBlade: sec.toolIsBlade, toolType: sec.toolType, toolMode: sec.toolMode, toolProfileId: sec.toolProfileId, chuckProfileId: sec.chuckProfileId, uf: sec.uf, sawShaft: sec.sawShaft, toolEntryId: sec.toolEntryId };
         else if (toolChange) lastTool = null;
       });
-      showToolNameHint(toolNameHints);
+      showToolNameHint(toolNameHints, toolSwapHintTexts(swapConflicts, null));
+      window.__lastToolSwap = { applied: swapLog, conflicts: swapConflicts };
+      toolSwapSigShown = toolSwapSig(toolDxfProfiles);
       if (paramToolsAddedFromProgram.length && typeof refreshToolProfileDropdownOptions === 'function') refreshToolProfileDropdownOptions();
     }
     blankLineIdx = new Set();
@@ -17097,7 +17251,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
           opSections.forEach((sec, colorCursor) => {
             const state = newModalState();
             const pts = applyTablePostOffsets(applyG0ScmSafety(sec, applySaw4Safety(sec, applyUfToPoints(sec, extractMotion(sec.lines, sec.startIdx, state, usedAxes, activeIJMode, activeChiralityFlip, activeCornerRadiusMarkerRegex)))));
-            segments.push({ color: pathColor(colorCursor), colorCursor, title: sec.title, opIndex: sec.index, points: pts, context: false, toolRadius: sec.toolRadius, toolLength: sec.toolLength, toolIsBlade: sec.toolIsBlade, toolMode: sec.toolMode, toolProfileId: sec.toolProfileId, chuckProfileId: sec.chuckProfileId, sawShaft: sec.sawShaft });
+            segments.push({ color: pathColor(colorCursor), colorCursor, title: sec.title, opIndex: sec.index, points: pts, context: false, toolRadius: sec.toolRadius, toolLength: sec.toolLength, toolIsBlade: sec.toolIsBlade, toolMode: sec.toolMode, toolProfileId: sec.toolProfileId, chuckProfileId: sec.chuckProfileId, sawShaft: sec.sawShaft, toolEntryId: sec.toolEntryId });
           });
         } else if (current.sections.length) {
           let colorCursor = 0;
@@ -17120,7 +17274,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
             color: isActive ? pathColor(colorCursor) : cssVar('--ink-faint'),
             colorCursor: isActive ? colorCursor : null,
             title: sec.title, opIndex: sec.index, points: pts, context: !isActive,
-            toolRadius: sec.toolRadius, toolLength: sec.toolLength, toolIsBlade: sec.toolIsBlade, toolMode: sec.toolMode, toolProfileId: sec.toolProfileId, chuckProfileId: sec.chuckProfileId, sawShaft: sec.sawShaft
+            toolRadius: sec.toolRadius, toolLength: sec.toolLength, toolIsBlade: sec.toolIsBlade, toolMode: sec.toolMode, toolProfileId: sec.toolProfileId, chuckProfileId: sec.chuckProfileId, sawShaft: sec.sawShaft, toolEntryId: sec.toolEntryId
           });
         });
       }
@@ -17132,7 +17286,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     points = [];
     segments.filter(seg => !seg.context).forEach(seg => {
       seg.rangeStart = points.length;
-      seg.points.forEach(p => points.push(Object.assign({ color: seg.color, colorCursor: seg.colorCursor, opTitle: seg.title, opIndex: seg.opIndex, toolRadius: seg.toolRadius, toolLength: seg.toolLength, toolIsBlade: seg.toolIsBlade, toolMode: seg.toolMode, toolProfileId: seg.toolProfileId, chuckProfileId: seg.chuckProfileId, sawShaft: seg.sawShaft }, p)));
+      seg.points.forEach(p => points.push(Object.assign({ color: seg.color, colorCursor: seg.colorCursor, opTitle: seg.title, opIndex: seg.opIndex, toolRadius: seg.toolRadius, toolLength: seg.toolLength, toolIsBlade: seg.toolIsBlade, toolMode: seg.toolMode, toolProfileId: seg.toolProfileId, chuckProfileId: seg.chuckProfileId, sawShaft: seg.sawShaft, toolEntryId: seg.toolEntryId }, p)));
     });
 
     viewPoints = [];
@@ -17654,7 +17808,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       const tableFromBelow = tablePlaneVisible() && tableViewFromBelow(basis);
       if (tablePlaneVisible() && !tableFromBelow) drawTablePlane(camPosRaw, basis, w, h, false);
       if (gridVisible) drawGrid(projRaw);
-      if (axesVisible) drawAxisGizmo(projRaw);
+      if (axesShownNow()) drawAxisGizmo(projRaw);
       const drawWork = pj => {
         dxf3dLastDepth = null;
         drawDxf(pj);
@@ -17675,6 +17829,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
           else drawWork(pj); });
         mpCamShift = keep; mpPassPiece = -1; mpPassSet = null;
       } else drawWork(proj);
+      if (axesShownNow()) drawAxisGizmoFront(camPosRaw, basis, w, h);
       gutAblagePasses(basis, w, h, projRaw);
       if (tableFromBelow) drawTablePlane(camPosRaw, basis, w, h, true);
       ctx = liveCtx;
@@ -18369,6 +18524,96 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     }
   }
 
+  function drawAxisGizmoFront(camPos, basis, w, h) {
+    const occ = bodyOccluder;
+    window.__lastAxisFront = null;
+    if (!occ || !(occ.alpha > 0.001)) return;
+    const b = lastFramedBounds;
+    const diag = b ? Math.sqrt(Math.pow(b.maxx - b.minx, 2) + Math.pow(b.maxy - b.miny, 2) + Math.pow(b.maxz - b.minz, 2)) : 100;
+    const L = Math.max(20, diag * 0.18);
+    const T0 = ctx.getTransform();
+    const scl = (h / 2) * (1 / Math.tan((45 * Math.PI / 180) / 2)) / cam.dist;
+    const cp = p => { const rel = sub(toRender(p), camPos); return { x: w / 2 + dot(rel, basis.right) * scl, y: h / 2 - dot(rel, basis.up) * scl, d: dot(rel, basis.fwd) }; };
+    const axes = [
+      { d: { x: L, y: 0, z: 0 }, color: cssVar('--axis-x'), label: 'X' },
+      { d: { x: 0, y: L, z: 0 }, color: cssVar('--axis-y'), label: 'Y' },
+      { d: { x: 0, y: 0, z: L }, color: cssVar('--axis-z'), label: 'Z' }
+    ];
+    const o = cp({ x: 0, y: 0, z: 0 });
+    const ends = axes.map(a => cp(a.d));
+    let depthAt;
+    if (occ.kind === 'rings') {
+      const xs = [o.x].concat(ends.map(e => e.x)), ys = [o.y].concat(ends.map(e => e.y));
+      const RX0 = Math.max(0, Math.floor(Math.min.apply(null, xs)) - 4), RY0 = Math.max(0, Math.floor(Math.min.apply(null, ys)) - 4);
+      const RX1 = Math.min(Math.ceil(w), Math.ceil(Math.max.apply(null, xs)) + 4), RY1 = Math.min(Math.ceil(h), Math.ceil(Math.max.apply(null, ys)) + 4);
+      const bw = RX1 - RX0 + 1, bh = RY1 - RY0 + 1;
+      if (bw <= 0 || bh <= 0) return;
+      const zb = new Float32Array(bw * bh).fill(Infinity);
+      const pj = q => { const c = cp(q); return { x: c.x - RX0, y: c.y - RY0, d: c.d }; };
+      const Lo = occ.lower.map(pj), Up = occ.upper.map(pj);
+      const tri = (a, bb, c) => {
+        const minX = Math.max(0, Math.ceil(Math.min(a.x, bb.x, c.x) - 0.5)), maxX = Math.min(bw - 1, Math.floor(Math.max(a.x, bb.x, c.x) - 0.5));
+        const minY = Math.max(0, Math.ceil(Math.min(a.y, bb.y, c.y) - 0.5)), maxY = Math.min(bh - 1, Math.floor(Math.max(a.y, bb.y, c.y) - 0.5));
+        if (minX > maxX || minY > maxY) return;
+        const ar = (bb.x - a.x) * (c.y - a.y) - (c.x - a.x) * (bb.y - a.y);
+        if (Math.abs(ar) < 1e-9) return;
+        for (let y = minY; y <= maxY; y++) {
+          const py = y + 0.5;
+          for (let x = minX; x <= maxX; x++) {
+            const px = x + 0.5;
+            const w0 = ((bb.x - px) * (c.y - py) - (c.x - px) * (bb.y - py)) / ar, w1 = ((c.x - px) * (a.y - py) - (a.x - px) * (c.y - py)) / ar, w2 = 1 - w0 - w1;
+            if (w0 < -1e-6 || w1 < -1e-6 || w2 < -1e-6) continue;
+            const d = w0 * a.d + w1 * bb.d + w2 * c.d, k = y * bw + x;
+            if (d < zb[k]) zb[k] = d;
+          }
+        }
+      };
+      const n = Math.min(Lo.length, Up.length);
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; tri(Lo[i], Lo[j], Up[j]); tri(Lo[i], Up[j], Up[i]); }
+      for (let k = 0; k + 2 < occ.capL.length; k += 3) tri(Lo[occ.capL[k]], Lo[occ.capL[k + 1]], Lo[occ.capL[k + 2]]);
+      for (let k = 0; k + 2 < occ.capU.length; k += 3) tri(Up[occ.capU[k]], Up[occ.capU[k + 1]], Up[occ.capU[k + 2]]);
+      depthAt = (x, y) => { const ix = Math.floor(x) - RX0, iy = Math.floor(y) - RY0; return (ix < 0 || iy < 0 || ix >= bw || iy >= bh) ? Infinity : zb[iy * bw + ix]; };
+    } else {
+      depthAt = (x, y) => {
+        const ox = Math.floor((x * T0.a + T0.e) * occ.RS), oy = Math.floor((y * T0.d + T0.f) * occ.RS);
+        return (ox < occ.X0 || ox > occ.X1 || oy < occ.Y0 || oy > occ.Y1) ? Infinity : occ.z[oy * occ.W + ox];
+      };
+    }
+    const tol = 0.5 + 2.5 / Math.max(scl, 1e-6);
+    const zAt = (x, y) => Math.min(depthAt(x, y), depthAt(x - 1, y), depthAt(x + 1, y), depthAt(x, y - 1), depthAt(x, y + 1));
+    const info = { kind: occ.kind || 'mesh', alpha: occ.alpha, axes: [] };
+    ctx.save();
+    ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.lineWidth = 2; ctx.lineCap = 'butt';
+    axes.forEach((ax, ai) => {
+      const e = ends[ai];
+      const n = Math.max(2, Math.min(800, Math.ceil(Math.hypot(e.x - o.x, e.y - o.y) / 2) + 1));
+      let front = 0, behind = 0, open = false;
+      const mid = { x: o.x + (e.x - o.x) * 0.5, y: o.y + (e.y - o.y) * 0.5, front: null };
+      ctx.strokeStyle = ax.color;
+      ctx.beginPath();
+      let last = null, endFront = false;
+      for (let i = 0; i <= n; i++) {
+        const t = i / n;
+        const p = cp({ x: ax.d.x * t, y: ax.d.y * t, z: ax.d.z * t });
+        const isFront = p.d <= zAt(p.x, p.y) + tol;
+        if (isFront) front++; else behind++;
+        if (i === Math.round(n / 2)) { mid.front = isFront; mid.d = p.d; mid.z = zAt(p.x, p.y); mid.tol = tol; }
+        if (i === n) endFront = isFront;
+        if (isFront) { if (!open) { ctx.moveTo(last && i > 0 ? (last.x + p.x) / 2 : p.x, last && i > 0 ? (last.y + p.y) / 2 : p.y); open = true; } ctx.lineTo(p.x, p.y); }
+        else if (open) { ctx.lineTo((last.x + p.x) / 2, (last.y + p.y) / 2); open = false; }
+        last = p;
+      }
+      ctx.stroke();
+      if (endFront) {
+        ctx.fillStyle = ax.color;
+        ctx.font = '600 ' + AXIS_LABEL_FONT_PX[axisLabelFontSize] + 'px "PT Sans", ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText(ax.label, e.x + 4, e.y + 4);
+      }
+      info.axes.push({ label: ax.label, front, behind, mid, end: { x: e.x, y: e.y, front: endFront } });
+    });
+    ctx.restore();
+    window.__lastAxisFront = info;
+  }
   function drawAxisGizmo(proj) {
     const b = lastFramedBounds;
     const diag = b ? Math.sqrt(Math.pow(b.maxx - b.minx, 2) + Math.pow(b.maxy - b.miny, 2) + Math.pow(b.maxz - b.minz, 2)) : 100;
@@ -23018,6 +23263,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     }
     if (p.toolRadius != null && p.toolLength != null) {
       rows += '<div class="readout-sep"></div>';
+      { const te = p.toolEntryId ? getToolDxfProfileById(p.toolEntryId) : null; if (te) rows += `<div class="readout-row"><span class="k">${T('Werkzeug', 'Tool')}</span><span class="v">${escapeHtml(te.name)}</span></div>`; }
       rows += `<div class="readout-row" title="${T('Aus dem Programm gelesene Werkzeugdaten (siehe Werkzeug-Auge in der Werkzeugleiste)', 'Tool data read from the program (see the tool eye icon in the toolbar)')}"><span class="k">${T('Werkzeug ⌀', 'Tool ⌀')}</span><span class="v">${fmt(p.toolRadius * 2)} mm</span></div>`;
       rows += `<div class="readout-row"><span class="k">${p.toolIsBlade ? T('Sägeblattstärke', 'Blade thickness') : T('Länge', 'Length')}</span><span class="v">${fmt(p.toolLength)} mm</span></div>`;
     }
@@ -28731,6 +28977,7 @@ Max Mustermann (Anschrift wie oben)`,
     const radiusRefInput = el('toolDxfImportRadiusRefInput');
     const errorHint = el('toolDxfImportErrorHint');
     let paramDimsHook = null, loadParamEntryHook = null, resetParamHook = null, saveParamHook = null, paramFormStateHook = null;
+    let toolSwapHook = null;
     let toolListFilter = { par: false, dxf: false, len: '', rad: '', name: '' };
     const canvas = el('toolDxfImportCanvas');
     const ctx = canvas.getContext('2d');
@@ -29144,8 +29391,10 @@ Max Mustermann (Anschrift wie oben)`,
       if (typedRadiusRef !== null) radiusRef = refFromField(typedRadiusRef);
       clampRefs();
       syncRefInputsFromState();
+      if (toolSwapHook && !toolSwapHook.check()) return;
       const saved = saveToolDxfProfile({
         id: currentId,
+        swap: toolSwapHook ? toolSwapHook.value() : undefined,
         name: name,
         dxfText: dxfText,
         mainProfile: parsedMain,
@@ -29163,6 +29412,7 @@ Max Mustermann (Anschrift wie oben)`,
       bakeParams = null;
       requestRender();
       formBase = fullFormState();
+      if (toolSwapHook) toolSwapHook.applied();
       panel.classList.remove('open');
     });
 
@@ -29175,12 +29425,14 @@ Max Mustermann (Anschrift wie oben)`,
     const helpBox = bodyEl.querySelector('.tool-dxf-import-help');
     const topHint = (function () { const sec = bodyEl.parentElement; return sec ? sec.querySelector(':scope > p.panel-hint') : null; })();
     const saveBtn = el('btnToolDxfImportSave');
+    const markerHint = (function () { const pv = el('toolDxfImportCanvas').parentElement; return pv ? pv.querySelector(':scope > p.panel-hint') : null; })();
     const mk = (tag, attrs, html) => { const e = document.createElement(tag); Object.keys(attrs || {}).forEach(k => e.setAttribute(k, attrs[k])); if (html != null) e.innerHTML = html; return e; };
     const ROW = 'margin:0;padding:2px 0;min-height:0';
     const listTitle = listGroup.querySelector('.scale-group-title');
     listTitle.style.cssText = 'display:flex;align-items:center;gap:8px';
     listTitle.innerHTML = '<span data-i18n-en="Saved tools">Gespeicherte Werkzeuge</span>' +
-      '<button id="toolListFilterBtn" type="button" title="Liste filtern" data-i18n-en-title="Filter list" style="margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:1px solid #9fb3c0;background:transparent;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:13px;color:inherit">' +
+      '<button id="toolListHelpBtn" type="button" class="btn ghost small" title="Hilfe: welches Werkzeug gilt" data-i18n-en-title="Help: which tool applies" style="margin-left:auto;padding:2px 9px;min-width:0">?</button>' +
+      '<button id="toolListFilterBtn" type="button" title="Liste filtern" data-i18n-en-title="Filter list" style="margin-left:0;display:inline-flex;align-items:center;gap:4px;border:1px solid #9fb3c0;background:transparent;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:13px;color:inherit">' +
       '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="toolListFilterTxt">Filter</span></button>';
     const kindRow = mk('div', { class: 'color-field-row', id: 'toolListKindRow', style: ROW });
     kindRow.innerHTML = '<span style="font-weight:600" data-i18n-en="Create as">Anlegen als</span>' +
@@ -29211,14 +29463,38 @@ Max Mustermann (Anschrift wie oben)`,
       '<span id="toolParamLoOffLbl" style="margin-right:6px" data-i18n-en="Offset">Versatz</span>' +
       '<input type="text" id="toolParamLoOff" class="filename-input" inputmode="decimal" style="width:120px;text-align:right"> <span style="display:inline-block;width:22px">mm</span></span></div>';
     controls.insertBefore(parBottom, nameRow.nextSibling);
+    const swapRow = mk('div', { id: 'toolSwapRow', hidden: '', style: 'margin:6px 0 2px' });
+    swapRow.innerHTML = '<div style="font-weight:600;margin-bottom:3px" data-i18n-en="Use tool when the program contains …">Werkzeug benutzen, wenn im Programm steht …</div>' +
+      '<textarea id="toolSwapInput" rows="3" spellcheck="false" class="filename-input" style="width:100%;box-sizing:border-box;resize:vertical;overflow-y:auto;min-height:54px;max-height:140px;font-family:Consolas,monospace;font-size:12.5px" ' +
+      'placeholder="z. B. *T2M6* – ein Text je Zeile, * = beliebig" data-i18n-en-placeholder="e.g. *T2M6* – one text per line, * = anything"></textarea>' +
+      '<div id="toolSwapErr" style="color:#d84315;font-size:12px;font-weight:600" hidden></div>';
+    if (errorHint && errorHint.parentElement === controls) controls.insertBefore(swapRow, errorHint); else controls.appendChild(swapRow);
+    const swapInput = el('toolSwapInput'), swapErr = el('toolSwapErr');
+    function checkSwap() {
+      const cur = currentId ? getToolDxfProfileById(currentId) : null;
+      const selfId = cur ? cur.id : null;
+      const d = toolSwapDuplicate(normalizeToolSwapList(swapInput.value), selfId);
+      swapErr.hidden = !d;
+      swapErr.textContent = d ? T('„' + d.text + '“ steht schon bei „' + d.entry.name + '“ – Speichern nicht möglich.', '"' + d.text + '" is already set for "' + d.entry.name + '" – cannot save.') : '';
+      swapInput.style.borderColor = d ? '#d84315' : '';
+      return !d;
+    }
+    swapInput.addEventListener('input', checkSwap);
+    function swapAppliedNow() {
+      if (toolSwapSig(toolDxfProfiles) === toolSwapSigShown || rawProgramText == null) return;
+      try { displayCurrentProgram(); } catch (e) {  }
+    }
+    toolSwapHook = { check: checkSwap, value: () => normalizeToolSwapList(swapInput.value), applied: swapAppliedNow };
     const typeSelect = el('toolParamType'), ausfSelect = el('toolParamAusf'), fieldsBox = el('toolParamFields');
     const loRow = el('toolParamLoRow'), loMode = el('toolParamLoMode'), loOff = el('toolParamLoOff');
     const box3d = mk('div', { id: 'toolParam3dBox', hidden: '', style: 'display:flex;flex-direction:column;gap:6px;min-width:240px' });
-    box3d.innerHTML = '<div style="font-weight:700" data-i18n-en="3D preview">3D-Vorschau</div>' +
-      '<canvas id="toolParam3dCanvas" width="260" height="380" style="border-radius:8px;background:#26313d;cursor:grab;max-width:100%" title="Drehen: linke Maustaste ziehen, Zoomen: Mausrad" data-i18n-en-title="Rotate: drag with the left mouse button, zoom: mouse wheel"></canvas>';
+    box3d.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><span style="font-weight:700" data-i18n-en="3D preview">3D-Vorschau</span>' +
+      '<button class="toolbar-btn" id="toolParam3dHome" type="button" style="margin-left:auto" title="Home: Ansicht zurücksetzen (Drehen, Zoom, Verschieben)" data-i18n-en-title="Home: reset view (rotate, zoom, pan)">&#8962;</button></div>' +
+      '<canvas id="toolParam3dCanvas" width="260" height="380" style="border-radius:8px;background:#26313d;cursor:grab;max-width:100%" title="Drehen: linke Maustaste ziehen, Verschieben: rechte Maustaste ziehen, Zoomen: Mausrad" data-i18n-en-title="Rotate: drag with the left mouse button, pan: drag with the right mouse button, zoom: mouse wheel"></canvas>';
     if (helpBox) helpBox.parentElement.insertBefore(box3d, helpBox.nextSibling); else bodyEl.appendChild(box3d);
     const cv3d = el('toolParam3dCanvas');
-    const view3d = { yaw: -0.5, pitch: 0.42, zoom: 1 };
+    const VIEW3D_HOME = { yaw: -0.5, pitch: 0.42, zoom: 1, panX: 0, panY: 0 };
+    const view3d = Object.assign({}, VIEW3D_HOME);
 
     let paramSpec = null, nameManual = false, toolListKind = 'dxf';
     const FIELD_LBL = {
@@ -29372,19 +29648,25 @@ Max Mustermann (Anschrift wie oben)`,
       quads.forEach(q => {
         const v = Math.round(70 + 170 * q.lit), col = 'rgb(' + v + ',' + Math.round(v * 1.04) + ',' + Math.round(v * 1.1) + ')';
         c.beginPath();
-        q.pts.forEach((p, i) => { const X = W / 2 + p.x * s, Y = H / 2 - p.z * s; if (i) c.lineTo(X, Y); else c.moveTo(X, Y); });
+        q.pts.forEach((p, i) => { const X = W / 2 + view3d.panX + p.x * s, Y = H / 2 + view3d.panY - p.z * s; if (i) c.lineTo(X, Y); else c.moveTo(X, Y); });
         c.closePath(); c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 0.6; c.fill(); c.stroke();
       });
     }
     let drag3d = null;
-    cv3d.addEventListener('mousedown', e => { if (e.button === 0) { drag3d = { x: e.clientX, y: e.clientY, yaw: view3d.yaw, pitch: view3d.pitch }; e.preventDefault(); } });
+    cv3d.addEventListener('mousedown', e => {
+      if (e.button === 0) { drag3d = { x: e.clientX, y: e.clientY, yaw: view3d.yaw, pitch: view3d.pitch }; e.preventDefault(); }
+      else if (e.button === 2) { drag3d = { pan: true, x: e.clientX, y: e.clientY, px: view3d.panX, py: view3d.panY }; cv3d.style.cursor = 'move'; e.preventDefault(); }
+    });
+    cv3d.addEventListener('contextmenu', e => e.preventDefault());
+    el('toolParam3dHome').addEventListener('click', () => { Object.assign(view3d, VIEW3D_HOME); draw3d(); });
     window.addEventListener('mousemove', e => {
       if (!drag3d) return;
+      if (drag3d.pan) { const k = cv3d.width / (cv3d.getBoundingClientRect().width || cv3d.width); view3d.panX = drag3d.px + (e.clientX - drag3d.x) * k; view3d.panY = drag3d.py + (e.clientY - drag3d.y) * k; draw3d(); return; }
       view3d.yaw = drag3d.yaw + (e.clientX - drag3d.x) * 0.01;
       view3d.pitch = Math.max(-1.4, Math.min(1.4, drag3d.pitch + (e.clientY - drag3d.y) * 0.01));
       draw3d();
     });
-    window.addEventListener('mouseup', () => { drag3d = null; });
+    window.addEventListener('mouseup', () => { if (drag3d && drag3d.pan) cv3d.style.cursor = ''; drag3d = null; });
     cv3d.addEventListener('wheel', e => { e.preventDefault(); view3d.zoom = Math.max(0.3, Math.min(5, view3d.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1))); draw3d(); }, { passive: false });
     function setToolListKind(kind) {
       toolListKind = kind;
@@ -29394,6 +29676,8 @@ Max Mustermann (Anschrift wie oben)`,
       if (!dxf) { scaleWarning.hidden = true; alternateRow.hidden = true; } else alternateRow.hidden = !wasClosedLoop;
       if (helpBox) helpBox.hidden = !dxf;
       if (topHint) topHint.hidden = par;
+      if (markerHint) markerHint.hidden = par;
+      swapRow.hidden = !kind;
       parTop.hidden = !par; parBottom.hidden = !par; box3d.hidden = !par;
       nameRow.hidden = !kind;
       nameInput.placeholder = par ? T('z. B. Nutfräser_D20', 'e.g. Groove_D20') : T('z. B. OmegaFräser80x45', 'e.g. OmegaCutter80x45');
@@ -29404,11 +29688,12 @@ Max Mustermann (Anschrift wie oben)`,
       else { paramBuilt = null; if (dxf) showError(''); draw(); }
     }
     kindSelect.addEventListener('change', () => {
-      if (kindSelect.value === 'par') { currentId = null; dxfText = null; paramSpec = null; nameInput.value = ''; setToolListKind('par'); }
+      if (kindSelect.value === 'par') { currentId = null; dxfText = null; paramSpec = null; nameInput.value = ''; swapInput.value = ''; checkSwap(); setToolListKind('par'); }
       else if (kindSelect.value === 'dxf') { resetForm(); setToolListKind('dxf'); }
       else setToolListKind('');
     });
     loadParamEntryHook = function (p) {
+      swapInput.value = (p && p.swap ? p.swap : []).join('\n');
       el('btnToolDxfProfileDelete').disabled = !!(p && p.fixed);
       if (p && p.param) {
         currentId = p.id; dxfText = null;
@@ -29421,15 +29706,26 @@ Max Mustermann (Anschrift wie oben)`,
         return true;
       }
       setToolListKind('dxf');
+      checkSwap();
       return false;
     };
-    resetParamHook = function (kind) { el('btnToolDxfProfileDelete').disabled = false; paramSpec = null; nameManual = false; setToolListKind(kind); };
+    resetParamHook = function (kind) { el('btnToolDxfProfileDelete').disabled = false; paramSpec = null; nameManual = false; swapInput.value = ''; swapErr.hidden = true; swapInput.style.borderColor = ''; setToolListKind(kind); };
     saveParamHook = function () {
       if (toolListKind !== 'par') return false;
       const errs = paramValidation(false);
       if (errs.length) { refreshParam(false); return true; }
       const cur = currentId ? getToolDxfProfileById(currentId) : null;
-      const saved = saveToolDxfProfile({ id: cur && !cur.fixed ? cur.id : null, name: nameInput.value.trim(), param: JSON.parse(JSON.stringify(paramSpec)), dxfText: '', createdAt: cur && !cur.fixed ? cur.createdAt : undefined });
+      if (!checkSwap()) return true;
+      const swapList = normalizeToolSwapList(swapInput.value);
+      if (cur && cur.fixed && nameInput.value.trim() === cur.name && JSON.stringify(normalizeParamToolSpec(paramSpec)) === JSON.stringify(cur.param)) {
+        cur.swap = swapList.length ? swapList : undefined; cur.updatedAt = Date.now();
+        persistToolDxfProfiles(toolDxfProfiles);
+        populateProfileSelect(cur.id);
+        formBase = fullFormState();
+        swapAppliedNow();
+        return true;
+      }
+      const saved = saveToolDxfProfile({ id: cur && !cur.fixed ? cur.id : null, name: nameInput.value.trim(), param: JSON.parse(JSON.stringify(paramSpec)), dxfText: '', swap: swapList, createdAt: cur && !cur.fixed ? cur.createdAt : undefined });
       if (!saved) { showError(T('Das Werkzeug konnte nicht gespeichert werden.', 'The tool could not be saved.')); return true; }
       currentId = saved.id;
       populateProfileSelect(saved.id);
@@ -29437,9 +29733,10 @@ Max Mustermann (Anschrift wie oben)`,
       bakeParams = null;
       requestRender();
       formBase = fullFormState();
+      swapAppliedNow();
       return true;
     };
-    paramFormStateHook = function () { return toolListKind + '|' + (toolListKind === 'par' && paramSpec ? JSON.stringify(paramSpec) + nameInput.value.trim() : ''); };
+    paramFormStateHook = function () { return toolListKind + '|' + (toolListKind === 'par' && paramSpec ? JSON.stringify(paramSpec) + nameInput.value.trim() : '') + '|' + swapInput.value.trim(); };
     const LS_KEY_TOOL_LIST_FILTER = 'cncsim.toolListFilter';
     toolListFilter = (function () { try { const o = JSON.parse(window.localStorage.getItem(LS_KEY_TOOL_LIST_FILTER) || 'null'); if (o && typeof o === 'object') return { par: !!o.par, dxf: !!o.dxf, len: String(o.len || ''), rad: String(o.rad || ''), name: String(o.name || '') }; } catch (e) {  } return { par: false, dxf: false, len: '', rad: '', name: '' }; })();
     const filterPop = mk('div', { id: 'toolListFilterPop', hidden: '', style: 'position:fixed;z-index:9500;background:#1f2a35;color:#e6edf3;border:1px solid #3a4a5a;border-radius:8px;padding:12px 14px;width:290px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:13px' });
@@ -29500,7 +29797,19 @@ Max Mustermann (Anschrift wie oben)`,
     profileSelect.addEventListener('contextmenu', e => { e.preventDefault(); listMenu.style.left = e.clientX + 'px'; listMenu.style.top = e.clientY + 'px'; listMenu.hidden = false; });
     el('toolListCtxNew').addEventListener('click', () => { listMenu.hidden = true; el('btnToolDxfProfileNew').click(); });
     document.addEventListener('mousedown', e => { if (!listMenu.hidden && !listMenu.contains(e.target)) listMenu.hidden = true; });
-    window.__toolList = { setKind: setToolListKind, spec: () => paramSpec, filter: () => toolListFilter, kind: () => toolListKind };
+    function toolHelpOpen() {
+      el('toolHelpDe').hidden = currentLang === 'en'; el('toolHelpEn').hidden = currentLang !== 'en';
+      el('toolHelpPanel').classList.add('open');
+      el('toolHelpDe').scrollTop = 0; el('toolHelpEn').scrollTop = 0;
+      setTimeout(() => el('btnToolHelpClose').focus(), 0);
+    }
+    function toolHelpClose() { el('toolHelpPanel').classList.remove('open'); }
+    el('toolListHelpBtn').addEventListener('click', e => { e.stopPropagation(); toolHelpOpen(); });
+    el('btnToolHelpClose').addEventListener('click', toolHelpClose);
+    el('toolHelpPanel').addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); toolHelpClose(); } });
+    el('toolHelpPanel').addEventListener('click', e => { if (e.target === el('toolHelpPanel')) toolHelpClose(); });
+    window.__toolHelp = { open: toolHelpOpen, close: toolHelpClose, isOpen: () => el('toolHelpPanel').classList.contains('open') };
+    window.__toolList = { setKind: setToolListKind, spec: () => paramSpec, filter: () => toolListFilter, kind: () => toolListKind, view3d: () => Object.assign({}, view3d), swapCheck: checkSwap };
 
     draw();
   })();
@@ -30247,7 +30556,7 @@ Max Mustermann (Anschrift wie oben)`,
     gridStepSizeWarning.hidden = true;
     checkLr('gizmoPos', gizmoPosPref); checkLr('infoPanelPos', infoPanelPosPref);
     { const r = document.querySelector('input[name="infoPanelShow"][value="' + infoPanelDefaultPref + '"]'); if (r) r.checked = true; }
-    const axesRadio = document.querySelector('input[name="axesVisible"][value="' + (axesVisible ? '1' : '0') + '"]');
+    const axesRadio = document.querySelector('input[name="axesVisible"][value="' + (axesShownNow() ? '1' : '0') + '"]');
     if (axesRadio) axesRadio.checked = true;
   }
   el('btnArea3dSettings').addEventListener('click', () => {
@@ -30267,7 +30576,11 @@ Max Mustermann (Anschrift wie oben)`,
     const checkedGrid = document.querySelector('input[name="gridVisible"]:checked');
     setGridVisible(checkedGrid ? checkedGrid.value === '1' : gridVisible);
     const checkedAxes = document.querySelector('input[name="axesVisible"]:checked');
-    if (checkedAxes && (checkedAxes.value === '1') !== axesVisible) setAxesVisible(checkedAxes.value === '1');
+    if (checkedAxes) {
+      const on = checkedAxes.value === '1';
+      if (objModel) { if (on !== objAxesOn) { objAxesOn = on; bakeParams = null; requestRender(); } }
+      else if (on !== axesVisible) setAxesVisible(on);
+    }
     const enteredStep = normalizeFeedScaleFactor(gridStepSizeInput.value, null);
     if (enteredStep === null) {
       gridStepSizeWarning.hidden = false;
@@ -33656,6 +33969,7 @@ Max Mustermann (Anschrift wie oben)`,
   colletAppearance = loadPersistedToolAppearance(LS_KEY_TOOL_APPEARANCE_COLLET);
   toolDxfProfiles = loadPersistedToolDxfProfiles();
   ensureStandardParamTools();
+  if (toolSwapLoadDupes.length) { persistToolDxfProfiles(toolDxfProfiles); showToolNameHint([], toolSwapHintTexts(null, toolSwapLoadDupes)); }
   useToolProfileShapes = loadPersistedUseToolProfileShapes();
   chuckDxfProfiles = loadPersistedChuckDxfProfiles();
   partProfiles = loadPersistedPartProfiles();
