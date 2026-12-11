@@ -1724,6 +1724,37 @@
   #machineTablePanel .settings-tabs { margin-bottom: 8px; }
   .mt-cup-grid { display: grid; grid-template-columns: 230px minmax(0, 1fr) 270px; gap: 16px; align-items: start; }
   
+  .mt-tbl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 2px 0 10px; }
+  .mt-tbl-row select { min-width: 220px; } .mt-tbl-row input { width: 200px; }
+  .mt-np-sec { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .mt-np-title { margin-bottom: 8px; }
+  .mt-np-grid { display: grid; grid-template-columns: minmax(0, 470px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .mt-np-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 0 4px; }
+  .mt-np-num { width: 64px; }
+  .mt-np-tab { border-collapse: collapse; font-size: 12.5px; }
+  .mt-np-tab th, .mt-np-tab td { border: 1px solid var(--border); padding: 2px 4px; text-align: left; }
+  .mt-np-tab th { background: var(--muted-soft); font-weight: 600; }
+  .mt-np-tab input, .mt-np-tab select { width: 72px; padding: 2px 4px; }
+  .mt-np-tab input.mt-np-wide { width: 230px; } .mt-np-tab select.mt-np-dir { width: 86px; } .mt-np-tab select.mt-np-own { width: 90px; }
+  .mt-np-tab input.invalid { outline: 2px solid #c62828; }
+  .mt-np-testout { font-size: 12px; }
+  .mt-np-testout.ok { color: #2e7d32; } .mt-np-testout.no { color: #b26a00; }
+  .mt-np-viewrow { display: flex; gap: 8px; align-items: flex-start; }
+  #mtNpView { border: 1px solid var(--border); border-radius: 8px; background: var(--panel, #fff); cursor: default; touch-action: none; max-width: 100%; }
+  #mtNpView.zoomed { cursor: grab; } #mtNpView.measuring { cursor: crosshair; }
+  .mt-setup-grid { grid-template-columns: 230px minmax(0, 1fr); }
+  .mt-setup-detect { color: #2e7d32; margin: -4px 0 6px; }
+  
+  #machineTablePanel .paste-card { max-height: 94vh; overflow-y: auto; }
+  #mtSetupForm .color-field-row { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: center; gap: 10px; }
+  .mt-tbl-row .filename-input { width: auto; padding: 4px 8px; }
+  .mt-np-line label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+  .mt-np-line .filename-input { width: auto; min-width: 0; padding: 3px 6px; font-size: 13px; }
+  .mt-np-line input.mt-np-num { width: 64px; }
+  .mt-np-tab .filename-input { width: 72px; min-width: 0; padding: 2px 4px; font-size: 12.5px; border-radius: 4px; }
+  .mt-np-tab .filename-input.mt-np-wide { width: 230px; } .mt-np-tab select.filename-input.mt-np-dir { width: 86px; } .mt-np-tab select.filename-input.mt-np-own { width: 90px; }
+  .mt-exp-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 12px; } .mt-exp-item { display: flex; gap: 8px; align-items: center; }
+  
   .mt-pin-info { font-size: 13px; line-height: 1.7; margin: 6px 0 10px; }
   .mt-pin-info b { font-weight: 600; }
   #mtPinTop { background: var(--panel-2); border-radius: 8px; }
@@ -3042,8 +3073,10 @@
 <div class="paste-panel" id="machineTablePanel">
   <div class="paste-card">
     <h3 data-i18n-en="Machine table &amp; vacuum cups">Maschinentisch &amp; Sauger</h3>
-    <div class="settings-tabs" role="tablist"><button class="settings-tab active" type="button" role="tab" id="mtTabTable" data-i18n-en="Machine table">Maschinentisch</button><button class="settings-tab" type="button" role="tab" id="mtTabCups" data-i18n-en="Vacuum cups">Sauger</button></div>
+    <div class="settings-tabs" role="tablist"><button class="settings-tab active" type="button" role="tab" id="mtTabTable" data-i18n-en="Machine table">Maschinentisch</button><button class="settings-tab" type="button" role="tab" id="mtTabCups" data-i18n-en="Vacuum cups">Sauger</button><button class="settings-tab" type="button" role="tab" id="mtTabSetup" data-i18n-en="Machine setup">Maschinensetup</button></div>
     <div id="mtPaneTable">
+      
+      <div class="mt-tbl-row" id="mtTblRow"><b data-i18n-en="Table">Tisch</b><select id="mtTblSel" class="filename-input"></select><input type="text" id="mtTblName" class="filename-input" spellcheck="false" title="Name des Tisches" data-i18n-en-title="Name of the table" data-i18n-de-title="Name des Tisches"><button class="btn ghost small" id="btnMtTblNew" type="button" data-i18n-en="New">Neu</button><button class="btn ghost small" id="btnMtTblCopy" type="button" data-i18n-en="Copy">Kopieren</button><button class="btn ghost small" id="btnMtTblDelete" type="button" data-i18n-en="Delete">Löschen</button></div>
       
       <div class="mt-set-head"><p class="panel-hint" data-i18n-en="Dimensions in mm. If the program contains &quot;TABLE SIZE&quot; (SCM &quot;; TABLE SIZE&quot;, HOMAG KM=&quot;TABLE SIZE&quot;), the table size from the program is used. Create, copy and delete consoles (with base) like the vacuum cups; which console applies is chosen in the vacuum cup assignment (preselected by machine type).">Maße in mm. Steht „TABLE SIZE“ im Programm (SCM „; TABLE SIZE“, HOMAG KM="TABLE SIZE"), gilt die Tischgröße aus dem Programm. Balken (mit Sockel) wie die Sauger anlegen, kopieren, löschen; welcher Balken gilt, wählt man in der Saugerzuordnung (Vorauswahl nach Maschinentyp).</p><button class="btn ghost small" id="btnMtSetDefaults" type="button" data-i18n-en="Defaults">Standardwerte</button></div>
       <div class="mt-set-grid"><div>
@@ -3065,6 +3098,30 @@
           <div class="mt-cup-save"><button class="btn ghost" id="btnMtBeamSave" type="button" data-i18n-en="Save console">Balken speichern</button><span class="mt-cup-msg" id="mtBeamMsg"></span></div>
         </div>
         <div class="mt-set-sketch"><svg id="mtSetSideTable" width="260" height="250" viewBox="0 0 260 250"></svg></div>
+      </div>
+      
+      <div class="mt-np-sec" id="mtNpSection">
+        <div class="mt-np-title"><b data-i18n-en="Zero points &amp; stops">Nullpunkte &amp; Anschläge</b> <span class="panel-hint" data-i18n-en="The program is placed with the corner of its raw part (without a raw part: of its paths) at the zero point found in the program; arrows = direction in which the program extends.">Das Programm wird mit der Ecke seines Rohteils (ohne Rohteil: seiner Bahnen) an den Nullpunkt gelegt, der im Programm erkannt wird; Pfeile = Richtung, in die das Programm wächst.</span></div>
+        <div class="mt-np-grid">
+          <div class="mt-np-left">
+            <div class="mt-np-line"><label><span data-i18n-en="X0/Y0">X0/Y0</span> <select id="mtNpOrigin" class="filename-input"><option value="fl" data-i18n-en="front left">vorne links</option><option value="rl" data-i18n-en="rear left (e.g. Biesse)">hinten links (z. B. Biesse)</option></select></label>
+              <label><span data-i18n-en="Number of zero points">Anzahl Nullpunkte</span> <input type="number" id="mtNpCount" class="filename-input mt-np-num" min="0" max="20" step="1"></label></div>
+            <table class="mt-np-tab"><thead><tr><th data-i18n-en="Name">Name</th><th>X</th><th>Y</th><th data-i18n-en="Direction">Richtung</th></tr></thead><tbody id="mtNpBody"></tbody></table>
+            <div class="mt-np-line"><label><span data-i18n-en="Number of stops">Anzahl Anschläge</span> <input type="number" id="mtStopCount" class="filename-input mt-np-num" min="0" max="40" step="1"></label>
+              <span class="panel-hint" data-i18n-en="Belongs to a zero point: X/Y relative to it, otherwise from X0/Y0. H = height above the console top.">Gehört zu einem Nullpunkt: X/Y relativ dazu, sonst ab X0/Y0. H = Höhe über der Balkenoberkante.</span></div>
+            <table class="mt-np-tab"><thead><tr><th>#</th><th data-i18n-en="Belongs to">gehört zu</th><th>X</th><th>Y</th><th>Ø</th><th>H</th></tr></thead><tbody id="mtStopBody"></tbody></table>
+            <div class="mt-np-line"><b data-i18n-en="Detection">Erkennung</b> <span class="panel-hint" data-i18n-en="Text in the program (&quot;*&quot; = any text, case ignored) → zero point; the first matching row applies, none matches → X0/Y0.">Text im Programm („*“ = beliebiger Text, Groß-/Kleinschreibung egal) → Nullpunkt; die erste passende Zeile gilt, keine passt → X0/Y0.</span></div>
+            <table class="mt-np-tab"><thead><tr><th data-i18n-en="Text in the program">Text im Programm</th><th data-i18n-en="→ Zero point">→ Nullpunkt</th><th></th></tr></thead><tbody id="mtRuleBody"></tbody></table>
+            <div class="mt-np-line"><button class="btn ghost small" id="btnMtRuleAdd" type="button" data-i18n-en="+ Row">+ Zeile</button>
+              <label><span data-i18n-en="Test">Test</span> <input type="text" id="mtRuleTest" class="filename-input" spellcheck="false" placeholder="N10 G0 G54 X0 Y0"></label><span class="mt-np-testout" id="mtRuleTestOut"></span></div>
+          </div>
+          <div class="mt-np-right">
+            <div class="mt-np-viewrow"><svg id="mtNpView" width="560" height="260" viewBox="0 0 560 260"></svg>
+              <div class="cup-assign-tools"><button type="button" class="cup-assign-tool" id="btnMtNpHome" title="Ganzen Tisch zeigen" data-i18n-en-title="Show whole table" data-i18n-de-title="Ganzen Tisch zeigen">⌂</button><button type="button" class="cup-assign-tool" id="btnMtNpMeasure" aria-pressed="false" title="Messen (Direkt, Abstand X, Abstand Y)" data-i18n-en-title="Measure (direct, distance X, distance Y)" data-i18n-de-title="Messen (Direkt, Abstand X, Abstand Y)">📏</button></div></div>
+            <p class="panel-hint" data-i18n-en="Mouse wheel = zoom, drag = pan (when zoomed), ⌂ = show whole table, 📏 = measure (snaps to zero points, stops, table corners, console edges and raw part corners)">Mausrad = zoomen, ziehen = verschieben (wenn gezoomt), ⌂ = ganzen Tisch zeigen, 📏 = messen (rastet ein auf Nullpunkte, Anschläge, Tischecken, Balkenkanten und Rohteilecken)</p>
+            <div class="cup-assign-measure" id="mtNpMeasureOut" hidden></div>
+          </div>
+        </div>
       </div>
       
       <div class="mt-cup-grid" id="mtPinGrid" style="display:none">
@@ -3102,10 +3159,36 @@
         <div class="mt-set-sketch"><div class="mt-sketch-tools"><span data-i18n-en="Measure (base and cup)">Messen (Sockel und Sauger)</span><button type="button" class="cup-assign-tool" id="btnMtMeasure" aria-pressed="false" title="Messen in der Draufsicht (Direkt, Abstand X, Abstand Y)" data-i18n-en-title="Measure in the top view (direct, distance X, distance Y)" data-i18n-de-title="Messen in der Draufsicht (Direkt, Abstand X, Abstand Y)">📏</button></div><svg id="mtSetTop" width="260" height="250" viewBox="0 0 260 250"></svg><svg id="mtSetSide" width="260" height="250" viewBox="0 0 260 250"></svg></div>
       </div>
     </div>
+    
+    <div id="mtPaneSetup" hidden>
+      <p class="panel-hint" data-i18n-en="A machine setup combines machine type, machine table, default vacuum cup set and tool table. When a program is loaded, the setup whose detection matches the program header is suggested (&quot;*&quot; = any text, case ignored); everything stays changeable in the prompt.">Ein Maschinensetup fasst Maschinentyp, Maschinentisch, Standard-Saugerset und Werkzeugtabelle zusammen. Beim Laden wird das Setup vorgeschlagen, dessen Erkennung im Programmkopf passt („*“ = beliebiger Text, Groß-/Kleinschreibung egal); in der Abfrage bleibt alles änderbar.</p>
+      <div class="mt-cup-grid mt-setup-grid">
+        <div><div class="mt-cup-list" id="mtSetupList"></div>
+          <div class="mt-cup-btns"><button class="btn ghost small" id="btnMtSetupNew" type="button" data-i18n-en="New">Neu</button><button class="btn ghost small" id="btnMtSetupCopy" type="button" data-i18n-en="Copy">Kopieren</button><button class="btn ghost small" id="btnMtSetupDelete" type="button" data-i18n-en="Delete">Löschen</button></div>
+          <div class="mt-cup-btns"><button class="btn ghost small" id="btnMtSetupExport" type="button" data-i18n-en="Export…">Exportieren…</button><button class="btn ghost small" id="btnMtSetupImport" type="button" data-i18n-en="Import…">Importieren…</button><input type="file" id="mtSetupImportFile" accept=".json,application/json" hidden></div></div>
+        <div class="mt-cup-form" id="mtSetupForm">
+          <div class="color-field-row"><span data-i18n-en="Name">Name</span><input type="text" id="mtSetupName" class="filename-input" spellcheck="false"></div>
+          <div class="color-field-row"><span><span data-i18n-en="Detection in the program header">Erkennung im Programmkopf</span><span class="uf-tag" data-i18n-en="e.g. *CLAUDE*">z. B. *CLAUDE*</span></span><input type="text" id="mtSetupPat" class="filename-input" spellcheck="false"></div>
+          <div class="color-field-row"><span data-i18n-en="Machine type">Maschinentyp</span><select id="mtSetupMt" class="filename-input"></select></div>
+          <div class="color-field-row"><span data-i18n-en="Machine table">Maschinentisch</span><select id="mtSetupTable" class="filename-input"></select></div>
+          <div class="color-field-row"><span data-i18n-en="Default vacuum cup set">Standard-Saugerset</span><select id="mtSetupCup" class="filename-input"></select></div>
+          <div class="color-field-row"><span data-i18n-en="Tool table">Werkzeugtabelle</span><select id="mtSetupTool" class="filename-input"></select></div>
+          <div class="panel-hint" id="mtSetupInfo"></div>
+        </div>
+      </div>
+    </div>
     <div class="paste-actions"><button class="btn ghost" id="btnMtSetCancel" type="button" data-i18n-en="Cancel">Abbrechen</button><button class="btn primary" id="btnMtSetOk" type="button">Ok</button></div>
   </div>
 </div>
 
+<div class="paste-panel" id="mtSetupExportPanel">
+  <div class="paste-card">
+    <h3 data-i18n-en="Export machine setups">Maschinensetups exportieren</h3>
+    <p class="panel-hint" data-i18n-en="Included per setup: machine table (zero points, stops, detection), vacuum cup set, tool table, machine type.">Mit dabei je Setup: Maschinentisch (Nullpunkte, Anschläge, Erkennung), Saugerset, Werkzeugtabelle, Maschinentyp.</p>
+    <div id="mtSetupExportList" class="mt-exp-list"></div>
+    <div class="paste-actions"><button class="btn ghost" id="btnMtSetupExportCancel" type="button" data-i18n-en="Cancel">Abbrechen</button><button class="btn primary" id="btnMtSetupExportOk" type="button" data-i18n-en="Export">Exportieren</button></div>
+  </div>
+</div>
 <div class="paste-panel" id="cupAssignPanel">
   <div class="paste-card">
     <h3 id="cupAssignTitle">Saugerzuordnung</h3>
@@ -3449,8 +3532,19 @@ IJMODE=absolute
   <div class="paste-card">
     <h3 data-i18n-en="Select machine type">Maschinentyp auswählen</h3>
     <p class="panel-hint" id="machineTypePromptFile"></p>
+    
+    <label class="tool-data-field" id="machineTypePromptSetupRow" hidden><span data-i18n-en="Machine setup">Maschinensetup</span>
+      <select id="machineTypePromptSetup" class="filename-input"></select>
+    </label>
+    <p class="panel-hint mt-setup-detect" id="machineTypePromptSetupHint" hidden></p>
     <label class="tool-data-field"><span data-i18n-en="Machine type">Maschinentyp</span>
       <select id="machineTypePromptSelect" class="filename-input"></select>
+    </label>
+    <label class="tool-data-field" id="machineTypePromptTableRow" hidden><span data-i18n-en="Machine table">Maschinentisch</span>
+      <select id="machineTypePromptTable" class="filename-input"></select>
+    </label>
+    <label class="tool-data-field" id="machineTypePromptCupRow" hidden><span data-i18n-en="Vacuum cup set">Saugerset</span>
+      <select id="machineTypePromptCup" class="filename-input"></select>
     </label>
     
     <label class="tool-data-field" id="machineTypePromptToolTableRow" hidden><span data-i18n-en="Tool table">Werkzeugtabelle</span>
@@ -9684,7 +9778,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 458;
+  const APP_RELEASE_NUMBER = 459;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9693,8 +9787,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '11.12.2026, 10:45 Uhr';
-  const APP_VERSION = '26.12.41';
+  const APP_RELEASE_TIMESTAMP = '11.12.2026, 15:25 Uhr';
+  const APP_VERSION = '26.12.42';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -13503,6 +13597,8 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       ? T('Erkannter Maschinentyp: ' + suggestion + '. Mit Ok wird der CNC-Code an diesen Maschinentyp angepasst.', 'Detected machine type: ' + suggestion + '. Ok adapts the CNC code to this machine type.')
       : T('Kein Maschinentyp erkannt - bitte auswählen. Mit Ok wird der CNC-Code an den gewählten Maschinentyp angepasst.', 'No machine type detected - please select one. Ok adapts the CNC code to the selected machine type.');
     fillToolTablePromptSelect(!finishedMtPending);
+    const setupHit = fillSetupPrompt(!finishedMtPending);
+    if (setupHit) el('machineTypePromptHint').textContent = T('Maschinensetup „' + setupHit.setup.name + '“ erkannt. Mit Ok werden Maschinentyp, Maschinentisch, Saugerset und Werkzeugtabelle übernommen.', 'Machine setup "' + setupHit.setup.name + '" detected. Ok applies machine type, machine table, vacuum cup set and tool table.');
     machineTypePromptPanel.classList.add('open');
     setTimeout(() => { if (machineTypePromptPanel.classList.contains('open')) machineTypePromptSelect.focus(); }, 0);
   }
@@ -13512,10 +13608,42 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (finishedMtPending) { const sc = finishedMtPending; finishedMtPending = null; sc.machineType = machineTypePromptSelect.value; sc.mtDetected = !!sc.mtSuggest && sc.mtSuggest === sc.machineType; finishedShow(sc, sc.programFilename); return; }
     if (rawProgramText == null) return;
     if (!el('machineTypePromptToolTableRow').hidden) setActiveToolTable(el('machineTypePromptToolTable').value);
+    if (!el('machineTypePromptSetupRow').hidden) setupPromptTake();
     machineTypeSelect.value = machineTypePromptSelect.value;
     applyActiveMachineType();
     setTimeout(() => loadWithPartAfterLoad(), 0);
   });
+  function fillSetupPrompt(show) {
+    const vis = !!show && mtSetups.length > 0, hint = el('machineTypePromptSetupHint');
+    ['machineTypePromptSetupRow', 'machineTypePromptTableRow', 'machineTypePromptCupRow'].forEach(id => { el(id).hidden = !vis; });
+    hint.hidden = true; hint.textContent = '';
+    if (!vis) return null;
+    el('machineTypePromptSetup').innerHTML = '<option value="">' + escapeHtml(T('– kein Setup –', '– no setup –')) + '</option>' + mtSetups.map(s => '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + '</option>').join('');
+    el('machineTypePromptTable').innerHTML = mtTables.map(t => '<option value="' + escapeHtml(t.id) + '">' + escapeHtml(t.name) + '</option>').join('');
+    el('machineTypePromptCup').innerHTML = cupSets.map(c => '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>').join('');
+    const d = typeof rawProgramText === 'string' ? mttSetupDetect(rawProgramText) : null;
+    el('machineTypePromptSetup').value = d ? d.setup.id : '';
+    setupPromptApply(d ? d.setup.id : '');
+    if (d) { hint.textContent = '✔ ' + T('erkannt im Kopf: ', 'detected in the header: ') + d.line; hint.hidden = false; }
+    return d;
+  }
+  function setupPromptApply(id) {
+    const s = mtSetups.find(q => q.id === id);
+    if (!s) { el('machineTypePromptTable').value = mtTableSel; el('machineTypePromptCup').value = 'std'; return; }
+    if (s.mt && Array.from(machineTypePromptSelect.options).some(o => o.value === s.mt)) machineTypePromptSelect.value = s.mt;
+    el('machineTypePromptTable').value = mtTableById(s.tableId) ? s.tableId : 'std';
+    el('machineTypePromptCup').value = cupSets.some(c => c.id === s.cupId) ? s.cupId : 'std';
+    if (!el('machineTypePromptToolTableRow').hidden) el('machineTypePromptToolTable').value = toolTableById(s.toolTableId) ? s.toolTableId : '';
+  }
+  function setupPromptTake() {
+    const sid = el('machineTypePromptSetup').value, tid = el('machineTypePromptTable').value, cid = el('machineTypePromptCup').value;
+    mtSetupProg = mtSetups.some(s => s.id === sid) ? sid : null;
+    mtTableProg = mtTableById(tid) && (mtSetupProg || tid !== mtTableSel) ? tid : null;
+    cupDefProg = cid && cid !== 'std' && cupSets.some(c => c.id === cid) ? cid : null;
+    mttNpCache = { text: null, key: '', r: null };
+    if (typeof mpBoxCache !== 'undefined') mpBoxCache = null;
+  }
+  el('machineTypePromptSetup').addEventListener('change', e => { setupPromptApply(e.target.value); el('machineTypePromptSetupHint').hidden = true; });
   el('btnMachineTypePromptCancel').addEventListener('click', () => {
     machineTypePromptPanel.classList.remove('open');
     if (finishedMtPending) { if (finishedMtPending.listMode) finishedList.items = []; finishedMtPending = null; return; }
@@ -13567,6 +13695,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     postRotDir = 'up';
     rawProgramFilename = filename;
     if (typeof gutMsgDone !== 'undefined' && gutMsgDone) gutMsgDone.clear();
+    if (typeof mtSetupProg !== 'undefined') { mtSetupProg = null; mtTableProg = null; cupDefProg = null; }
     if (typeof beamSelProg !== 'undefined') { beamSelProg = null; homagKennungFor = null; biesseAsk = null; if (el('biesseTablePanel')) el('biesseTablePanel').classList.remove('open'); }
     rawProgramFileSize = fileMeta && typeof fileMeta.size === 'number' ? fileMeta.size : null;
     rawProgramFileDate = fileMeta && typeof fileMeta.lastModified === 'number' ? new Date(fileMeta.lastModified) : null;
@@ -15437,6 +15566,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   })();
 
   const CHANGELOG_ENTRIES = [
+    { release: 459, version: '26.12.42', date: '11.12.2026', items: [
+      { de: 'Maschinensetups: Unter Einstellungen → Maschinentisch & Sauger → „Maschinensetup“ lassen sich Maschinentyp, Maschinentisch, Standard-Saugerset und Werkzeugtabelle zusammenfassen (Neu, Kopieren, Löschen, Export/Import). Beim Laden wird das Setup vorgeschlagen, dessen Erkennung im Programmkopf passt (z. B. *KUNDE*); Tisch, Saugerset und Werkzeugtabelle bleiben änderbar.',
+        en: 'Machine setups: under Settings → Machine table & vacuum cups → "Machine setup", machine type, machine table, default vacuum cup set and tool table can be combined (new, copy, delete, export/import). When loading, the setup whose detection matches the program header is suggested (e.g. *CUSTOMER*); table, vacuum cup set and tool table stay changeable.' },
+      { de: 'Maschinentische mit Namen und Nullpunkten: mehrere Nullpunkte je Tisch mit Richtung (auch X0/Y0 hinten links wie bei Biesse), Anschläge (Standard Ø 20, 150 mm über dem Balken) und Erkennung im Programm (z. B. *G0*G54* → G54). Das Programm wird mit der Rohteilecke an den erkannten Nullpunkt gelegt. Die Tischvorschau lässt sich zoomen, verschieben und vermessen.',
+        en: 'Named machine tables with zero points: several zero points per table with direction (also X0/Y0 rear left as on Biesse), stops (default Ø 20, 150 mm above the console) and detection in the program (e.g. *G0*G54* → G54). The program is placed with the raw part corner at the detected zero point. The table preview can be zoomed, panned and measured.' }
+    ] },
     { release: 458, version: '26.12.41', date: '11.12.2026', items: [
       { de: 'Biesse: Die Nullpunktverschiebung des Bauteils im Programmkopf (PXO/PYO, auch als Rechenausdruck) wird als Verschiebung im Bauteil-Dialog übernommen – das Bauteil liegt damit unter den Fräsbahnen.',
         en: 'Biesse: the part zero offset in the program header (PXO/PYO, also as an expression) is taken over as the offset in the part dialog – the part now lies under the tool paths.' }
@@ -24046,7 +24181,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function cupSetById(id) { return cupSets.find(c => c.id === id) || cupSets[0]; }
   function cupColor(id) { const i = cupSets.findIndex(c => c.id === id); return CUP_COLORS[(i < 0 ? 0 : i) % CUP_COLORS.length]; }
   var cupAssign = new Map();
-  function cupFor(bIdx, row) { return cupSetById(cupAssign.get(bIdx + ':' + row) || 'std'); }
+  function cupFor(bIdx, row) { return cupSetById(cupAssign.get(bIdx + ':' + row) || cupDefId()); }
   var cupRot = new Map(), cupRotWork = new Map();
   function cupRotFor(bIdx, row) { return cupRot.get(bIdx + ':' + row) || 0; }
   function cupPointPolyDist(x, y, P) {
@@ -24110,6 +24245,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function setMtSettings(o, persist) {
     mtSet = normMtSettings(o);
     if (persist) { try { window.localStorage.setItem(MT_LS_KEY, JSON.stringify(mtSet)); } catch (e) {  } }
+    if (persist && typeof mtTables !== 'undefined' && mtTables) { const t = mtTableById(mtTableSel); if (t && (t.tX !== mtSet.tX || t.tY !== mtSet.tY)) { t.tX = mtSet.tX; t.tY = mtSet.tY; saveMtTables(); } }
     updateTablePlaneSizeHint(); mtApplyChange();
   }
   const MT_SKETCH_CUP_OPACITY = 0.35;
@@ -24242,8 +24378,10 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   }
   function showMtTab(t) {
     mtTab = t;
-    ['table', 'cups'].forEach(x => { el(x === 'table' ? 'mtTabTable' : 'mtTabCups').classList.toggle('active', x === t); el(x === 'table' ? 'mtPaneTable' : 'mtPaneCups').hidden = x !== t; });
+    [['table', 'mtTabTable', 'mtPaneTable'], ['cups', 'mtTabCups', 'mtPaneCups'], ['setup', 'mtTabSetup', 'mtPaneSetup']].forEach(x => { el(x[1]).classList.toggle('active', x[0] === t); el(x[2]).hidden = x[0] !== t; });
     mtRefresh();
+    if (t === 'setup' && typeof msuRender === 'function') msuRender();
+    if (t === 'table' && typeof mttDrawView === 'function') mttDrawView();
   }
   function renderCupList() {
     const L = el('mtCupList'); L.textContent = '';
@@ -24393,6 +24531,473 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     Array.from(cupAssign.keys()).forEach(k => { if (cupAssign.get(k) === c.id) cupAssign.delete(k); });
     saveCupSets(); cupSel = 'std'; renderCupList(); fillCupForm(); mtApplyChange(); renderCupAssignIfOpen();
   }
+  var MTT_LS_KEY = 'cncsim.machineTables', MTT_SEL_KEY = 'cncsim.machineTableSel', MSU_LS_KEY = 'cncsim.machineSetups';
+  var MTT_DIRS = ['++', '+-', '-+', '--'], MTT_STOP_DEF = { d: 20, h: 150 };
+  function mttId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function mttN(v, d) { const n = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(',', '.').trim()); return isFinite(n) ? n : d; }
+  function mttValidId(id) { return typeof id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(id); }
+  function normMtTable(t) {
+    if (!t || typeof t !== 'object') return null;
+    const name = String(t.name == null ? '' : t.name).trim().slice(0, 60); if (!name) return null;
+    const tX = mttN(t.tX, MT_DEFAULTS.tX), tY = mttN(t.tY, MT_DEFAULTS.tY);
+    const o = { id: mttValidId(t.id) ? t.id : mttId('t'), name, tX: tX > 0 ? tX : MT_DEFAULTS.tX, tY: tY > 0 ? tY : MT_DEFAULTS.tY, origin: t.origin === 'rl' ? 'rl' : 'fl', nps: [], stops: [], rules: [] };
+    (Array.isArray(t.nps) ? t.nps : []).slice(0, 20).forEach(n => {
+      if (!n || typeof n !== 'object') return;
+      const nm = String(n.name == null ? '' : n.name).trim().slice(0, 30);
+      if (!nm || o.nps.some(q => q.name.toLowerCase() === nm.toLowerCase())) return;
+      o.nps.push({ name: nm, x: mttN(n.x, 0), y: mttN(n.y, 0), dir: MTT_DIRS.indexOf(n.dir) >= 0 ? n.dir : '++' });
+    });
+    (Array.isArray(t.stops) ? t.stops : []).slice(0, 40).forEach(s => {
+      if (!s || typeof s !== 'object') return;
+      const d = mttN(s.d, MTT_STOP_DEF.d), h = mttN(s.h, MTT_STOP_DEF.h), np = String(s.np == null ? '' : s.np);
+      o.stops.push({ np: o.nps.some(q => q.name === np) ? np : '', x: mttN(s.x, 0), y: mttN(s.y, 0), d: d > 0 ? d : MTT_STOP_DEF.d, h: h > 0 ? h : MTT_STOP_DEF.h });
+    });
+    (Array.isArray(t.rules) ? t.rules : []).slice(0, 50).forEach(r => {
+      if (!r || typeof r !== 'object') return;
+      const pat = String(r.pat == null ? '' : r.pat).trim().slice(0, 200), np = String(r.np == null ? '' : r.np);
+      if (pat && o.nps.some(q => q.name === np)) o.rules.push({ pat, np });
+    });
+    return o;
+  }
+  function normMtTables(arr) {
+    const out = [], ids = new Set();
+    (Array.isArray(arr) ? arr : []).forEach(t => { const o = normMtTable(t); if (!o || ids.has(o.id)) return; ids.add(o.id); out.push(o); });
+    let std = out.find(t => t.id === 'std');
+    if (!std) { std = normMtTable({ id: 'std', name: 'Standard', tX: mtSet.tX, tY: mtSet.tY }); out.unshift(std); }
+    else if (out[0] !== std) { out.splice(out.indexOf(std), 1); out.unshift(std); }
+    return out;
+  }
+  var mtTables = normMtTables((() => { try { return JSON.parse(window.localStorage.getItem(MTT_LS_KEY) || 'null'); } catch (e) { return null; } })());
+  var mtTableSel = (() => { try { return window.localStorage.getItem(MTT_SEL_KEY) || 'std'; } catch (e) { return 'std'; } })();
+  if (!mtTables.some(t => t.id === mtTableSel)) mtTableSel = 'std';
+  (() => { const t = mtTables.find(q => q.id === mtTableSel); mtSet.tX = t.tX; mtSet.tY = t.tY; })();
+  function saveMtTables() { try { window.localStorage.setItem(MTT_LS_KEY, JSON.stringify(mtTables)); window.localStorage.setItem(MTT_SEL_KEY, mtTableSel); } catch (e) {  } }
+  function mtTableById(id, list) { return (list || mtTables).find(t => t.id === id) || null; }
+  function normSetup(s) {
+    if (!s || typeof s !== 'object') return null;
+    const name = String(s.name == null ? '' : s.name).trim().slice(0, 60); if (!name) return null;
+    const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+    return { id: mttValidId(s.id) ? s.id : mttId('s'), name, pat: str(s.pat, 200), mt: str(s.mt, 120), tableId: str(s.tableId, 40) || 'std', cupId: str(s.cupId, 40) || 'std', toolTableId: str(s.toolTableId, 80) };
+  }
+  function normSetups(arr) {
+    const out = [], ids = new Set();
+    (Array.isArray(arr) ? arr : []).forEach(s => { const o = normSetup(s); if (!o || ids.has(o.id)) return; ids.add(o.id); out.push(o); });
+    return out;
+  }
+  var mtSetups = normSetups((() => { try { return JSON.parse(window.localStorage.getItem(MSU_LS_KEY) || 'null'); } catch (e) { return null; } })());
+  function saveMtSetups() { try { window.localStorage.setItem(MSU_LS_KEY, JSON.stringify(mtSetups)); } catch (e) {  } }
+  var mtSetupProg = null, mtTableProg = null, cupDefProg = null;
+  function cupDefId() { return cupDefProg && cupSets.some(c => c.id === cupDefProg) ? cupDefProg : 'std'; }
+  function mtTableEff() { return mtTableById(mtTableProg) || mtTableById(mtTableSel) || mtTables[0]; }
+  function mtTableForced() { return !!(mtSetupProg || (mtTableProg && mtTableById(mtTableProg))); }
+  function mttLineKey(l) { return String(l == null ? '' : l).replace(/^\s*N\d+\s*/i, '').trim(); }
+  function mttPatRe(pat) {
+    const t = String(pat == null ? '' : pat).trim(); if (!t) return null;
+    try { return new RegExp('^' + t.split('*').map(x => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$', 'i'); } catch (e) { return null; }
+  }
+  function mttHeaderLines(text) {
+    const L = String(text == null ? '' : text).split(/\r?\n/, 2000), out = [];
+    for (let i = 0; i < L.length && out.length < 300; i++) {
+      const k = mttLineKey(L[i]);
+      if (/(?:^|[\s:])G0?[123](?![0-9.])/i.test(k) && /[XYZ]\s*=?\s*-?\.?\d/i.test(k.replace(/[;(].*$/, ''))) break;
+      out.push(L[i]);
+    }
+    return out;
+  }
+  function mttSetupDetect(text) {
+    if (!mtSetups.length || typeof text !== 'string') return null;
+    const H = mttHeaderLines(text);
+    for (const s of mtSetups) {
+      const re = mttPatRe(s.pat); if (!re) continue;
+      const l = H.find(x => re.test(mttLineKey(x)));
+      if (l != null) return { setup: s, line: String(l).trim() };
+    }
+    return null;
+  }
+  var mttNpCache = { text: null, key: '', r: null };
+  function mttNpDetect(text, T) {
+    if (!T || !T.rules.length || typeof text !== 'string') return null;
+    const key = T.id + '|' + JSON.stringify(T.rules) + '|' + T.nps.map(n => n.name).join('\u0001');
+    if (mttNpCache.text === text && mttNpCache.key === key) return mttNpCache.r;
+    const L = text.split(/\r?\n/), rs = T.rules.map(r => ({ r, re: mttPatRe(r.pat) })).filter(q => q.re && T.nps.some(n => n.name === q.r.np));
+    let hit = null;
+    outer: for (const q of rs) for (let i = 0; i < L.length; i++) if (q.re.test(mttLineKey(L[i]))) { hit = { np: q.r.np, pat: q.r.pat, line: i + 1, text: L[i].trim() }; break outer; }
+    mttNpCache = { text, key, r: hit };
+    return hit;
+  }
+  function mttWorldY(T, y) { return T.origin === 'rl' ? T.tY - Math.abs(y) : y; }
+  function mttNpWorld(T, n) { return { x: n.x, y: mttWorldY(T, n.y) }; }
+  function mttStopWorld(T, s) {
+    const n = s.np ? T.nps.find(q => q.name === s.np) : null;
+    if (n) { const w = mttNpWorld(T, n); return { x: w.x + s.x, y: w.y + s.y }; }
+    return { x: s.x, y: mttWorldY(T, s.y) };
+  }
+  var mttPathBoxCache = { ref: null, n: -1, b: null };
+  function mttAnchorBox() {
+    try {
+      if (typeof tablePartAvailable === 'function' && tablePartAvailable()) {
+        const b = boundsOf(dxfKonturLoop.map(q => dxfTransformPoint({ x: q.x, y: q.y, z: q.z || 0 })));
+        if (b) return { minx: b.minx, maxx: b.maxx, miny: b.miny, maxy: b.maxy, part: true };
+      }
+      if (dxfGeometry && dxfGeometry.strokes && dxfGeometry.strokes.length) {
+        const P = []; dxfGeometry.strokes.forEach(s => s.points.forEach(p => P.push(dxfTransformPoint(p))));
+        const b = boundsOf(P); if (b) return { minx: b.minx, maxx: b.maxx, miny: b.miny, maxy: b.maxy, part: true };
+      }
+    } catch (e) {  }
+    const pts = typeof points !== 'undefined' && Array.isArray(points) ? points : [];
+    if (mttPathBoxCache.ref !== pts || mttPathBoxCache.n !== pts.length) {
+      let b = null;
+      pts.forEach(p => { if (!p || p.rapid || !isFinite(p.x) || !isFinite(p.y)) return; if (!b) b = { minx: p.x, maxx: p.x, miny: p.y, maxy: p.y }; else { b.minx = Math.min(b.minx, p.x); b.maxx = Math.max(b.maxx, p.x); b.miny = Math.min(b.miny, p.y); b.maxy = Math.max(b.maxy, p.y); } });
+      mttPathBoxCache = { ref: pts, n: pts.length, b };
+    }
+    return mttPathBoxCache.b ? Object.assign({ part: false }, mttPathBoxCache.b) : null;
+  }
+  function mttPlaceFor(T) {
+    if (!T || typeof rawProgramText !== 'string') return null;
+    const hit = mttNpDetect(rawProgramText, T); if (!hit) return null;
+    const n = T.nps.find(q => q.name === hit.np), box = mttAnchorBox(); if (!n || !box) return null;
+    const w = mttNpWorld(T, n), cx = n.dir[0] === '-' ? box.maxx : box.minx, cy = n.dir[1] === '-' ? box.maxy : box.miny;
+    return { np: n.name, hit, x0: cx - w.x, y0: cy - w.y, box, corner: { x: cx, y: cy } };
+  }
+  function mttPlace() { return machineTable ? mttPlaceFor(mtTableEff()) : null; }
+  window.__mtNp = { place: () => mttPlace(), detect: t => mttNpDetect(typeof t === 'string' ? t : rawProgramText, mtTableEff()), header: t => mttHeaderLines(t), setupDetect: t => { const d = mttSetupDetect(t); return d ? { id: d.setup.id, name: d.setup.name, line: d.line } : null; } };
+  function mttStopBoxes(boxes) {
+    const T = mtTableEff(); if (!T.stops.length || !boxes || !boxes.length || boxes[0].kind !== 'plate') return [];
+    const zb = boxes[0].z0, beam = boxes.find(b => b.kind === 'beam'), zt = beam ? beam.z1 : zb + mtSet.beamZ, X0 = mtTableX0(), Y0 = mtTableY0();
+    return T.stops.map((s, i) => { const w = mttStopWorld(T, s), cx = X0 + w.x, cy = Y0 + w.y, r = s.d / 2;
+      return { kind: 'stop', beam: 'A', cup: i + 1, x0: cx - r, x1: cx + r, y0: cy - r, y1: cy + r, z0: zb, z1: zt + s.h, color: '#9aa3ad', round: { cx, cy, r } }; });
+  }
+  var mttWork = null, mttSelWork = 'std', msuWork = null, msuSel = null;
+  var mttView = { z: 1, cx: null, cy: null }, mttMeas = { on: false, a: null, b: null, hover: null }, mttGeo = null;
+  function mttClone(o) { return JSON.parse(JSON.stringify(o)); }
+  function mttCur() { return mtTableById(mttSelWork, mttWork) || mttWork[0]; }
+  function mttUniqueName(base, list, exceptId) {
+    const taken = n => list.some(t => t.id !== exceptId && t.name.toLowerCase() === n.toLowerCase());
+    if (!taken(base)) return base;
+    for (let i = 2; ; i++) if (!taken(base + ' (' + i + ')')) return base + ' (' + i + ')';
+  }
+  function mttDialogOpen() {
+    mttWork = mttClone(mtTables); mttSelWork = mtTableSel; msuWork = mttClone(mtSetups); msuSel = msuWork.length ? msuWork[0].id : null;
+    mttView = { z: 1, cx: null, cy: null }; mttMeas = { on: false, a: null, b: null, hover: null };
+    mttFillTableSelect(); mttRenderNp(); msuRender();
+  }
+  function mttFillTableSelect() {
+    const sel = el('mtTblSel'); if (!sel || !mttWork) return;
+    sel.innerHTML = mttWork.map(t => '<option value="' + escapeHtml(t.id) + '">' + escapeHtml(t.name) + (t.id === 'std' ? ' 🔒' : '') + '</option>').join('');
+    sel.value = mttSelWork;
+    el('mtTblName').value = mttCur().name;
+    el('btnMtTblDelete').disabled = mttSelWork === 'std';
+  }
+  function mttStoreXY() {
+    if (!mttWork || mtKind === 'pin') return;
+    const t = mttCur(), x = mttN(el('mtSetTX').value, NaN), y = mttN(el('mtSetTY').value, NaN);
+    if (x > 0) t.tX = x; if (y > 0) t.tY = y;
+  }
+  function mttSelectTable(id) {
+    if (!mttWork || !mtTableById(id, mttWork)) return;
+    mttStoreXY(); mttSelWork = id;
+    const t = mttCur(); el('mtSetTX').value = String(t.tX); el('mtSetTY').value = String(t.tY);
+    mttView = { z: 1, cx: null, cy: null }; mttMeas.a = mttMeas.b = mttMeas.hover = null;
+    mttFillTableSelect(); mtRefresh(); mttRenderNp();
+  }
+  function mttAddTable(copy) {
+    mttStoreXY();
+    const src = mttCur(), t = copy ? Object.assign(mttClone(src), { id: mttId('t'), name: mttUniqueName(src.name + T(' (Kopie)', ' (copy)'), mttWork) })
+      : normMtTable({ id: mttId('t'), name: mttUniqueName(T('Neuer Tisch', 'New table'), mttWork), tX: src.tX, tY: src.tY });
+    mttWork.push(t); mttSelectTable(t.id);
+    setTimeout(() => { try { el('mtTblName').focus(); el('mtTblName').select(); } catch (e) {  } }, 0);
+  }
+  function mttDeleteTable() {
+    const t = mttCur(); if (t.id === 'std') return;
+    if (!confirm(T('Tisch „' + t.name + '“ löschen? Maschinensetups mit diesem Tisch nehmen danach „Standard“.', 'Delete table "' + t.name + '"? Machine setups with this table then use "Standard".'))) return;
+    mttWork = mttWork.filter(q => q.id !== t.id);
+    (msuWork || []).forEach(s => { if (s.tableId === t.id) s.tableId = 'std'; });
+    mttSelWork = 'std'; mttSelectTable('std'); msuRender();
+  }
+  function mttNextNpName(T) { const taken = n => T.nps.some(q => q.name.toLowerCase() === n.toLowerCase()); for (let i = 54; i < 100; i++) if (!taken('G' + i)) return 'G' + i; for (let i = 1; ; i++) if (!taken('NP' + i)) return 'NP' + i; }
+  function mttSetNpCount(n) {
+    const T0 = mttCur(); n = Math.max(0, Math.min(20, Math.round(mttN(n, 0))));
+    while (T0.nps.length < n) { const last = T0.nps[T0.nps.length - 1]; T0.nps.push({ name: mttNextNpName(T0), x: last ? last.x + 1000 : 20, y: last ? last.y : 20, dir: last ? last.dir : (T0.origin === 'rl' ? '+-' : '++') }); }
+    if (T0.nps.length > n) { const gone = new Set(T0.nps.slice(n).map(q => q.name)); T0.nps = T0.nps.slice(0, n); T0.stops.forEach(s => { if (gone.has(s.np)) s.np = ''; }); T0.rules.forEach(r => { if (gone.has(r.np)) r.np = ''; }); }
+    mttRenderNp();
+  }
+  function mttSetStopCount(n) {
+    const T0 = mttCur(); n = Math.max(0, Math.min(40, Math.round(mttN(n, 0))));
+    while (T0.stops.length < n) { const np = T0.nps[0]; T0.stops.push({ np: np ? np.name : '', x: np ? -10 : 0, y: np ? (T0.stops.length ? 300 : -10) : 0, d: MTT_STOP_DEF.d, h: MTT_STOP_DEF.h }); }
+    T0.stops = T0.stops.slice(0, n);
+    mttRenderNp();
+  }
+  function mttNpOptions(cur, free) { const T0 = mttCur(); return (free ? '<option value="">' + escapeHtml(T('– frei –', '– free –')) + '</option>' : (cur ? '' : '<option value="">–</option>')) + T0.nps.map(n => '<option value="' + escapeHtml(n.name) + '"' + (n.name === cur ? ' selected' : '') + '>' + escapeHtml(n.name) + '</option>').join(''); }
+  function mttNumCell(val, attrs) { return '<td><input type="text" class="filename-input" inputmode="decimal" spellcheck="false" value="' + escapeHtml(String(val).replace('.', currentLang === 'en' ? '.' : ',')) + '" ' + attrs + '></td>'; }
+  function mttRenderNp() {
+    if (!mttWork) return;
+    const T0 = mttCur(), pin = mtKind === 'pin';
+    el('mtTblRow').style.display = pin ? 'none' : ''; el('mtNpSection').style.display = pin ? 'none' : '';
+    if (pin) return;
+    el('mtNpOrigin').value = T0.origin; el('mtNpCount').value = String(T0.nps.length); el('mtStopCount').value = String(T0.stops.length);
+    const dirs = MTT_DIRS.map(d => '<option value="' + d + '">X' + d[0] + ' / Y' + (d[1] === '+' ? '+' : '−') + '</option>').join('');
+    el('mtNpBody').innerHTML = T0.nps.map((n, i) => '<tr data-i="' + i + '"><td><input type="text" class="filename-input" spellcheck="false" data-f="name" value="' + escapeHtml(n.name) + '"></td>'
+      + mttNumCell(n.x, 'data-f="x"') + mttNumCell(n.y, 'data-f="y"') + '<td><select class="filename-input mt-np-dir" data-f="dir">' + dirs.replace('value="' + n.dir + '"', 'value="' + n.dir + '" selected') + '</select></td></tr>').join('');
+    el('mtStopBody').innerHTML = T0.stops.map((s, i) => '<tr data-i="' + i + '"><td>' + (i + 1) + '</td><td><select class="filename-input mt-np-own" data-f="np">' + mttNpOptions(s.np, true) + '</select></td>'
+      + mttNumCell(s.x, 'data-f="x"') + mttNumCell(s.y, 'data-f="y"') + mttNumCell(s.d, 'data-f="d"') + mttNumCell(s.h, 'data-f="h"') + '</tr>').join('');
+    el('mtRuleBody').innerHTML = T0.rules.map((r, i) => '<tr data-i="' + i + '"><td><input type="text" class="filename-input mt-np-wide" spellcheck="false" data-f="pat" value="' + escapeHtml(r.pat) + '"></td>'
+      + '<td><select class="filename-input mt-np-own" data-f="np">' + mttNpOptions(r.np, false) + '</select></td><td><button type="button" class="btn ghost small" data-del="1" title="' + escapeHtml(T('Zeile löschen', 'Delete row')) + '">✕</button></td></tr>').join('');
+    mttRuleTest(); mttDrawView();
+  }
+  function mttRuleTest() {
+    const out = el('mtRuleTestOut'), txt = el('mtRuleTest').value; out.className = 'mt-np-testout'; out.textContent = '';
+    if (!mttWork || !txt.trim()) return;
+    const T0 = mttCur(), k = mttLineKey(txt), i = T0.rules.findIndex(r => { const re = mttPatRe(r.pat); return re && r.np && re.test(k); });
+    if (i >= 0) { out.classList.add('ok'); out.textContent = '✔ ' + T('passt auf Zeile ' + (i + 1) + ' → ' + T0.rules[i].np, 'matches row ' + (i + 1) + ' → ' + T0.rules[i].np); }
+    else { out.classList.add('no'); out.textContent = T('keine Zeile passt → X0/Y0', 'no row matches → X0/Y0'); }
+  }
+  function mttTableInput(e) {
+    const inp = e.target, tr = inp.closest('tr'), f = inp.dataset.f; if (!tr || !f || !mttWork) return;
+    const T0 = mttCur(), i = +tr.dataset.i, body = tr.parentNode.id;
+    if (body === 'mtNpBody') {
+      const n = T0.nps[i]; if (!n) return;
+      if (f === 'name') {
+        const nm = inp.value.trim().slice(0, 30), bad = !nm || T0.nps.some((q, j) => j !== i && q.name.toLowerCase() === nm.toLowerCase());
+        inp.classList.toggle('invalid', bad); if (bad) return;
+        const old = n.name; n.name = nm; T0.stops.forEach(s => { if (s.np === old) s.np = nm; }); T0.rules.forEach(r => { if (r.np === old) r.np = nm; });
+        el('mtStopBody').querySelectorAll('select').forEach((s, j) => { s.innerHTML = mttNpOptions(T0.stops[j].np, true); });
+        el('mtRuleBody').querySelectorAll('select').forEach((s, j) => { s.innerHTML = mttNpOptions(T0.rules[j].np, false); });
+      } else if (f === 'dir') n.dir = MTT_DIRS.indexOf(inp.value) >= 0 ? inp.value : '++';
+      else { const v = mttN(inp.value, NaN); inp.classList.toggle('invalid', !isFinite(v)); if (isFinite(v)) n[f] = v; }
+    } else if (body === 'mtStopBody') {
+      const s = T0.stops[i]; if (!s) return;
+      if (f === 'np') s.np = inp.value;
+      else { const v = mttN(inp.value, NaN), bad = !isFinite(v) || ((f === 'd' || f === 'h') && !(v > 0)); inp.classList.toggle('invalid', bad); if (!bad) s[f] = v; }
+    } else if (body === 'mtRuleBody') {
+      const r = T0.rules[i]; if (!r) return;
+      if (f === 'pat') r.pat = inp.value; else if (f === 'np') r.np = inp.value;
+      mttRuleTest();
+    }
+    mttDrawView();
+  }
+  function mttViewItems() {
+    const T0 = mttCur(), it = { T: T0, beams: [], box: null, place: null };
+    if (machineTable && rawProgramText != null && T0.id === mtTableEff().id) {
+      const P = mttPlaceFor(T0), x0 = P ? P.x0 : (mttPlace() ? 0 : mtTableX0()), y0 = P ? P.y0 : 0;
+      mtSyncBeam();
+      it.beams = (machineTable.beams || []).map(b => ({ n: b.n, x0: b.x - mtSet.beamX / 2 - x0, x1: b.x + mtSet.beamX / 2 - x0 }));
+      const bx = mttAnchorBox(); if (bx) it.box = { minx: bx.minx - x0, maxx: bx.maxx - x0, miny: bx.miny - y0, maxy: bx.maxy - y0, part: bx.part };
+      it.place = P;
+    }
+    return it;
+  }
+  function mttSnapPoints(it) {
+    const out = [], T0 = it.T, add = (x, y, what) => out.push({ x, y, what });
+    [[0, 0], [T0.tX, 0], [T0.tX, T0.tY], [0, T0.tY]].forEach(q => add(q[0], q[1], T('Tischecke', 'Table corner')));
+    T0.nps.forEach(n => { const w = mttNpWorld(T0, n); add(w.x, w.y, T('Nullpunkt ', 'Zero point ') + n.name); });
+    T0.stops.forEach((s, i) => { const w = mttStopWorld(T0, s); add(w.x, w.y, T('Anschlag ', 'Stop ') + 'A' + (i + 1)); });
+    it.beams.forEach(b => [b.x0, b.x1].forEach(x => { add(x, 0, T('Balkenkante PB', 'Console edge PB') + b.n); add(x, T0.tY, T('Balkenkante PB', 'Console edge PB') + b.n); }));
+    if (it.box) { const b = it.box; [[b.minx, b.miny], [b.maxx, b.miny], [b.maxx, b.maxy], [b.minx, b.maxy]].forEach(q => add(q[0], q[1], T('Rohteilecke', 'Raw part corner'))); }
+    return out;
+  }
+  function mttDrawView() {
+    const svg = el('mtNpView'); if (!svg || !mttWork || mtKind === 'pin') return;
+    const it = mttViewItems(), T0 = it.T, W = 560, H = 260, pad = 34;
+    let minx = 0, maxx = T0.tX, miny = 0, maxy = T0.tY;
+    const ext = (x, y) => { minx = Math.min(minx, x); maxx = Math.max(maxx, x); miny = Math.min(miny, y); maxy = Math.max(maxy, y); };
+    T0.nps.forEach(n => { const w = mttNpWorld(T0, n); ext(w.x, w.y); });
+    T0.stops.forEach(s => { const w = mttStopWorld(T0, s); ext(w.x, w.y); });
+    if (it.box) { ext(it.box.minx, it.box.miny); ext(it.box.maxx, it.box.maxy); }
+    it.beams.forEach(b => { ext(b.x0, 0); ext(b.x1, 0); });
+    const s0 = Math.min((W - 2 * pad) / (maxx - minx || 1), (H - 2 * pad) / (maxy - miny || 1)), s = s0 * mttView.z;
+    const cx = mttView.cx != null ? mttView.cx : (minx + maxx) / 2, cy = mttView.cy != null ? mttView.cy : (miny + maxy) / 2;
+    const X = x => W / 2 + (x - cx) * s, Y = y => H / 2 - (y - cy) * s, f1 = v => v.toFixed(1);
+    mttGeo = { X, Y, s, cx, cy, W, H, it, snap: mttSnapPoints(it) };
+    let g = '<defs><marker id="mtNpArrX" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#c62828"/></marker><marker id="mtNpArrY" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#2e7d32"/></marker></defs>';
+    g += '<rect x="' + f1(X(0)) + '" y="' + f1(Y(T0.tY)) + '" width="' + f1(T0.tX * s) + '" height="' + f1(T0.tY * s) + '" fill="#7d8796" fill-opacity="0.3" stroke="#556070"/>';
+    it.beams.forEach(b => { g += '<rect x="' + f1(X(b.x0)) + '" y="' + f1(Y(T0.tY)) + '" width="' + f1(Math.max(1, (b.x1 - b.x0) * s)) + '" height="' + f1(T0.tY * s) + '" fill="#464e5c" fill-opacity="0.55"/>'; });
+    if (it.box) g += '<rect data-raw="1" x="' + f1(X(it.box.minx)) + '" y="' + f1(Y(it.box.maxy)) + '" width="' + f1((it.box.maxx - it.box.minx) * s) + '" height="' + f1((it.box.maxy - it.box.miny) * s) + '" fill="#f6d365" fill-opacity="0.55" stroke="#9a6b00"/>';
+    const o = T0.origin === 'rl' ? { x: X(0), y: Y(T0.tY) } : { x: X(0), y: Y(0) };
+    g += '<circle cx="' + f1(o.x) + '" cy="' + f1(o.y) + '" r="4" fill="#111"/><text x="' + f1(o.x - 6) + '" y="' + f1(o.y + (T0.origin === 'rl' ? -6 : 15)) + '" font-size="11" font-weight="700" text-anchor="end" fill="currentColor">X0/Y0</text>';
+    g += '<text x="' + f1(X((T0.tX) / 2)) + '" y="' + f1(Y(0) + 15) + '" font-size="10" text-anchor="middle" fill="currentColor" opacity="0.6">' + escapeHtml(T('vorne', 'front')) + '</text>';
+    T0.stops.forEach((st, i) => { const w = mttStopWorld(T0, st); g += '<circle data-stop="' + (i + 1) + '" cx="' + f1(X(w.x)) + '" cy="' + f1(Y(w.y)) + '" r="' + f1(Math.max(3, st.d / 2 * s)) + '" fill="#2b3440" stroke="#fff" stroke-width="1"/><text x="' + f1(X(w.x) + 6) + '" y="' + f1(Y(w.y) - 5) + '" font-size="10" fill="currentColor">A' + (i + 1) + '</text>'; });
+    const act = it.place ? it.place.np : null;
+    T0.nps.forEach(n => {
+      const w = mttNpWorld(T0, n), px = X(w.x), py = Y(w.y), sx = n.dir[0] === '-' ? -1 : 1, sy = n.dir[1] === '-' ? -1 : 1;
+      g += '<line x1="' + f1(px) + '" y1="' + f1(py) + '" x2="' + f1(px + sx * 42) + '" y2="' + f1(py) + '" stroke="#c62828" stroke-width="2.5" marker-end="url(#mtNpArrX)"/>'
+        + '<line x1="' + f1(px) + '" y1="' + f1(py) + '" x2="' + f1(px) + '" y2="' + f1(py - sy * 32) + '" stroke="#2e7d32" stroke-width="2.5" marker-end="url(#mtNpArrY)"/>'
+        + '<circle data-np="' + escapeHtml(n.name) + '" cx="' + f1(px) + '" cy="' + f1(py) + '" r="' + (act === n.name ? 6 : 5) + '" fill="#c62828" stroke="' + (act === n.name ? '#000' : '#fff') + '" stroke-width="1.5"/>'
+        + '<text x="' + f1(px + (sx < 0 ? -6 : 6)) + '" y="' + f1(py + (sy < 0 ? -7 : 15)) + '" font-size="11" font-weight="700" fill="#c62828" text-anchor="' + (sx < 0 ? 'end' : 'start') + '">' + escapeHtml(n.name) + (act === n.name ? ' ✔' : '') + '</text>';
+    });
+    g += '<g id="mtNpMeasLayer" pointer-events="none"></g>';
+    svg.innerHTML = g;
+    svg.classList.toggle('zoomed', mttView.z > 1.0001); svg.classList.toggle('measuring', mttMeas.on);
+    mttMeasDraw();
+  }
+  function mttSvgPt(e) { const svg = el('mtNpView'), r = svg.getBoundingClientRect(); return { px: (e.clientX - r.left) * 560 / r.width, py: (e.clientY - r.top) * 260 / r.height }; }
+  function mttToWorld(px, py) { const G = mttGeo; return { x: G.cx + (px - G.W / 2) / G.s, y: G.cy - (py - G.H / 2) / G.s }; }
+  function mttZoom(f, px, py) {
+    if (!mttGeo) return;
+    const w = mttToWorld(px, py), z = Math.max(1, Math.min(60, mttView.z * f));
+    if (z <= 1.0001) { mttView = { z: 1, cx: null, cy: null }; mttDrawView(); return; }
+    const s1 = mttGeo.s / mttView.z * z;
+    mttView = { z, cx: w.x - (px - mttGeo.W / 2) / s1, cy: w.y + (py - mttGeo.H / 2) / s1 };
+    mttDrawView();
+  }
+  function mttSnap(px, py) {
+    if (!mttGeo) return null; let best = null, bd = 14;
+    mttGeo.snap.forEach(p => { const d = Math.hypot(mttGeo.X(p.x) - px, mttGeo.Y(p.y) - py); if (d < bd) { bd = d; best = p; } });
+    return best;
+  }
+  function mttMeasDraw() {
+    const L = el('mtNpMeasLayer'), out = el('mtNpMeasureOut'); if (!L || !mttGeo) return;
+    const G = mttGeo, f1 = v => v.toFixed(1); let g = '';
+    const dot = (p, c) => '<circle cx="' + f1(G.X(p.x)) + '" cy="' + f1(G.Y(p.y)) + '" r="5" fill="none" stroke="' + c + '" stroke-width="2"/>';
+    if (mttMeas.on && mttMeas.hover) g += dot(mttMeas.hover, '#7c3aed');
+    if (mttMeas.a) g += dot(mttMeas.a, '#7c3aed');
+    if (mttMeas.a && mttMeas.b) g += '<line x1="' + f1(G.X(mttMeas.a.x)) + '" y1="' + f1(G.Y(mttMeas.a.y)) + '" x2="' + f1(G.X(mttMeas.b.x)) + '" y2="' + f1(G.Y(mttMeas.b.y)) + '" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 3"/>' + dot(mttMeas.b, '#7c3aed');
+    L.innerHTML = g;
+    const fm = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', currentLang === 'en' ? '.' : ',');
+    if (mttMeas.a && mttMeas.b) {
+      const dx = mttMeas.b.x - mttMeas.a.x, dy = mttMeas.b.y - mttMeas.a.y;
+      out.innerHTML = '<div class="mh">' + escapeHtml(T('Messen', 'Measure')) + '</div><div class="ms">' + escapeHtml(mttMeas.a.what + ' → ' + mttMeas.b.what) + '</div>'
+        + '<div class="mr"><span>' + escapeHtml(T('Direkt', 'Direct')) + '</span><b data-m="d">' + fm(Math.hypot(dx, dy)) + '</b></div>'
+        + '<div class="mr"><span>' + escapeHtml(T('Abstand X', 'Distance X')) + '</span><b data-m="x">' + fm(Math.abs(dx)) + '</b></div>'
+        + '<div class="mr"><span>' + escapeHtml(T('Abstand Y', 'Distance Y')) + '</span><b data-m="y">' + fm(Math.abs(dy)) + '</b></div>';
+      out.hidden = false;
+    } else if (mttMeas.on) { out.innerHTML = '<div class="ms">' + escapeHtml(mttMeas.a ? T('Zweiten Punkt anklicken', 'Click the second point') : T('Ersten Punkt anklicken', 'Click the first point')) + '</div>'; out.hidden = false; }
+    else if (!mttMeas.b) out.hidden = true;
+  }
+  function mttMeasToggle(on) {
+    mttMeas.on = on == null ? !mttMeas.on : !!on; mttMeas.hover = null;
+    if (mttMeas.on) { mttMeas.a = null; mttMeas.b = null; }
+    el('btnMtNpMeasure').classList.toggle('active', mttMeas.on); el('btnMtNpMeasure').setAttribute('aria-pressed', mttMeas.on ? 'true' : 'false');
+    mttDrawView();
+  }
+  function msuCur() { return (msuWork || []).find(s => s.id === msuSel) || null; }
+  function msuRender() {
+    if (!msuWork) return;
+    const L = el('mtSetupList'); L.textContent = '';
+    msuWork.forEach(s => { const d = document.createElement('div'); d.className = 'mt-cup-item' + (s.id === msuSel ? ' active' : ''); d.dataset.id = s.id; d.textContent = s.name; L.appendChild(d); });
+    const s = msuCur(), on = !!s;
+    ['mtSetupName', 'mtSetupPat', 'mtSetupMt', 'mtSetupTable', 'mtSetupCup', 'mtSetupTool', 'btnMtSetupCopy', 'btnMtSetupDelete'].forEach(id => { el(id).disabled = !on; });
+    el('btnMtSetupExport').disabled = !msuWork.length;
+    const mts = Array.from(machineTypeSelect.options).map(o => o.value);
+    el('mtSetupMt').innerHTML = '<option value="">' + escapeHtml(T('– nicht umstellen –', '– keep –')) + '</option>' + mts.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>').join('');
+    el('mtSetupTable').innerHTML = (mttWork || mtTables).map(t => '<option value="' + escapeHtml(t.id) + '">' + escapeHtml(t.name) + '</option>').join('');
+    el('mtSetupCup').innerHTML = cupSets.map(c => '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>').join('');
+    el('mtSetupTool').innerHTML = '<option value="">' + escapeHtml(T('– keine (Werkzeugliste) –', '– none (tool list) –')) + '</option>' + toolTables.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).map(t => '<option value="' + escapeHtml(t.id) + '">' + escapeHtml(t.name) + '</option>').join('');
+    el('mtSetupInfo').textContent = '';
+    if (!s) { ['mtSetupName', 'mtSetupPat'].forEach(id => { el(id).value = ''; }); el('mtSetupInfo').textContent = T('Noch kein Maschinensetup – mit „Neu“ anlegen.', 'No machine setup yet – create one with "New".'); return; }
+    el('mtSetupName').value = s.name; el('mtSetupPat').value = s.pat;
+    el('mtSetupMt').value = mts.indexOf(s.mt) >= 0 ? s.mt : '';
+    el('mtSetupTable').value = mtTableById(s.tableId, mttWork || mtTables) ? s.tableId : 'std';
+    el('mtSetupCup').value = cupSets.some(c => c.id === s.cupId) ? s.cupId : 'std';
+    el('mtSetupTool').value = toolTableById(s.toolTableId) ? s.toolTableId : '';
+    if (s.toolTableId && !toolTableById(s.toolTableId)) el('mtSetupInfo').textContent = T('Die Werkzeugtabelle dieses Setups gibt es nicht mehr – es gilt die Werkzeugliste.', 'The tool table of this setup no longer exists – the tool list applies.');
+  }
+  function msuAdd(copy) {
+    const src = msuCur();
+    const s = copy && src ? Object.assign(mttClone(src), { id: mttId('s'), name: mttUniqueName(src.name + T(' (Kopie)', ' (copy)'), msuWork) })
+      : { id: mttId('s'), name: mttUniqueName(T('Neues Setup', 'New setup'), msuWork), pat: '', mt: typeof activeMachineTypeName === 'string' ? activeMachineTypeName : '', tableId: mttSelWork || 'std', cupId: 'std', toolTableId: activeToolScopeId() || '' };
+    msuWork.push(s); msuSel = s.id; msuRender();
+    setTimeout(() => { try { el('mtSetupName').focus(); el('mtSetupName').select(); } catch (e) {  } }, 0);
+  }
+  function msuDelete() {
+    const s = msuCur(); if (!s) return;
+    if (!confirm(T('Maschinensetup „' + s.name + '“ löschen?', 'Delete machine setup "' + s.name + '"?'))) return;
+    const i = msuWork.indexOf(s); msuWork.splice(i, 1); msuSel = msuWork.length ? msuWork[Math.min(i, msuWork.length - 1)].id : null; msuRender();
+  }
+  function msuInput(e) {
+    const s = msuCur(); if (!s) return;
+    const id = e.target.id, v = e.target.value;
+    if (id === 'mtSetupName') { const nm = v.trim(); e.target.classList.toggle('invalid', !nm); if (nm) { s.name = nm.slice(0, 60); const it = el('mtSetupList').querySelector('.mt-cup-item.active'); if (it) it.textContent = s.name; } }
+    else if (id === 'mtSetupPat') s.pat = v.trim().slice(0, 200);
+    else if (id === 'mtSetupMt') s.mt = v;
+    else if (id === 'mtSetupTable') s.tableId = v;
+    else if (id === 'mtSetupCup') s.cupId = v;
+    else if (id === 'mtSetupTool') s.toolTableId = v;
+  }
+  function mttDialogOk() {
+    if (!mttWork) return;
+    mttStoreXY();
+    mtTables = normMtTables(mttWork); mtTableSel = mtTableById(mttSelWork) ? mttSelWork : 'std';
+    if (mtKind !== 'pin') { const t = mtTableById(mtTableSel); mtWork.tX = t.tX; mtWork.tY = t.tY; }
+    saveMtTables();
+    mtSetups = normSetups(msuWork); saveMtSetups();
+    if (mtTableProg && !mtTableById(mtTableProg)) mtTableProg = null;
+    if (mtSetupProg && !mtSetups.some(s => s.id === mtSetupProg)) mtSetupProg = null;
+    mttNpCache = { text: null, key: '', r: null };
+    mttWork = null; msuWork = null;
+  }
+  function msuExportText(ids) {
+    const setups = msuWork.filter(s => ids.indexOf(s.id) >= 0), tabs = mttWork || mtTables;
+    const tIds = new Set(setups.map(s => s.tableId)), cIds = new Set(setups.map(s => s.cupId)), ttIds = new Set(setups.map(s => s.toolTableId).filter(Boolean));
+    const toolTabs = []; ttIds.forEach(id => { const t = buildToolTableExport(id); if (t) toolTabs.push(Object.assign({ id }, JSON.parse(t))); });
+    return JSON.stringify({ format: 'CNCSimX-Maschinensetups', version: 1, setups: setups.map(s => mttClone(s)),
+      tables: tabs.filter(t => tIds.has(t.id)).map(t => mttClone(t)),
+      cups: cupSets.filter(c => cIds.has(c.id) && !c.fixed).map(c => ({ id: c.id, name: c.name, x: c.x, y: c.y, z: c.z, ox: c.ox, oy: c.oy, shape: c.shape, tyOn: c.tyOn, ty: c.ty })),
+      toolTables: toolTabs }, null, 1);
+  }
+  function msuExport() {
+    if (!msuWork || !msuWork.length) return;
+    const box = el('mtSetupExportList');
+    box.innerHTML = msuWork.map(s => '<label class="mt-exp-item"><input type="checkbox" value="' + escapeHtml(s.id) + '"' + (s.id === msuSel || msuWork.length === 1 ? ' checked' : '') + '> ' + escapeHtml(s.name) + '</label>').join('');
+    el('mtSetupExportPanel').classList.add('open');
+  }
+  function msuExportOk() {
+    const ids = Array.from(el('mtSetupExportList').querySelectorAll('input:checked')).map(i => i.value);
+    if (!ids.length) { alert(T('Bitte mindestens ein Maschinensetup auswählen.', 'Please select at least one machine setup.')); return; }
+    el('mtSetupExportPanel').classList.remove('open');
+    const one = ids.length === 1 ? msuWork.find(s => s.id === ids[0]).name : 'Maschinensetups';
+    saveTextFileAs(one.replace(/[\\/:*?"<>|]+/g, '_') + '.json', msuExportText(ids));
+  }
+  function msuImportText(text) {
+    let o; try { o = JSON.parse(text); } catch (e) { o = null; }
+    if (!o || o.format !== 'CNCSimX-Maschinensetups' || !Array.isArray(o.setups)) { alert(T('Die Datei ist keine CNC SimX-Maschinensetup-Datei.', 'The file is not a CNC SimX machine setup file.')); return null; }
+    const rep = [], tabMap = {}, cupMap = {}, ttMap = {}, same = (a, b) => JSON.stringify(Object.assign({}, a, { id: '', name: '' })) === JSON.stringify(Object.assign({}, b, { id: '', name: '' }));
+    (Array.isArray(o.tables) ? o.tables : []).forEach(t0 => {
+      const t = normMtTable(t0); if (!t) return;
+      const ex = mttWork.find(q => q.name.toLowerCase() === t.name.toLowerCase() && same(q, t)) || mttWork.find(q => same(q, t));
+      if (ex) { tabMap[t0.id] = ex.id; rep.push(T('Tisch „' + t.name + '“: schon vorhanden → wiederverwendet', 'Table "' + t.name + '": already exists → reused')); return; }
+      const n = Object.assign(t, { id: mttId('t'), name: mttUniqueName(t.name, mttWork) }); mttWork.push(n); tabMap[t0.id] = n.id;
+      rep.push(T('Tisch „' + n.name + '“: neu angelegt', 'Table "' + n.name + '": created'));
+    });
+    (Array.isArray(o.cups) ? o.cups : []).forEach(c0 => {
+      const c = normCup(c0); if (!c) return;
+      const key = q => JSON.stringify([q.x, q.y, q.z, q.ox, q.oy, q.shape || 'rect', !!q.tyOn, q.ty || '']);
+      const ex = cupSets.find(q => key(q) === key(c) && q.name.toLowerCase() === c.name.toLowerCase()) || cupSets.find(q => key(q) === key(c));
+      if (ex) { cupMap[c0.id] = ex.id; return; }
+      c.id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      let nm = c.name; for (let i = 2; cupSets.some(q => q.name.toLowerCase() === nm.toLowerCase()); i++) nm = c.name + ' (' + i + ')';
+      c.name = nm; cupSets.push(c); cupMap[c0.id] = c.id; saveCupSets();
+      rep.push(T('Sauger „' + c.name + '“: neu angelegt', 'Vacuum cup "' + c.name + '": created'));
+    });
+    (Array.isArray(o.toolTables) ? o.toolTables : []).forEach(t0 => {
+      const p = parseToolTableExport(JSON.stringify(Object.assign({}, t0, { format: 'CNCSimX-Werkzeugtabelle' }))); if (!p) return;
+      const ex = toolTableByName(p.name), cmp = x => { try { const q = JSON.parse(x); return JSON.stringify([q.schema || '', q.tools]); } catch (e) { return ''; } };
+      if (ex && cmp(buildToolTableExport(ex.id)) === JSON.stringify([p.schema || '', p.tools])) { ttMap[t0.id] = ex.id; rep.push(T('Werkzeugtabelle „' + ex.name + '“: schon vorhanden → wiederverwendet', 'Tool table "' + ex.name + '": already exists → reused')); return; }
+      let nm = p.name; for (let i = 2; toolTableByName(nm); i++) nm = p.name + ' (' + i + ')';
+      const r = storeToolTable(nm, p.schema, p.tools); if (r) { ttMap[t0.id] = r.table.id; rep.push(T('Werkzeugtabelle „' + nm + '“: neu angelegt', 'Tool table "' + nm + '": created')); }
+    });
+    let n = 0;
+    o.setups.forEach(s0 => {
+      const s = normSetup(s0); if (!s) return;
+      s.id = mttId('s'); s.tableId = tabMap[s0.tableId] || (mtTableById(s0.tableId, mttWork) ? s0.tableId : 'std');
+      s.cupId = cupMap[s0.cupId] || (cupSets.some(c => c.id === s0.cupId) ? s0.cupId : 'std');
+      s.toolTableId = s0.toolTableId ? (ttMap[s0.toolTableId] || '') : '';
+      const nm = mttUniqueName(s.name, msuWork);
+      rep.unshift(T('Maschinensetup „' + nm + '“: ', 'Machine setup "' + nm + '": ') + (nm !== s.name ? T('Name vorhanden → umbenannt', 'name exists → renamed') : T('neu angelegt', 'created')));
+      s.name = nm; msuWork.push(s); msuSel = s.id; n++;
+    });
+    mttFillTableSelect(); msuRender();
+    return { count: n, report: rep };
+  }
+  window.__mtSetups = {
+    list: () => mttClone(mtSetups), tables: () => mttClone(mtTables), sel: () => mtTableSel,
+    set: (setups, tables, sel) => { if (tables) mtTables = normMtTables(tables); if (sel != null) mtTableSel = mtTableById(sel) ? sel : 'std'; if (setups) mtSetups = normSetups(setups); saveMtTables(); saveMtSetups(); const t = mtTableById(mtTableSel); mtSet.tX = t.tX; mtSet.tY = t.tY; mttNpCache = { text: null, key: '', r: null }; },
+    prog: () => ({ setup: mtSetupProg, table: mtTableProg, cup: cupDefProg, eff: mtTableEff().id, forced: mtTableForced(), cupDef: cupDefId() }),
+    exportText: ids => msuExportText(ids || (msuWork || []).map(s => s.id)), importText: t => msuImportText(t),
+    view: () => mttGeo ? { z: mttView.z, cx: mttGeo.cx, cy: mttGeo.cy, s: mttGeo.s, snap: mttGeo.snap.length } : null,
+    toClient: (x, y) => { if (!mttGeo) return null; const r = el('mtNpView').getBoundingClientRect(); return { x: r.left + mttGeo.X(x) * r.width / 560, y: r.top + mttGeo.Y(y) * r.height / 260 }; },
+    meas: () => ({ on: mttMeas.on, a: mttMeas.a, b: mttMeas.b, text: el('mtNpMeasureOut').textContent }),
+    stopBoxes: () => { const B = machineTableBoxes(); return B ? mttStopBoxes(B) : []; }
+  };
   function openMachineTableSettings(tab) {
     closeAllMenus(); closeContextMenu();
     mtWork = Object.assign({}, mtSet);
@@ -24402,22 +25007,24 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     el('machineTablePanel').classList.add('open');
     renderBeamList(); fillBeamForm();
     cupBeamOptions();
-    renderCupList(); fillCupForm(); showMtTab(tab === 'cups' ? 'cups' : 'table');
+    renderCupList(); fillCupForm(); showMtTab(tab === 'cups' || tab === 'setup' ? tab : 'table');
     mtKind = 'beam'; mtBeamTXY = null; el('mtTableKind').value = 'beam'; el('mtBeamGrid').style.display = ''; el('mtPinGrid').style.display = 'none'; ['mtSetTX', 'mtSetTY'].forEach(id => { el(id).disabled = false; });
     mtPinSel = pinTableById(pinTableSel).id;
     if (current && current.lines && current.lines.length && typeof pinActive === 'function' && pinActive()) mtSetKind('pin');
-    setTimeout(() => { try { el(mtTab === 'cups' ? 'mtCupName' : 'mtSetTX').focus(); } catch (e) {  } }, 0);
+    mttDialogOpen();
+    setTimeout(() => { try { el(mtTab === 'cups' ? 'mtCupName' : mtTab === 'setup' ? 'mtSetupName' : 'mtSetTX').focus(); } catch (e) {  } }, 0);
   }
   function machineTableSettingsOk() {
     if (!mtRefresh()) { showMtTab('table'); const bad = el('mtPaneTable').querySelector('input.invalid'); if (bad) bad.focus(); return false; }
     if (!cupConfirmLeave() || !beamConfirmLeave() || !pinConfirmLeave()) return false;
     if (mtKind === 'pin' && mtPinSel && mtPinSel !== pinTableSel) { pinTableSel = mtPinSel; savePinTables(); pinRebuild(); }
     if (mtBeamTXY) { el('mtSetTX').value = mtBeamTXY.tX; el('mtSetTY').value = mtBeamTXY.tY; }
+    mttDialogOk();
     setMtSettings(mtWork, true);
     el('machineTablePanel').classList.remove('open');
     return true;
   }
-  function machineTableSettingsCancel() { if (!cupConfirmLeave() || !beamConfirmLeave() || !pinConfirmLeave()) return; el('machineTablePanel').classList.remove('open'); }
+  function machineTableSettingsCancel() { if (!cupConfirmLeave() || !beamConfirmLeave() || !pinConfirmLeave()) return; mttWork = null; msuWork = null; el('machineTablePanel').classList.remove('open'); }
   var mtKind = 'beam', mtPinSel = null, mtBeamTXY = null;
   function pinUniqueName(base, exceptId) {
     const taken = n => n.toLowerCase() === PIN_FIXED.de.toLowerCase() || n.toLowerCase() === PIN_FIXED.en.toLowerCase() || pinTables.some(t => t.id !== exceptId && t.name.toLowerCase() === n.toLowerCase());
@@ -24430,7 +25037,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     if (k === mtKind) { el('mtTableKind').value = k; return; }
     if (k === 'pin' && !pinConfirmLeaveBeam()) { el('mtTableKind').value = mtKind; return; }
     if (k === 'beam' && !pinConfirmLeave()) { el('mtTableKind').value = mtKind; return; }
-    if (k === 'pin') mtBeamTXY = { tX: el('mtSetTX').value, tY: el('mtSetTY').value };
+    if (k === 'pin') { mttStoreXY(); mtBeamTXY = { tX: el('mtSetTX').value, tY: el('mtSetTY').value }; }
     mtKind = k; el('mtTableKind').value = k;
     el('mtBeamGrid').style.display = k === 'pin' ? 'none' : ''; el('mtPinGrid').style.display = k === 'pin' ? '' : 'none';
     if (k === 'pin') { if (!pinTables.some(t => t.id === mtPinSel)) mtPinSel = pinTableById(pinTableSel).id; renderPinList(); fillPinForm(); }
@@ -24439,6 +25046,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       ['mtSetTX', 'mtSetTY'].forEach(id => { el(id).disabled = false; el(id).classList.remove('invalid'); });
       mtRefresh();
     }
+    mttRenderNp();
   }
   function pinConfirmLeaveBeam() { return typeof beamConfirmLeave === 'function' ? beamConfirmLeave() : true; }
   function pinReadForm() {
@@ -24833,6 +25441,67 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   el('btnOpenMachineTable').addEventListener('click', () => openMachineTableSettings('table'));
   el('mtTabTable').addEventListener('click', () => showMtTab('table'));
   el('mtTabCups').addEventListener('click', () => showMtTab('cups'));
+  el('mtTabSetup').addEventListener('click', () => showMtTab('setup'));
+  el('mtTblSel').addEventListener('change', e => mttSelectTable(e.target.value));
+  el('mtTblName').addEventListener('input', e => {
+    if (!mttWork) return;
+    const nm = e.target.value.trim(), bad = !nm || mttWork.some(t => t.id !== mttSelWork && t.name.toLowerCase() === nm.toLowerCase());
+    e.target.classList.toggle('invalid', bad); if (bad) return;
+    mttCur().name = nm.slice(0, 60);
+    const o = el('mtTblSel').selectedOptions[0]; if (o) o.textContent = mttCur().name + (mttSelWork === 'std' ? ' 🔒' : '');
+  });
+  el('btnMtTblNew').addEventListener('click', () => mttAddTable(false));
+  el('btnMtTblCopy').addEventListener('click', () => mttAddTable(true));
+  el('btnMtTblDelete').addEventListener('click', mttDeleteTable);
+  el('mtNpOrigin').addEventListener('change', e => { if (!mttWork) return; mttCur().origin = e.target.value === 'rl' ? 'rl' : 'fl'; mttDrawView(); });
+  el('mtNpCount').addEventListener('change', e => mttSetNpCount(e.target.value));
+  el('mtStopCount').addEventListener('change', e => mttSetStopCount(e.target.value));
+  ['mtNpBody', 'mtStopBody', 'mtRuleBody'].forEach(id => { el(id).addEventListener('input', mttTableInput); el(id).addEventListener('change', mttTableInput); });
+  el('mtRuleBody').addEventListener('click', e => { const b = e.target.closest('button[data-del]'); if (!b || !mttWork) return; mttCur().rules.splice(+b.closest('tr').dataset.i, 1); mttRenderNp(); });
+  el('btnMtRuleAdd').addEventListener('click', () => {
+    if (!mttWork) return;
+    const T0 = mttCur(); T0.rules.push({ pat: '', np: T0.nps.length ? T0.nps[0].name : '' }); mttRenderNp();
+    const ins = el('mtRuleBody').querySelectorAll('input'); if (ins.length) ins[ins.length - 1].focus();
+  });
+  el('mtRuleTest').addEventListener('input', mttRuleTest);
+  ['mtSetTX', 'mtSetTY'].forEach(id => el(id).addEventListener('input', () => { if (mtKind !== 'pin' && mttWork) { mttStoreXY(); mttDrawView(); } }));
+  el('btnMtNpHome').addEventListener('click', () => { mttView = { z: 1, cx: null, cy: null }; mttDrawView(); });
+  el('btnMtNpMeasure').addEventListener('click', () => mttMeasToggle());
+  el('mtNpView').addEventListener('wheel', e => { e.preventDefault(); const q = mttSvgPt(e); mttZoom(e.deltaY < 0 ? 1.25 : 1 / 1.25, q.px, q.py); }, { passive: false });
+  (() => {
+    let drag = null; const sv = el('mtNpView');
+    sv.addEventListener('pointerdown', e => { if (e.button !== 0 || !mttGeo) return; const q = mttSvgPt(e); drag = { px: q.px, py: q.py, x0: q.px, y0: q.py, moved: false }; try { sv.setPointerCapture(e.pointerId); } catch (er) {  } });
+    sv.addEventListener('pointermove', e => {
+      const q = mttSvgPt(e);
+      if (!drag) { if (mttMeas.on) { const p = mttSnap(q.px, q.py); if (p !== mttMeas.hover) { mttMeas.hover = p; mttMeasDraw(); } } return; }
+      if (!drag.moved && Math.hypot(q.px - drag.x0, q.py - drag.y0) < 4) return;
+      drag.moved = true;
+      if (mttView.z > 1.0001) { mttView.cx = mttGeo.cx - (q.px - drag.px) / mttGeo.s; mttView.cy = mttGeo.cy + (q.py - drag.py) / mttGeo.s; drag.px = q.px; drag.py = q.py; mttDrawView(); }
+    });
+    sv.addEventListener('pointerup', e => {
+      const d = drag; drag = null;
+      if (!d || d.moved || !mttMeas.on) return;
+      const q = mttSvgPt(e), p = mttSnap(q.px, q.py); if (!p) return;
+      if (!mttMeas.a || mttMeas.b) { mttMeas.a = p; mttMeas.b = null; } else mttMeas.b = p;
+      mttMeasDraw();
+    });
+    sv.addEventListener('pointerleave', () => { if (!drag && mttMeas.hover) { mttMeas.hover = null; mttMeasDraw(); } });
+  })();
+  el('mtSetupList').addEventListener('click', e => { const it = e.target.closest('.mt-cup-item'); if (it) { msuSel = it.dataset.id; msuRender(); } });
+  el('btnMtSetupNew').addEventListener('click', () => msuAdd(false));
+  el('btnMtSetupCopy').addEventListener('click', () => msuAdd(true));
+  el('btnMtSetupDelete').addEventListener('click', msuDelete);
+  ['mtSetupName', 'mtSetupPat'].forEach(id => el(id).addEventListener('input', msuInput));
+  ['mtSetupMt', 'mtSetupTable', 'mtSetupCup', 'mtSetupTool'].forEach(id => el(id).addEventListener('change', msuInput));
+  el('btnMtSetupExport').addEventListener('click', msuExport);
+  el('btnMtSetupExportOk').addEventListener('click', msuExportOk);
+  el('btnMtSetupExportCancel').addEventListener('click', () => el('mtSetupExportPanel').classList.remove('open'));
+  el('btnMtSetupImport').addEventListener('click', () => { el('mtSetupImportFile').value = ''; el('mtSetupImportFile').click(); });
+  el('mtSetupImportFile').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; if (!f || !msuWork) return;
+    const r = msuImportText(await f.text());
+    if (r) alert(T(r.count + ' Maschinensetup(s) importiert:', r.count + ' machine setup(s) imported:') + '\n\n' + r.report.join('\n'));
+  });
   Object.keys(MT_FIELDS).forEach(k => el(MT_FIELDS[k]).addEventListener('input', mtRefresh));
   Object.keys(CUP_FIELDS).forEach(k => el(CUP_FIELDS[k]).addEventListener('input', () => { el('mtCupMsg').textContent = ''; mtRefresh(); }));
   el('mtCupShape').addEventListener('change', () => {
@@ -24964,7 +25633,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   var cupGeo = null, cupMeasure = { on: false, a: null, b: null, hover: null }, cupMeasureLast = null;
   function cupAssignSnapPoints() {
     const mt = machineTable, out = []; if (!mt || !cupGeo) return out;
-    const get = (b, r) => cupAssignWork.get(b + ':' + r) || 'std', S = cupAssignBeam();
+    const get = (b, r) => cupAssignWork.get(b + ':' + r) || cupDefId(), S = cupAssignBeam();
     const rectPts = (x0, y0, x1, y1, what, center, pri) => {
       [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].forEach(q => out.push({ x: q[0], y: q[1], kind: 'end', what, pri }));
       [[(x0 + x1) / 2, y0], [x1, (y0 + y1) / 2], [(x0 + x1) / 2, y1], [x0, (y0 + y1) / 2]].forEach(q => out.push({ x: q[0], y: q[1], kind: 'mid', what, pri }));
@@ -25040,7 +25709,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   }
   function cupCtxClose() { const c = el('cupAssignCtx'); c.hidden = true; c.innerHTML = ''; }
   function cupCtxOpen(bi, r, cx, cy) {
-    const c = el('cupAssignCtx'), cur = cupAssignWork.get(bi + ':' + r) || 'std', rot = cupRotWork.get(bi + ':' + r) || 0;
+    const c = el('cupAssignCtx'), cur = cupAssignWork.get(bi + ':' + r) || cupDefId(), rot = cupRotWork.get(bi + ':' + r) || 0;
     const rotRow = cupSetById(cur).shape === 'round' ? '' : '<div class="ci crot"><span class="ck">⟲</span><span>' + T('Drehung …', 'Rotation …') + '</span><span class="cv">' + (rot > 0 ? '+' : '') + rot + '°</span></div><div class="csep"></div>';
     c.innerHTML = '<div class="ch">PB' + (+bi + 1) + ' / Y' + (+r + 1) + '</div>' + rotRow + cupSets.map(s0 => '<div class="ci" data-id="' + escapeHtml(s0.id) + '"><span class="ck">' + (s0.id === cur ? '✓' : '') + '</span><span>' + escapeHtml(s0.name) + '</span><span class="cs" style="background:' + cupColor(s0.id) + '"></span></div>').join('');
     c.dataset.b = bi; c.dataset.r = r; c.hidden = false;
@@ -25052,12 +25721,12 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const S = cupAssignBeam();
     const TYv = Math.max(mtTableY(), ...mt.beams.map(b => Math.max(0, ...b.y.map(y => y + S.sockY / 2))), mt.biesseOrigin ? mt.biesseOrigin.y + 20 : 0);
     const rows = cupAssignRows(), W = 900, TX = mtTableX(), TY = TYv, kx = W / TX, H = Math.max(120, Math.min(300, TY * kx)), ky = H / TY;
-    const get = (b, r) => cupAssignWork.get(b + ':' + r) || 'std';
+    const get = (b, r) => cupAssignWork.get(b + ':' + r) || cupDefId();
     const bsel = el('cupAssignBeam'); bsel.innerHTML = beamSets.map(b => '<option value="' + escapeHtml(b.id) + '"' + (b.id === S.id ? ' selected' : '') + '>' + escapeHtml(b.name) + '</option>').join('');
     const fm = v => String(v).replace('.', currentLang === 'en' ? '.' : ',');
     el('cupAssignBeamInfo').innerHTML = escapeHtml(T('Balken ' + fm(S.beamX) + ' breit, ' + fm(S.beamZ) + ' hoch', 'Console ' + fm(S.beamX) + ' wide, ' + fm(S.beamZ) + ' high')) + '<br>' + escapeHtml(T('Sockel ', 'Base ') + fm(S.sockX) + ' × ' + fm(S.sockY) + ' × ' + fm(S.sockZ)) + '<br><br>' + escapeHtml(T('Gilt für alle Balken dieses Programms.', 'Applies to all consoles of this program.'));
     const X0 = mtTableX0();
-    let svg = '<g transform="translate(' + (10 - X0 * kx).toFixed(2) + ',10)"><rect x="' + (X0 * kx).toFixed(1) + '" y="' + (H - mtTableY() * ky).toFixed(1) + '" width="' + W + '" height="' + (mtTableY() * ky).toFixed(1) + '" fill="#7d8796" opacity="0.35"/>', cupSvg = '', rotSvg = '';
+    let svg = '<g transform="translate(' + (10 - X0 * kx).toFixed(2) + ',10)"><rect x="' + (X0 * kx).toFixed(1) + '" y="' + (H - (mtTableY0() + mtTableY()) * ky).toFixed(1) + '" width="' + W + '" height="' + (mtTableY() * ky).toFixed(1) + '" fill="#7d8796" opacity="0.35"/>', cupSvg = '', rotSvg = '';
     const ops = cupAssignShowOps ? cupAssignOpsSvg(kx, ky, H) : null, hits = [];
     el('cupAssignShowOps').checked = cupAssignShowOps;
     mt.beams.forEach((b, bi) => {
@@ -25124,7 +25793,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     el('cupAssignPanel').classList.add('open');
   }
   function cupAssignOk() {
-    cupAssign = new Map(Array.from(cupAssignWork).filter(e => e[1] && e[1] !== 'std'));
+    cupAssign = new Map(Array.from(cupAssignWork).filter(e => e[1] && e[1] !== cupDefId()));
     cupRot = new Map(Array.from(cupRotWork).filter(e => e[1]));
     if (cupBeamWork && cupBeamWork !== beamEffectiveId()) beamSelProg = cupBeamWork;
     el('cupAssignPanel').classList.remove('open');
@@ -25266,7 +25935,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     }
     return beams;
   }
-  function parseMachineTable(text) {
+  function parseMachineTable(text, keepEmpty) {
     if (typeof text !== 'string') return null;
     const table = {}, beams = [], blocks = [];
     let area = null, dz = null, curBlock = null, homag = false, dxH = null;
@@ -25327,7 +25996,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const biesseRaw = biesse.pnox.size && biesse.pcr.size ? { pnox: biesse.pnox, pcr: biesse.pcr, npX: biesse.npX, npY: biesse.npY, tX: table.X > 0 ? table.X : null, tY: table.Y > 0 ? table.Y : null } : null;
     if (biesseRaw && !beams.length) return { x: table.X > 0 ? table.X : null, y: table.Y > 0 ? table.Y : null, beams: [], area: 'AD', dz: biesse.dz, blocks: [], homag: false, biesse: biesseRaw };
     if (holzher && !beams.length && !homag) return { x: table.X > 0 ? table.X : null, y: table.Y > 0 ? table.Y : null, beams: holzher, area: 'AD', dz, blocks: [{ line: 0, beams: holzher.map(b => Object.assign({}, b)) }], homag: false, holzher: true };
-    if (!(table.X > 0 || table.Y > 0) && !beams.length) return null;
+    if (!(table.X > 0 || table.Y > 0) && !beams.length && !keepEmpty) return null;
     return { x: table.X > 0 ? table.X : null, y: table.Y > 0 ? table.Y : null, beams, area: area || 'AD', dz, blocks, homag, dx: dxH, homagMp: homag && homagMp && blocks.length > 1 };
   }
   var homagKennungFor = null;
@@ -25354,7 +26023,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     holzherKennungFor = text;
     cupAssign.clear(); cupRot.clear();
     machineTable.beams.forEach((b, bi) => b.ty.forEach((t, r) => {
-      const c = cupOf(t); if (c && c.id !== 'std') cupAssign.set(bi + ':' + r, c.id);
+      const c = cupOf(t); if (c && c.id !== cupDefId()) cupAssign.set(bi + ':' + r, c.id);
       const w = Math.round(b.rot[r] || 0); if (w % 360) cupRot.set(bi + ':' + r, Math.max(-360, Math.min(360, w)));
     }));
     beamSelProg = null;
@@ -25374,7 +26043,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     machineTable.beams.forEach((b, bi) => b.y.forEach((y, r) => {
       const t = b.ty && b.ty[r]; if (t == null || t === '') return;
       const c = cupSets.find(s0 => s0.tyOn && s0.ty === String(t));
-      if (c) { if (c.id !== 'std') cupAssign.set(bi + ':' + r, c.id); } else unknown.add(String(t));
+      if (c) { if (c.id !== cupDefId()) cupAssign.set(bi + ':' + r, c.id); } else unknown.add(String(t));
     }));
     mpBoxCache = null;
     if (unknown.size && !finishedView) {
@@ -25441,7 +26110,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     answer: yes => biesseTableAnswer(yes), last: () => biesseLastVals(), table: () => (machineTable ? { x: mtTableX(), y: mtTableY(), beams: machineTable.beams.map(b => ({ n: b.n, x: b.x, y: b.y.slice() })), origin: machineTable.biesseOrigin || null, bottom: partBottomZ() } : null),
     boxes: () => machineTableBoxes() };
   function machineTableFromProgram(text) {
-    machineTable = parseMachineTable(text);
+    machineTable = parseMachineTable(text, mtTableForced());
     if (machineTable && machineTable.biesse) {
       const raw = machineTable.biesse;
       if (!isBiesseTableName(activeMachineTypeName)) machineTable = null;
@@ -25471,20 +26140,22 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   }
   function machineTableAvailable() { return !!(machineTable && partBottomZ() != null); }
   function machineTableActive() { return !!(tablePlane && tablePlane.on && machineTableAvailable()); }
-  function mtTableX() { return machineTable && machineTable.x > 0 ? machineTable.x : mtSet.tX; }
-  function mtTableX0() { const mt = machineTable; return mt && mt.area === 'DC' && !mt.homag && !mt.biesse && mt.dx > 0 ? mt.dx - mtTableX() : 0; }
+  function mtTableX() { if (mtTableForced()) return mtTableEff().tX; return machineTable && machineTable.x > 0 ? machineTable.x : mtSet.tX; }
+  function mtTableX0() { const P = mttPlace(); if (P) return P.x0; const mt = machineTable; return mt && mt.area === 'DC' && !mt.homag && !mt.biesse && mt.dx > 0 ? mt.dx - mtTableX() : 0; }
   function mtAreaSplit() { const mt = machineTable; return !!(mt && (mt.area === 'DC' || mt.area === 'AB') && !mt.homag && !mt.biesse); }
-  function mtTableY() { return machineTable && machineTable.y > 0 ? machineTable.y : mtSet.tY; }
+  function mtTableY() { if (mtTableForced()) return mtTableEff().tY; return machineTable && machineTable.y > 0 ? machineTable.y : mtSet.tY; }
+  function mtTableY0() { const P = mttPlace(); return P ? P.y0 : 0; }
   function machineTableBoxes(beamsOverride) {
     const zb = partBottomZ(); if (zb == null || !machineTable) return null;
     const MB = beamsOverride || (mpModel ? mpDisplayBeams() : machineTable.beams);
     mtSyncBeam();
     const S = mtSet, TX = mtTableX(), TY = mtTableY();
     const cups = MB.map((b, bi) => b.y.map((y, i) => cupFor(bi, i)));
-    const maxZ = Math.max(0, ...cups.map(r => Math.max(0, ...r.map(c => c.z)))) || cupSetById('std').z;
+    const maxZ = Math.max(0, ...cups.map(r => Math.max(0, ...r.map(c => c.z)))) || cupSetById(cupDefId()).z;
     const beamTop = zb - maxZ - S.sockZ, sockTop = beamTop + S.sockZ, beamBot = beamTop - S.beamZ, out = [];
     const X0 = mtTableX0();
-    out.push({ kind: 'plate', x0: X0, x1: X0 + TX, y0: 0, y1: TY, z0: beamBot, z1: beamBot });
+    const Y0 = mtTableY0();
+    out.push({ kind: 'plate', x0: X0, x1: X0 + TX, y0: Y0, y1: Y0 + TY, z0: beamBot, z1: beamBot });
     MB.forEach((b, bi) => {
       out.push({ kind: 'beam', beam: b.n, x0: b.x - S.beamX / 2, x1: b.x + S.beamX / 2, y0: Math.min(0, ...b.y.map(v => v - S.sockY / 2)), y1: Math.max(TY, ...b.y.map(v => v + S.sockY / 2)), z0: beamBot, z1: beamTop, color: '#464e5c' });
       b.y.forEach((y, i) => {
@@ -25505,6 +26176,7 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   function drawMachineTable(camPos, basis, w, h, fromBelow) {
     const t0 = performance.now();
     const boxes = machineTableBoxes(); if (!boxes) return;
+    mttStopBoxes(boxes).forEach(b => boxes.push(b));
     {
       let ext = 0; boxes.forEach(b => { ext = Math.max(ext, Math.abs(b.x0), Math.abs(b.x1), Math.abs(b.y0), Math.abs(b.y1), Math.abs(b.z0), Math.abs(b.z1)); });
       const K = 4 * ext + 2000;
@@ -25596,7 +26268,20 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
         ctx.restore();
       }
     }
-    window.__lastMachineTableInfo = { x: mtTableX(), y: mtTableY(), x0: mtTableX0(), split: splitPx, area: mt.area, beams: mt.beams.length, cups: mt.beams.reduce((s, b) => s + b.y.length, 0),
+    const npPx = [];
+    {
+      const T0 = mtTableEff(), PL = mttPlace(), zp = boxes[0].z0, NX0 = mtTableX0(), NY0 = mtTableY0();
+      T0.nps.forEach(n => {
+        const q = mttNpWorld(T0, n), a = cs(NX0 + q.x, NY0 + q.y, zp); if (a[2] < NEAR) return;
+        const p = { x: w / 2 + a[0] * sc, y: h / 2 - a[1] * sc, name: n.name, active: !!(PL && PL.np === n.name) };
+        npPx.push(p);
+        ctx.save(); ctx.fillStyle = p.active ? '#c62828' : '#8a8f98'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.active ? 6 : 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = '600 12px system-ui, sans-serif'; ctx.textBaseline = 'bottom'; ctx.fillText(n.name + (p.active ? ' ✔' : ''), p.x + 8, p.y - 3);
+        ctx.restore();
+      });
+    }
+    window.__lastMachineTableInfo = { x: mtTableX(), y: mtTableY(), x0: mtTableX0(), y0: mtTableY0(), npPx, npPlace: mttPlace(), split: splitPx, area: mt.area, beams: mt.beams.length, cups: mt.beams.reduce((s, b) => s + b.y.length, 0),
       boxes: boxes.length, quads, cupRuns: { cups: cupKeys.size, runs: cupRuns }, fromBelow: !!fromBelow, zTop: partBottomZ(), ms: +(performance.now() - t0).toFixed(3), biesseOriginPx: originPx };
   }
   function mtPointBoxDist(x, y, z, b) {
