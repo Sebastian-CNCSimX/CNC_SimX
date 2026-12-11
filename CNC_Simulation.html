@@ -9684,7 +9684,7 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
 
   const root = document.documentElement;
 
-  const APP_RELEASE_NUMBER = 456;
+  const APP_RELEASE_NUMBER = 457;
   const UPDATE_INFO_LS_KEY = 'cncsim.lastSeenRelease';
   const updateInfoStart = (() => {
     try {
@@ -9693,8 +9693,8 @@ function buildMortiseMesh(contour, pockets, thickness, topContour, opts) {
         used: keys.some(k => /^cncsim/.test(k) && !['cncsimx_lang', 'cncsim.partProfiles', UPDATE_INFO_LS_KEY].includes(k)) };
     } catch (e) { return { last: 0, used: false }; }
   })();
-  const APP_RELEASE_TIMESTAMP = '11.12.2026, 08:06 Uhr';
-  const APP_VERSION = '26.12.39';
+  const APP_RELEASE_TIMESTAMP = '11.12.2026, 09:23 Uhr';
+  const APP_VERSION = '26.12.40';
 
   const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/Sebastian-CNCSimX/CNC_SimX/main/latest.json';
   const UPDATE_HTML_ORIGIN = 'https://raw.githubusercontent.com';
@@ -11139,16 +11139,17 @@ FEED_SCALE=1
   }
 
 
-  const PARAM_TOOL_ARTS = ['Bohrer', 'Castorfräser', 'Diskusfräser', 'Falzkopf', 'Kegelfräser', 'Kugelfräser', 'Minizinkenfräser', 'Omega-Profilfräser', 'Profilierer', 'Säge', 'Scheibenfräser', 'Schlichtfräser', 'Schlosskastenfräser', 'Schruppfräser', 'Schwalbenschwanzfräser'];
-  const PARAM_TOOL_ARTS_EN = { 'Diskusfräser': 'Disc cutter', 'Falzkopf': 'Rebate head', 'Minizinkenfräser': 'Mini finger joint cutter', 'Omega-Profilfräser': 'Omega profile cutter', 'Scheibenfräser': 'Slot cutter', 'Schwalbenschwanzfräser': 'Dovetail cutter', 'Bohrer': 'Drill', 'Castorfräser': 'Castor cutter', 'Kegelfräser': 'Cone cutter', 'Kugelfräser': 'Ball nose cutter', 'Profilierer': 'Profile cutter', 'Säge': 'Saw', 'Schlichtfräser': 'Finishing cutter', 'Schlosskastenfräser': 'Lock case cutter', 'Schruppfräser': 'Roughing cutter' };
+  const PARAM_TOOL_ARTS = ['Bohrer', 'Castorfräser', 'Diskusfräser', 'Doppelfasefräser', 'Falzkopf', 'Kegelfräser', 'Kugelfräser', 'Lamellofräser', 'Minizinkenfräser', 'Omega-Profilfräser', 'Profilierer', 'Säge', 'Scheibenfräser', 'Schlichtfräser', 'Schlosskastenfräser', 'Schruppfräser', 'Schwalbenschwanzfräser'];
+  const PARAM_TOOL_ARTS_EN = { 'Doppelfasefräser': 'Double chamfer cutter', 'Lamellofräser': 'Biscuit cutter', 'Diskusfräser': 'Disc cutter', 'Falzkopf': 'Rebate head', 'Minizinkenfräser': 'Mini finger joint cutter', 'Omega-Profilfräser': 'Omega profile cutter', 'Scheibenfräser': 'Slot cutter', 'Schwalbenschwanzfräser': 'Dovetail cutter', 'Bohrer': 'Drill', 'Castorfräser': 'Castor cutter', 'Kegelfräser': 'Cone cutter', 'Kugelfräser': 'Ball nose cutter', 'Profilierer': 'Profile cutter', 'Säge': 'Saw', 'Schlichtfräser': 'Finishing cutter', 'Schlosskastenfräser': 'Lock case cutter', 'Schruppfräser': 'Roughing cutter' };
   const PARAM_TOOL_FIELDS = {
     'Bohrer': ['D', 'L'], 'Castorfräser': ['DS', 'L', 'DB', 'LB'], 'Kegelfräser': ['DS', 'L', 'DK', 'H', 'WU', 'WO'], 'Kugelfräser': ['D', 'L'],
     'Profilierer/SU': ['DS', 'L', 'DM', 'R'], 'Profilierer/OU': ['DS', 'L', 'DM', 'LV', 'DB', 'R'], 'Profilierer/MOU': ['DS', 'L', 'DM', 'DB', 'RO', 'RU', 'B'],
     'Säge': ['D', 'B', 'DS', 'L'], 'Schlichtfräser': ['D', 'L'],
     'Scheibenfräser': ['D', 'B', 'DS', 'L'], 'Falzkopf': ['D', 'B', 'DS', 'L'], 'Diskusfräser': ['D', 'H', 'DS', 'L'],
+    'Lamellofräser': ['D', 'B', 'DS', 'L'], 'Doppelfasefräser': ['D', 'DM', 'DS', 'L'],
     'Schwalbenschwanzfräser': ['DS', 'L', 'DK', 'DH', 'H'], 'Minizinkenfräser': ['D', 'T', 'ZL', 'N', 'DS', 'L'], 'Omega-Profilfräser': ['D', 'DM', 'H', 'DS', 'L'], 'Schlosskastenfräser': ['D', 'L'], 'Schruppfräser': ['D', 'L']
   };
-  const PARAM_TOOL_DIA = { D: 'R', DS: 'RS', DB: 'RB', DK: 'RK', DM: 'RM', DH: 'RH' };
+  const PARAM_TOOL_DIA = { D: 'R', DS: 'RS', DB: 'RB', DK: 'RK', DM: 'RM', DH: 'RH', DF: 'RF' };
   const PARAM_TOOL_DEFAULTS = {
     'Bohrer': { D: 8, L: 180 },
     'Castorfräser': { DS: 40, L: 225, DB: 110, LB: 50 },
@@ -11159,6 +11160,7 @@ FEED_SCALE=1
     'Profilierer/MOU': { DS: 16, L: 110, DM: 35, DB: 16, RO: 6, RU: 6, B: 4 },
     'Säge': { D: 350, B: 3.5, DS: 40, L: 115 },
     'Scheibenfräser': { D: 125, B: 8, DS: 20, L: 163.2 }, 'Falzkopf': { D: 125, B: 41, DS: 20, L: 163.2 },
+    'Lamellofräser': { D: 50.2, B: 5, DS: 10, L: 95 }, 'Doppelfasefräser': { D: 41.65, DM: 65, DS: 20, L: 87.5 },
     'Diskusfräser': { D: 120, H: 30, DS: 20, L: 68.8 }, 'Schwalbenschwanzfräser': { DS: 10, L: 115.8, DK: 26.1, DH: 12.2, H: 27.35 },
     'Minizinkenfräser': { D: 50, T: 6.2, ZL: 5, N: 40, DS: 12, L: 102.4 }, 'Omega-Profilfräser': { D: 36.56, DM: 70, H: 65, DS: 20, L: 134.6 },
     'Schlichtfräser': { D: 14, L: 150 },
@@ -11171,19 +11173,26 @@ FEED_SCALE=1
   const PARAM_PROFILER_BUND = 10;
   const PARAM_DRILL_TIP_DEG = 5;
   function paramToolVariantKey(type, ausf) { return type === 'Profilierer' ? 'Profilierer/' + (ausf || 'SU') : type; }
+  const PARAM_SAW_FLANGE_FIELDS = ['DF', 'SF'], PARAM_SAW_FLANGE_DEFAULT = { DF: 42.5, SF: 5.2 };
+  function paramToolFieldList(type, ausf, fl) {
+    const f = PARAM_TOOL_FIELDS[paramToolVariantKey(type, ausf)];
+    return type === 'Säge' && fl ? f.concat(PARAM_SAW_FLANGE_FIELDS) : f;
+  }
   function paramToolDefaultLo(type, ausf, v) {
+    if (type === 'Doppelfasefräser') return { mode: 'Mitte', off: 0 };
     if (type !== 'Profilierer') return null;
     return (ausf || 'SU') === 'SU' ? { mode: 'abs', off: v.R } : { mode: 'Mitte', off: 0 };
   }
   function paramToolDefaultSpec(type, ausf) {
     const key = paramToolVariantKey(type, ausf);
     const v = Object.assign({}, PARAM_TOOL_DEFAULTS[key]);
-    return { type: type, ausf: type === 'Profilierer' ? (ausf || 'SU') : null, v: v, inR: false, lo: paramToolDefaultLo(type, ausf, v) };
+    return { type: type, ausf: type === 'Profilierer' ? (ausf || 'SU') : null, v: v, inR: false, lo: paramToolDefaultLo(type, ausf, v), fl: false };
   }
   function normalizeParamToolSpec(raw) {
     if (!raw || typeof raw !== 'object' || PARAM_TOOL_ARTS.indexOf(raw.type) === -1) return null;
     const ausf = raw.type === 'Profilierer' ? (['SU', 'OU', 'MOU'].indexOf(raw.ausf) !== -1 ? raw.ausf : 'SU') : null;
-    const fields = PARAM_TOOL_FIELDS[paramToolVariantKey(raw.type, ausf)];
+    const fl = raw.type === 'Säge' && !!raw.fl;
+    const fields = paramToolFieldList(raw.type, ausf, fl);
     const v = {};
     for (let i = 0; i < fields.length; i++) {
       const n = Number(raw.v && raw.v[fields[i]]);
@@ -11191,16 +11200,16 @@ FEED_SCALE=1
       v[fields[i]] = n;
     }
     let lo = null;
-    if (raw.type === 'Profilierer') {
+    if (raw.type === 'Profilierer' || raw.type === 'Doppelfasefräser') {
       const d = paramToolDefaultLo(raw.type, ausf, v);
       const m = raw.lo && raw.lo.mode, off = Number(raw.lo && raw.lo.off);
       lo = (m === d.mode || (d.mode !== 'abs' && ['Oben', 'Mitte', 'Unten'].indexOf(m) !== -1)) && Number.isFinite(off) ? { mode: m, off: off } : d;
     }
-    return { type: raw.type, ausf: ausf, v: v, inR: !!raw.inR, lo: lo };
+    return { type: raw.type, ausf: ausf, v: v, inR: !!raw.inR, lo: lo, fl: fl };
   }
   function paramToolErrors(spec) {
     const out = [], v = spec.v, add = (k, de, en) => out.push({ k: k, de: de, en: en });
-    const fields = PARAM_TOOL_FIELDS[paramToolVariantKey(spec.type, spec.ausf)];
+    const fields = paramToolFieldList(spec.type, spec.ausf, spec.fl);
     fields.forEach(k => { if (!(v[k] > 0)) add(k, k + ' muss größer 0 sein.', k + ' must be greater than 0.'); });
     if (out.length) return out;
     const t = spec.type, a = spec.ausf;
@@ -11212,7 +11221,9 @@ FEED_SCALE=1
       if (v.L < v.H) add('L', 'L muss mindestens die Kegelhöhe H sein.', 'L must be at least the cone height H.');
       if (v.DK < v.DS) add('DK', 'DK muss mindestens DS sein.', 'DK must be at least DS.');
     }
-    if ((t === 'Säge' || t === 'Scheibenfräser' || t === 'Falzkopf') && v.L < v.B) add('L', 'L darf nicht kleiner als die Blattstärke B sein.', 'L must not be less than the blade thickness B.');
+    if (t === 'Säge' && spec.fl && v.DF >= v.D) add('DF', 'DF muss kleiner als der Blattdurchmesser D sein.', 'DF must be less than the blade diameter D.');
+    if (t === 'Doppelfasefräser' && v.D >= v.DM) add('D', 'D (Taille) muss kleiner als DM sein.', 'D (waist) must be less than DM.');
+    if ((t === 'Säge' || t === 'Scheibenfräser' || t === 'Falzkopf' || t === 'Lamellofräser') && v.L < v.B) add('L', 'L darf nicht kleiner als die Blattstärke B sein.', 'L must not be less than the blade thickness B.');
     if (t === 'Minizinkenfräser') {
       if (v.ZL >= v.D / 2 - v.DS / 2) add('ZL', 'ZL ist zu groß für D und DS.', 'ZL is too large for D and DS.');
       if (v.N > v.L) add('N', 'N darf nicht größer als L sein.', 'N must not be greater than L.');
@@ -11245,7 +11256,7 @@ FEED_SCALE=1
   }
   function paramNum(n) { return String(Number((Math.round(n * 100) / 100).toFixed(2))); }
   function paramToolName(spec) {
-    const fields = PARAM_TOOL_FIELDS[paramToolVariantKey(spec.type, spec.ausf)];
+    const fields = paramToolFieldList(spec.type, spec.ausf, spec.fl);
     const parts = [PARAM_TOOL_NAME_PREFIX[spec.type] || spec.type];
     fields.forEach(k => {
       const r = spec.inR && PARAM_TOOL_DIA[k];
@@ -11263,7 +11274,8 @@ FEED_SCALE=1
       const last = toks[toks.length - 1].toUpperCase();
       if (last === 'SU' || last === 'OU' || last === 'MOU') { ausf = last; toks = toks.slice(0, -1); } else ausf = 'SU';
     }
-    const fields = PARAM_TOOL_FIELDS[paramToolVariantKey(type, ausf)];
+    const fl = type === 'Säge' && toks.length === PARAM_TOOL_FIELDS['Säge'].length + PARAM_SAW_FLANGE_FIELDS.length;
+    const fields = paramToolFieldList(type, ausf, fl);
     if (toks.length !== fields.length) return null;
     const v = {};
     let inR = false;
@@ -11279,10 +11291,14 @@ FEED_SCALE=1
       const wu = Math.atan(v.DK / 2 / v.H) * 180 / Math.PI;
       if (Math.abs(wu - v.WU) > 0.1) return null;
     }
-    const spec = { type: type, ausf: ausf, v: v, inR: inR, lo: paramToolDefaultLo(type, ausf, v) };
+    const spec = { type: type, ausf: ausf, v: v, inR: inR, lo: paramToolDefaultLo(type, ausf, v), fl: fl };
     return paramToolErrors(spec).length ? null : spec;
   }
   function paramToolLoDist(spec) {
+    if (spec.type === 'Doppelfasefräser' && spec.lo) {
+      const h = (spec.v.DM - spec.v.D) / 2;
+      return (spec.lo.mode === 'Oben' ? 2 * h : (spec.lo.mode === 'Unten' ? 0 : h)) + spec.lo.off;
+    }
     if (spec.type !== 'Profilierer' || !spec.lo) return 0;
     const v = spec.v, lo = spec.lo, F = PARAM_PROFILER_BUND;
     if (lo.mode === 'abs') return lo.off;
@@ -11320,9 +11336,11 @@ FEED_SCALE=1
       case 'Kegelfräser': {
         pt(v.DK / 2, v.H); pt(v.DS / 2, v.H); pt(v.DS / 2, v.L); cut = v.DK / 2; radiusRef = v.H; break;
       }
-      case 'Säge': case 'Scheibenfräser': case 'Falzkopf': {
+      case 'Säge': case 'Scheibenfräser': case 'Falzkopf': case 'Lamellofräser': {
+        const fl = spec.type === 'Säge' && spec.fl;
+        if (fl) { pt(v.DF / 2, -v.SF); pt(v.DF / 2, 0); }
         pt(v.D / 2, 0); pt(v.D / 2, v.B); pt(v.DS / 2, v.B); pt(v.DS / 2, v.L); cut = v.D / 2;
-        sawShaft = { r: v.DS / 2, len: v.L - v.B };
+        sawShaft = { r: v.DS / 2, len: v.L - v.B, fl: fl ? { r: v.DF / 2, s: v.SF } : null };
         break;
       }
       case 'Diskusfräser': {
@@ -11339,6 +11357,11 @@ FEED_SCALE=1
         pt(RK, 0);
         for (let i = 0; i < n; i++) { pt(R, i * v.T + v.T / 2); pt(RK, (i + 1) * v.T); }
         pt(v.DS / 2, n * v.T); pt(v.DS / 2, v.L); cut = R;
+        break;
+      }
+      case 'Doppelfasefräser': {
+        const h = (v.DM - v.D) / 2;
+        pt(v.DM / 2, 0); pt(v.D / 2, h); pt(v.DM / 2, 2 * h); pt(v.DS / 2, 2 * h); pt(v.DS / 2, h + v.L); cut = v.D / 2; radiusRef = h;
         break;
       }
       case 'Omega-Profilfräser': {
@@ -11370,8 +11393,10 @@ FEED_SCALE=1
         pt(R, 0); pt(R, v.L); cut = R;
       }
     }
-    pt(0, v.L);
-    return { profile: P, lengthRef: paramToolLoDist(spec), radiusRef: radiusRef, cutRadius: cut, length: v.L, sawShaft: sawShaft };
+    const topDist = spec.type === 'Doppelfasefräser' ? v.L + (v.DM - v.D) / 2 : v.L;
+    pt(0, topDist);
+    const lo = paramToolLoDist(spec);
+    return { profile: P, lengthRef: lo, radiusRef: radiusRef, cutRadius: cut, length: spec.type === 'Doppelfasefräser' ? topDist - lo : v.L, sawShaft: sawShaft };
   }
   function profileRadiusAtDist(prof, dist) {
     let best = 0;
@@ -11388,7 +11413,7 @@ FEED_SCALE=1
     if (entry.param) {
       const b = buildParamToolProfile(entry.param);
       if (!b) return null;
-      if (entry.param.type === 'Säge' || entry.param.type === 'Scheibenfräser' || entry.param.type === 'Falzkopf') {
+      if (entry.param.type === 'Säge' || entry.param.type === 'Scheibenfräser' || entry.param.type === 'Falzkopf' || entry.param.type === 'Lamellofräser') {
         return { radius: b.cutRadius, length: entry.param.v.B, isBlade: true, profileId: null, sawShaft: b.sawShaft, entryId: entry.id };
       }
       return { radius: b.cutRadius, length: b.length, isBlade: false, profileId: entry.id, sawShaft: null, entryId: entry.id };
@@ -11566,7 +11591,10 @@ FEED_SCALE=1
       case 18: raw = { type: 'Schlosskastenfräser', v: { D: D, L: L } }; break;
       case 19: raw = { type: 'Castorfräser', v: { DS: S, L: L, DB: D, LB: k[0] } }; break;
       case 15: { const H = k[0], WU = Math.atan(D / 2 / H) * 180 / Math.PI; raw = { type: 'Kegelfräser', v: { DS: Math.min(S, D), L: L, DK: D, H: H, WU: WU, WO: 90 - WU } }; break; }
-      case 3: raw = { type: 'Säge', v: { D: D, B: k[0], DS: S, L: L } }; break;
+      case 3: { const fl = k[6] === true && k[7] > 0 && k[8] > 0;
+        raw = { type: 'Säge', fl: fl, v: Object.assign({ D: D, B: k[0], DS: S, L: L }, fl ? { DF: 2 * k[7], SF: k[8] } : {}) }; break; }
+      case 8: raw = { type: 'Lamellofräser', v: { D: D, B: k[0], DS: S, L: L } }; break;
+      case 12: raw = { type: 'Doppelfasefräser', v: { D: D, DM: 2 * w.maxRadius, DS: S, L: L } }; break;
       case 24: raw = { type: 'Scheibenfräser', v: { D: D, B: k[0], DS: S, L: L } }; break;
       case 7: raw = { type: 'Falzkopf', v: { D: D, B: k[0], DS: S, L: L } }; break;
       case 13: raw = { type: 'Diskusfräser', v: { D: D, H: k[0], DS: S, L: L } }; break;
@@ -15409,6 +15437,31 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
   })();
 
   const CHANGELOG_ENTRIES = [
+    { release: 457, version: '26.12.40', date: '11.12.2026', items: [
+      { de: 'Neue Werkzeugarten: Lamellofräser (wie eine kleine Säge) und Doppelfasefräser (90° an der Taille, Fräsbahn mit dem kleinsten Radius, Längenbezug Taille/Ober-/Unterkante einstellbar).',
+        en: 'New tool types: biscuit cutter (like a small saw) and double chamfer cutter (90° at the waist, tool path with the smallest radius, length reference waist/top/bottom edge adjustable).' },
+      { de: 'Säge „mit Flansch“: Durchmesser und Stärke des Flansches eingeben; er wird unter dem Blatt dargestellt, damit man beim flachen Sägen Kollisionen mit dem Werkstück sieht. Gesägt wird weiter mit dem Blatt.',
+        en: 'Saw "with flange": enter flange diameter and thickness; it is shown below the blade so collisions with the workpiece are visible when sawing flat. Cutting is still done with the blade.' },
+      { de: 'Diese Werkzeuge werden aus der Werkzeugtabelle (.CS) eingelesen:', en: 'These tools are read in from the tool table (.CS):', list: [
+        { de: 'Bohrer', en: 'Drill' },
+        { de: 'Castorfräser', en: 'Castor cutter' },
+        { de: 'Diskusfräser', en: 'Disc cutter' },
+        { de: 'Doppelfasefräser', en: 'Double chamfer cutter' },
+        { de: 'Falzkopf', en: 'Rebate head' },
+        { de: 'Kegelfräser', en: 'Cone cutter' },
+        { de: 'Kugelfräser', en: 'Ball cutter' },
+        { de: 'Lamellofräser', en: 'Biscuit cutter' },
+        { de: 'Minizinkenfräser', en: 'Mini finger joint cutter' },
+        { de: 'Omega-Profilfräser', en: 'Omega profile cutter' },
+        { de: 'Profilierer (Schneide oben/unten, R6, LV 33)', en: 'Profile cutter (cutting edge top/bottom, R6, LV 33)' },
+        { de: 'Säge (mit Flansch, wenn in der Tabelle angegeben)', en: 'Saw (with flange if given in the table)' },
+        { de: 'Scheibenfräser', en: 'Slot cutter' },
+        { de: 'Schlichtfräser', en: 'Finishing cutter' },
+        { de: 'Schlosskastenfräser', en: 'Lock case cutter' },
+        { de: 'Schruppfräser', en: 'Roughing cutter' },
+        { de: 'Schwalbenschwanzfräser', en: 'Dovetail cutter' }
+      ] }
+    ] },
     { release: 456, version: '26.12.39', date: '11.12.2026', items: [
       { de: 'Neue Werkzeugarten in der Werkzeugliste: Falzkopf, Scheibenfräser, Diskusfräser, Schwalbenschwanzfräser, Minizinkenfräser (Zähne passen sich Teilung, Zinkenlänge und Nutzlänge an) und Omega-Profilfräser (Form passt sich Flansch, Taille und Profilhöhe an).',
         en: 'New tool types in the tool list: rebate head, slot cutter, disc cutter, dovetail cutter, mini finger joint cutter (teeth follow pitch, finger length and usable length) and omega profile cutter (shape follows flange, waist and profile height).' },
@@ -16103,7 +16156,11 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
       const sec = document.createElement('section'); sec.className = 'changelog-release';
       const h = document.createElement('h4'); h.textContent = en.version ? en.version + ' (R' + en.release + ') – ' + en.date : 'Release ' + en.release + ' (' + en.date + ')';
       const ul = document.createElement('ul');
-      en.items.forEach(it => { const li = document.createElement('li'); li.textContent = currentLang === 'en' && it.en ? it.en : it.de; ul.appendChild(li); });
+      en.items.forEach(it => {
+        const li = document.createElement('li'); li.textContent = currentLang === 'en' && it.en ? it.en : it.de;
+        if (Array.isArray(it.list)) { const ol = document.createElement('ol'); it.list.forEach(x => { const l2 = document.createElement('li'); l2.textContent = currentLang === 'en' && x.en ? x.en : x.de; ol.appendChild(l2); }); li.appendChild(ol); }
+        ul.appendChild(li);
+      });
       sec.append(h, ul); body.appendChild(sec);
     });
   }
@@ -23595,6 +23652,9 @@ Tools can be displayed as “semi”-transparent (a fill color must be selected 
     const sawShaft = (p.toolIsBlade && !hasTiltAngles && p.sawShaft && p.sawShaft.len > 0) ? p.sawShaft : null;
     const holderTop = sawShaft ? { x: top.x + axis.x * sawShaft.len, y: top.y + axis.y * sawShaft.len, z: top.z + axis.z * sawShaft.len } : top;
     if (sawShaft && showTool) drawToolHolder(top, axis, u, v, proj, [{ r: 0, dist: 0 }, { r: sawShaft.r, dist: 0 }, { r: sawShaft.r, dist: sawShaft.len }, { r: 0, dist: sawShaft.len }], p.toolIsBlade ? sawAppearance : cutterAppearance, 32);
+    const sawFl = p.toolIsBlade && p.sawShaft && p.sawShaft.fl ? p.sawShaft.fl : null;
+    if (sawFl && showTool) drawToolHolder(tip, axis, u, v, proj, [{ r: 0, dist: -sawFl.s }, { r: sawFl.r, dist: -sawFl.s }, { r: sawFl.r, dist: 0 }, { r: 0, dist: 0 }], sawAppearance, 32);
+    window.__lastSawFlange = sawFl ? { tip: { x: tip.x, y: tip.y, z: tip.z }, axis: { x: axis.x, y: axis.y, z: axis.z }, r: sawFl.r, s: sawFl.s } : null;
     window.__lastSawShaft = sawShaft ? { top: { x: top.x, y: top.y, z: top.z }, holderTop: holderTop, r: sawShaft.r, len: sawShaft.len } : null;
     if (p.uf) return;
     if (showToolHolder) {
@@ -30120,6 +30180,7 @@ Max Mustermann (Anschrift wie oben)`,
       R: ['Radius Rundung (R)', 'Rounding radius (R)'], LV: ['Länge vertikal (LV)', 'Vertical length (LV)'],
       DH: ['Durchmesser Hals oben (DH)', 'Neck diameter top (DH)', 'Radius Hals oben (RH)', 'Neck radius top (RH)'],
       T: ['Teilung (T)', 'Pitch (T)'], ZL: ['Zinkenlänge (ZL)', 'Finger length (ZL)'], N: ['Nutzlänge (N, Zähne)', 'Usable length (N, teeth)'],
+      DF: ['Durchmesser Flansch (DF)', 'Flange diameter (DF)', 'Radius Flansch (RF)', 'Flange radius (RF)'], SF: ['Stärke Flansch (SF)', 'Flange thickness (SF)'],
       RO: ['Radius oben (RO)', 'Radius top (RO)'], RU: ['Radius unten (RU)', 'Radius bottom (RU)'], B: ['Schneidenstärke (B)', 'Cutting edge thickness (B)']
     };
     function fieldLabel(k, spec) {
@@ -30127,8 +30188,11 @@ Max Mustermann (Anschrift wie oben)`,
       if (k === 'DB') l = spec.type === 'Castorfräser' ? ['Durchmesser Schnittbereich (DB)', 'Cutting diameter (DB)', 'Radius Schnittbereich (RB)', 'Cutting radius (RB)']
         : (spec.ausf === 'MOU' ? ['Durchmesser Nabe (DB)', 'Hub diameter (DB)', 'Radius Nabe (RB)', 'Hub radius (RB)'] : ['Durchmesser Schneidenbereich (DB)', 'Cutting area diameter (DB)', 'Radius Schneidenbereich (RB)', 'Cutting area radius (RB)']);
       if (spec.type === 'Säge' && k === 'D') l = ['Durchmesser Sägeblatt (D)', 'Blade diameter (D)', 'Radius Sägeblatt (R)', 'Blade radius (R)'];
-      if ((spec.type === 'Scheibenfräser' || spec.type === 'Falzkopf') && k === 'B') l = ['Blattstärke (B)', 'Blade thickness (B)'];
-      if ((spec.type === 'Scheibenfräser' || spec.type === 'Falzkopf' || spec.type === 'Diskusfräser') && k === 'L') l = ['Länge (L, ab Unterkante)', 'Length (L, from underside)'];
+      if (spec.type === 'Doppelfasefräser' && k === 'D') l = ['Durchmesser Taille (D, Fräsbahn)', 'Waist diameter (D, tool path)', 'Radius Taille (R, Fräsbahn)', 'Waist radius (R, tool path)'];
+      if (spec.type === 'Doppelfasefräser' && k === 'DM') l = ['Durchmesser außen (DM)', 'Outer diameter (DM)', 'Radius außen (RM)', 'Outer radius (RM)'];
+      if (spec.type === 'Doppelfasefräser' && k === 'L') l = ['Länge (L, bis Taille)', 'Length (L, to waist)'];
+      if ((spec.type === 'Scheibenfräser' || spec.type === 'Falzkopf' || spec.type === 'Lamellofräser') && k === 'B') l = ['Blattstärke (B)', 'Blade thickness (B)'];
+      if ((spec.type === 'Scheibenfräser' || spec.type === 'Falzkopf' || spec.type === 'Lamellofräser' || spec.type === 'Diskusfräser') && k === 'L') l = ['Länge (L, ab Unterkante)', 'Length (L, from underside)'];
       if (spec.type === 'Diskusfräser' && k === 'H') l = ['Höhe Schneide (H)', 'Cutting edge height (H)'];
       if (spec.type === 'Schwalbenschwanzfräser' && k === 'DK') l = ['Durchmesser unten (DK)', 'Bottom diameter (DK)', 'Radius unten (RK)', 'Bottom radius (RK)'];
       if (spec.type === 'Omega-Profilfräser' && k === 'H') l = ['Höhe Profil (H)', 'Profile height (H)'];
@@ -30142,21 +30206,28 @@ Max Mustermann (Anschrift wie oben)`,
     function fmtField(n) { return Number.isFinite(n) ? String(Number((Math.round(n * 100) / 100).toFixed(2))).replace('.', ',') : ''; }
     function readNum(s) { const t = String(s == null ? '' : s).trim().replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN; }
     function renderFields() {
-      const spec = paramSpec, keys = PARAM_TOOL_FIELDS[paramToolVariantKey(spec.type, spec.ausf)];
+      const spec = paramSpec, keys = paramToolFieldList(spec.type, spec.ausf, spec.fl);
+      const flRow = spec.type !== 'Säge' ? '' : '<div class="color-field-row" style="' + ROW + '"><label style="display:flex;align-items:center;gap:8px;cursor:pointer">' +
+        '<input type="checkbox" id="toolParamFlange"' + (spec.fl ? ' checked' : '') + '> <span>' + escapeHtml(T('mit Flansch', 'with flange')) + '</span></label></div>';
       fieldsBox.innerHTML = keys.map(k => {
         const dia = spec.inR && PARAM_TOOL_DIA[k];
         const val = dia ? spec.v[k] / 2 : spec.v[k];
         return '<div class="color-field-row" style="' + ROW + '"><span>' + escapeHtml(fieldLabel(k, spec)) + '</span><span class="color-field-inputs">' +
           '<input type="text" class="filename-input tool-param-field" data-k="' + k + '" inputmode="decimal" style="width:120px;text-align:right" value="' + fmtField(val) + '">' +
-          ' <span style="display:inline-block;width:22px">' + (k === 'WU' || k === 'WO' ? '°' : 'mm') + '</span></span></div>';
+          ' <span style="display:inline-block;width:22px">' + (k === 'WU' || k === 'WO' ? '°' : 'mm') + '</span></span></div>' + (k === 'L' ? flRow : '');
       }).join('');
       el('toolParamAusfRow').hidden = spec.type !== 'Profilierer';
-      loRow.hidden = spec.type !== 'Profilierer';
-      if (spec.type === 'Profilierer') {
+      const hasLo = spec.type === 'Profilierer' || spec.type === 'Doppelfasefräser';
+      loRow.hidden = !hasLo;
+      if (hasLo) {
+        const dfo = spec.type === 'Doppelfasefräser', opt = loMode.options;
+        opt[0].textContent = dfo ? T('Oberkante', 'Top edge') : T('Oben', 'Top');
+        opt[1].textContent = dfo ? T('Taille', 'Waist') : T('Mitte', 'Middle');
+        opt[2].textContent = dfo ? T('Unterkante', 'Bottom edge') : T('Unten', 'Bottom');
         const abs = spec.lo.mode === 'abs';
         loMode.hidden = abs;
         el('toolParamLoOffLbl').hidden = abs;
-        ausfSelect.value = spec.ausf;
+        if (spec.ausf) ausfSelect.value = spec.ausf;
         if (!abs) loMode.value = spec.lo.mode;
         loOff.value = fmtField(spec.lo.off);
       }
@@ -30179,6 +30250,12 @@ Max Mustermann (Anschrift wie oben)`,
       refreshParam(false);
     }
     fieldsBox.addEventListener('input', e => { if (e.target.classList.contains('tool-param-field')) onFieldInput(e.target); });
+    fieldsBox.addEventListener('change', e => {
+      if (e.target.id !== 'toolParamFlange' || !paramSpec) return;
+      paramSpec.fl = e.target.checked;
+      if (paramSpec.fl) PARAM_SAW_FLANGE_FIELDS.forEach(k => { if (!(paramSpec.v[k] > 0)) paramSpec.v[k] = PARAM_SAW_FLANGE_DEFAULT[k]; });
+      renderFields(); refreshParam(false);
+    });
     function setSpec(spec, keepName) {
       paramSpec = spec;
       if (!keepName) nameManual = false;
